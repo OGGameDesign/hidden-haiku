@@ -248,6 +248,24 @@ body.coloring .sheet{cursor:crosshair}
  .menu{min-height:0;gap:18px}
  .heroScroll{max-width:300px}
 }
+/* phones: a received scroll fits one screen with the painting in view (title, tree, then the buttons) */
+@media(max-width:860px){
+ body[data-view=gift] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=gift] .logo{font-size:20px;gap:7px}
+ body[data-view=gift] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=gift] main{padding:0 12px 10px}
+ #gift .end{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+ #gift .card{display:contents}
+ #gift .giftLead,#giftPoem{display:none}
+ #giftSeason{order:1}
+ #giftTitle{order:2;font-size:clamp(21px,6vw,26px)!important;line-height:1.15;margin:0}
+ #gift .scrollCol{order:3;width:100%;margin:8px 0 4px}
+ #gift .scrollHolder{width:min(100%,calc((100dvh - var(--giftChrome,250px)) * .75 + 6px))}
+ #giftStats{order:4;margin:0;gap:14px;justify-content:center}
+ #giftStats div{font-size:12px}#giftStats b{display:inline;font-size:16px;margin-right:4px}
+ #giftStatus{order:5;margin:0;min-height:1.5em}
+ #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
