@@ -56,7 +56,7 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .sheet{position:relative;aspect-ratio:3/4;container-type:inline-size;background:#f4ecdc;box-shadow:0 0 0 2px #c9b48a}
 .sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .boxes{position:absolute;inset:0;pointer-events:none}
-.kbox{position:absolute;display:flex;gap:2px;transform:translate(-50%,-50%) rotate(var(--r,0deg));--t:clamp(15px,5.2cqw,31px);transition:opacity .4s}
+.kbox{position:absolute;display:flex;gap:2px;transform:translate(-50%,-50%) rotate(var(--r,0deg));--t:clamp(12px,5.2cqw,31px);transition:opacity .4s}
 .kbox i{width:var(--t);height:var(--t);display:grid;place-items:center;font:400 calc(var(--t)*.72)/1 "Yuji Boku",serif;font-style:normal;color:var(--ink);text-transform:uppercase;background:#fbf6eadd;border:1.5px dashed var(--red);border-radius:2px;box-shadow:0 1px 2px #0002}
 .kbox i.h{color:#8a5a2b;background:#fff3d6}
 .kbox .num{position:absolute;left:-.55em;top:-.6em;width:1.25em;height:1.25em;border-radius:50%;background:var(--red);color:#fbefe0;font:700 calc(var(--t)*.5)/1.25em "Zen Kaku Gothic New",sans-serif;text-align:center;z-index:1}
@@ -151,7 +151,9 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .sharePanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fffaf0;display:grid;gap:8px}
 .sharePanel label{font-weight:700;font-size:13px;color:var(--mute)}
 .sharePanel input{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);min-width:0;width:100%}
-.shareLink{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.shareLink{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px}
+.shareLink [hidden]{display:none}
+body.sharing #giftCompare,body.sharing #endMsg{display:none}
 .shareLink .btn{min-height:40px;padding:0 14px;text-decoration:none}
 .giftLead{color:var(--mute);margin:6px 0 12px;max-width:46ch}
 .giftCompare{display:flex;gap:14px;align-items:center;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fffaf0}
@@ -247,6 +249,94 @@ body.coloring .sheet{cursor:crosshair}
  .hero,.end,.menu{grid-template-columns:minmax(0,1fr)}
  .menu{min-height:0;gap:18px}
  .heroScroll{max-width:300px}
+}
+/* phones and small tablets: the play screen fits one screen. Poem on top, painting beside the wheel, buttons below.
+   --pw (painting width) is set by whichever is tighter: the screen height or leaving the wheel ~200px */
+@media(max-width:860px){
+ body[data-view=play] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=play] .logo{font-size:20px;gap:7px}
+ body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=play] main{padding:0 12px 8px}
+ .play{--pw:clamp(140px,min(calc((100dvh - 380px) * .75),calc(100vw - 210px)),520px);grid-template-columns:var(--pw) minmax(0,1fr);
+  grid-template-areas:"head head" "poem poem" "scroll cur" "scroll wheel" "scroll toast" "ctl ctl" "next next" "words words";
+  grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr);height:calc(100dvh - 66px);gap:6px 10px;align-items:center}
+ .poemCard,.wheelCard{display:contents}
+ .roundHead{grid-area:head;margin:0}
+ .roundHead h2{font-size:17px}.roundHead .sub{display:none}
+ .poem{grid-area:poem;font-size:14px;line-height:1.75;padding:4px 8px}
+ .legend,.wordsHead,.wordList{display:none}
+ .play .scrollCol{grid-area:scroll;gap:6px;align-self:start}
+ .play .scrollHolder,.play .progress{width:100%}
+ .play .scroll{padding:8px 8px 9px}
+ .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
+ .play .barRow{font-size:11px;margin-bottom:2px;gap:6px}
+ #barLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .play .current{grid-area:cur;min-height:30px;font-size:20px;line-height:30px;text-align:center}
+ .play .current.paint{font-size:15px}
+ .play .wheel{grid-area:wheel;width:100%;max-width:250px;justify-self:center}
+ .play .tile{font-size:clamp(18px,5.4vw,26px)}
+ .play .center{font-size:clamp(18px,5vw,28px)}
+ .play .banner{font-size:26px}
+ .play .toast{grid-area:toast;font-size:13px;line-height:1.3;height:5.2em;align-self:start;place-items:start center}
+ .play .controls{grid-area:ctl;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+ .play .colorCtl{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .play .controls .btn{min-height:40px;padding:0 2px;font-size:13px}
+ .play .nextSlot{grid-area:next;height:42px;max-width:none}
+ #helpLine{font-size:12px}
+ #nextBtn{width:100%;min-height:42px}
+ .kdef{max-width:78cqw}
+ body.demo .speed,body.demo .logo{display:none}
+ body.demo .demoBar{flex-wrap:nowrap;padding:4px 4px 4px 10px;gap:6px}
+ body.demo .demoBar .msg{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.demo .demoBar .btn{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
+}
+/* phones: the end screen fits one screen. The painting takes whatever height is left, so it shrinks when the share panel opens */
+@media(max-width:860px){
+ body[data-view=end] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=end] .logo{font-size:20px;gap:7px}
+ body[data-view=end] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=end] main{padding:0 12px 8px}
+ #end .end{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:calc(100dvh - 66px);text-align:center}
+ #end .scroll{margin:0 auto}
+ #end .card{display:contents}
+ #endSeason{order:1}
+ #endTitle{order:2;font-size:clamp(21px,6vw,26px)!important;line-height:1.15;margin:0}
+ #full{order:3;font-size:16px;line-height:1.6;margin:0}
+ #endScrollCol{order:4;flex:1 1 0;min-height:110px;display:flex;justify-content:center;padding:8px 0 4px}
+ #end .scrollHolder{height:100%;width:auto!important}
+ #end .scroll{height:100%;width:max-content;padding:8px;box-sizing:border-box}
+ #end .scroll::before,#end .scroll::after{height:10px;left:-6px;right:-6px}
+ #end .sheet{height:100%;width:auto}
+ #stats{order:5;margin:0;gap:14px;justify-content:center}
+ #stats div{font-size:12px}#stats b{display:inline;font-size:16px;margin-right:4px}
+ #end .row{order:6;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #demoEnd{grid-template-columns:1fr 1fr 1fr}#demoEnd .btn{padding:0 6px;font-size:13px}
+ #sharePanel{order:7;margin:0;padding:8px 10px;gap:5px;text-align:left}
+ #shareNote{display:none}
+ #sharePanel label[for=shareLink]{display:none}
+ #shareLink{display:none}
+ #sharePanel .shareLink{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+ body.sharing #stats{display:none}
+ #giftCompare .more{display:none}
+ #endMsg{font-size:12px;line-height:1.35}
+ #giftCompare{order:8;margin:0;padding:6px 8px;text-align:left}
+ #giftCompare img{width:54px}#giftCompare b{font-size:15px;margin:0}
+ #endMsg{order:9;margin:0}#endMsg:empty{display:none}
+}
+/* short phones: the end screen gives the painting more room */
+@media(max-width:860px) and (max-height:620px){
+ #full{font-size:14px;line-height:1.45}
+ #giftCompare img{display:none}#giftCompare{padding:4px 8px}#giftCompare b{display:inline;margin-right:6px}
+ #end .end{gap:4px}
+}
+/* taller phones: the spare space at the bottom shows the words found so far */
+@media(max-width:860px) and (min-height:700px){
+ .play .wordList{display:block;grid-area:words;height:auto;min-height:0;align-self:stretch;margin-top:4px}
+}
+/* short phones: only the current line of the poem shows */
+@media(max-width:860px) and (max-height:620px){
+ .play .pline:not(.cur){display:none}
+ .play{--pw:clamp(140px,min(calc((100dvh - 330px) * .75),calc(100vw - 210px)),520px)}
 }
 /* phones: a received scroll fits one screen with the painting in view (title, tree, then the buttons) */
 @media(max-width:860px){
@@ -382,7 +472,7 @@ body.coloring .sheet{cursor:crosshair}
         <label for="shareName">Your name</label>
         <input id="shareName" maxlength="24" placeholder="So they know who sent it" autocomplete="given-name">
         <label for="shareLink">Link to your scroll</label>
-        <div class="shareLink"><input id="shareLink" readonly><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
+        <div class="shareLink"><input id="shareLink" readonly><button class="btn red" id="nativeShare" hidden>Share</button><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
         <p class="small muted" id="shareNote" style="margin:0">They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it.</p>
       </div>
       <div class="giftCompare" id="giftCompare" hidden></div>
@@ -735,12 +825,12 @@ function renderPoem(){
 function renderBoxes(){
  if(G.round>=3){$("boxes").innerHTML="";return}
  let h="";for(let ri=0;ri<=G.round;ri++)G.d.rounds[ri].keys.forEach((k,ki)=>{const got=keyFound(ri,k);if(ri<G.round&&!got)return;
-  const [x,y,rot]=feat(ri,k).box,half=(k.length*5.4+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[ri][k]||[],isNew=G.fresh===k,cur=ri===G.round&&!got;
+  const [x,y,rot]=feat(ri,k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[ri][k]||[],isNew=G.fresh===k,cur=ri===G.round&&!got;
   const hasDef=cur&&G.defs[ri].includes(k);
   h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${ri<G.round?"past":""} ${isNew?"new":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
    (cur&&R_().keys.length>1?`<b class="num">${ki+1}</b>`:"")+
    [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
-   (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.93?"up":""}">${(G.d.rounds[ri].defs||{})[k]||"No clue for this word yet."}</span>`:"")+`</div>`});
+   (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*($("sheet").clientWidth<330?.6:.93)?"up":""}">${(G.d.rounds[ri].defs||{})[k]||"No clue for this word yet."}</span>`:"")+`</div>`});
  $("boxes").innerHTML=h;G.fresh=null;
 }
 function renderProgress(){
@@ -1047,7 +1137,7 @@ async function unveil(){
  const words=G.found.reduce((a,f)=>a+f.length,0);
  $("stats").innerHTML=`<div><b>${n}/${tot}</b>hidden words</div><div><b>${words}</b>brushstrokes</div><div><b>${NAMES[G.d.species]}</b>tree</div>`;
  $("endMsg").textContent=ok?"":`Find ${revealAt(G.d)} or more hidden words to see the whole haiku in ink. The dotted words are the ones still in mist.`;
- $("hangBtn").disabled=false;$("hangBtn").textContent="Hang in my scrolls";$("sharePanel").hidden=true;
+ $("hangBtn").disabled=false;$("hangBtn").textContent="Hang in my scrolls";$("sharePanel").hidden=true;document.body.classList.remove("sharing");
  $("hangBtn").parentNode.hidden=G.demo;$("demoEnd").hidden=!G.demo;$("demoBar").hidden=true;
  if(G.demo)$("endMsg").textContent="That was a preview. Your own scroll is waiting.";
  show("end");
@@ -1086,9 +1176,13 @@ function updateShare(){
  $("shareNote").textContent=location.protocol==="file:"&&!SHARE_BASE
   ?"Note: this game is opened from a file on this computer, so the link only works here. Put the game online first and the link will work for anyone."
   :"They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it."}
-$("shareBtn").onclick=()=>{const p=$("sharePanel");p.hidden=!p.hidden;if(p.hidden)return;
+$("shareBtn").onclick=()=>{const p=$("sharePanel");p.hidden=!p.hidden;document.body.classList.toggle("sharing",!p.hidden);if(p.hidden)return;
+ $("nativeShare").hidden=!(navigator.share&&matchMedia("(pointer:coarse)").matches);
  if(!$("shareName").value)$("shareName").value=store.get("hh.name","");updateShare();$("shareName").focus()};
 $("shareName").oninput=updateShare;
+// phones: the system share sheet (Messages, WhatsApp, Mail...)
+$("nativeShare").onclick=async()=>{updateShare();const nm=myName();
+ try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value})}catch(e){}};
 $("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied"}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C"}
  setTimeout(()=>$("copyLink").textContent="Copy",2200)};
 
@@ -1128,7 +1222,7 @@ function renderCompare(){const box=$("giftCompare");if(!G.gift||G.demo){box.hidd
  giftRun=null;giftP.clear();const S=freshState(g.day);
  withG(S,giftP,()=>{giftSteps(g).forEach(st=>st.run&&st.run());giftP.add(poemOps(g.d,g.found))});giftP.flush();
  const n=g.d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>g.found[i].includes(k)).length,0);
- box.innerHTML=`<img src="${giftP.snapshot(300)}" alt="${nm||"Your friend"}’s painting of the same haiku"><div><b>${nm?nm+"’s":"Your friend’s"} scroll</b><span class="small muted">${n}/${totalKeys(g.d)} hidden words · ${g.found.flat().length} brushstrokes. Send yours back with Send to a friend.</span></div>`;
+ box.innerHTML=`<img src="${giftP.snapshot(300)}" alt="${nm||"Your friend"}’s painting of the same haiku"><div><b>${nm?nm+"’s":"Your friend’s"} scroll</b><span class="small muted">${n}/${totalKeys(g.d)} hidden words · ${g.found.flat().length} brushstrokes<span class="more">. Send yours back with Send to a friend.</span></span></div>`;
  box.hidden=false}
 
 /* ================= gallery ================= */
