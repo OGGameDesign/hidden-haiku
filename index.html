@@ -518,6 +518,7 @@ body.coloring .sheet{cursor:crosshair}
       <p class="giftLead">Watch the tree grow from the words they found. The haiku stays hidden until you solve it yourself.</p>
       <div class="poem" id="giftPoem" aria-label="The haiku, still hidden"></div>
       <div class="stats" id="giftStats"></div>
+      <p class="small shareReward got" id="giftGift" hidden></p>
       <p class="small muted" id="giftStatus" aria-live="polite"></p>
       <div class="row"><button class="btn red" id="giftPlay">Paint your own</button><button class="btn ghost" id="giftReplay">Watch again</button></div>
     </div>
@@ -1475,8 +1476,14 @@ function giftSteps(g){const out=[];let prev=false;
  out.push({run:()=>closeAll()});return out}
 function openGift(){const m=location.hash.match(/^#g=(.+)$/);if(!m)return false;const g=decodeGift(m[1]);
  if(g&&g.old){location.replace("3wheels.html#g="+m[1]);return true}
- if(!g){show("menu");toast("That scroll link looks broken or incomplete.",true);return true}gift=g;show("gift");return true}
-function renderGift(){if(!gift)return show("menu");const d=gift.d,n=d.keys.filter(k=>gift.found.includes(k)).length;
+ if(!g){show("menu");toast("That scroll link looks broken or incomplete.",true);return true}gift=g;g.code=m[1];giftWelcome(g);show("gift");return true}
+// a welcome gift for opening a friend's scroll: +1 Definition saved for any scroll, and the bonus scroll opens.
+// Once per link, so reopening the same link gives nothing more.
+function giftWelcome(g){const seen=store.get("hh.gifts",[]),id=g.code.slice(0,200);g.welcome=null;if(seen.includes(id))return;
+ store.set("hh.gifts",[...seen,id].slice(-50));store.set("hh.bankDef",bank()+1);
+ const b=DAYS.find(d=>d.bonus),opened=b&&!bonusOpen();if(opened)store.set("hh.bonus",true);
+ g.welcome=`A gift from ${esc(g.name)||"your friend"}: <b>+1 Definition</b> saved for your scrolls${opened?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`}
+function renderGift(){if(!gift)return show("menu");$("giftGift").hidden=!gift.welcome;$("giftGift").innerHTML=gift.welcome||"";const d=gift.d,n=d.keys.filter(k=>gift.found.includes(k)).length;
  $("giftSeason").textContent=`${d.season} · ${NAMES[d.species]} ${d.kanji}`;
  $("giftTitle").textContent=`${gift.name||"A friend"} painted a scroll for you`;
  $("giftPoem").innerHTML=d.lines.map(line=>`<span class="pline">`+line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");
