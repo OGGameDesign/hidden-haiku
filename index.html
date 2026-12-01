@@ -53,6 +53,11 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .day{text-align:left;padding:12px;border-radius:8px;background:#fffaf0;border:1px solid var(--line);display:flex;gap:10px;align-items:center}
 .day[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .day .hanko{font-size:30px;flex:none;color:#fbefe0}
+.day.locked{opacity:.62;border-style:dashed;cursor:default}.day.locked .hanko{background:#8b8478;font-size:22px}
+.day.bonus .hanko{background:#2f5e8a}
+.day.nudge{animation:nudge .4s}@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shareReward{color:var(--ink2);background:#fff3d6;border-left:3px solid #e0a82e;border-radius:3px;padding:5px 8px}
+.shareReward.got{background:#e8f7ef;border-left-color:#3d9a6a}
 .day b{display:block;font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.15}
 .day span{font-size:13px;color:var(--mute);font-weight:700}
 .heroScroll{max-width:400px;margin:auto;width:100%}
@@ -400,7 +405,7 @@ body.coloring .sheet{cursor:crosshair}
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
         <button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button>
-        <button class="btn ghost big" data-go="home">Choose a scroll<small>4 open</small></button>
+        <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
         <button class="btn ghost big" data-go="gallery">My scrolls<small id="mGal"></small></button>
       </div>
       <details class="how">
@@ -483,13 +488,14 @@ body.coloring .sheet{cursor:crosshair}
       <div class="stats" id="stats"></div>
       <div class="row">
         <button class="btn red" id="hangBtn">Hang in my scrolls</button>
-        <button class="btn ghost" id="shareBtn">Send to a friend</button>
+        <button class="btn ghost" id="shareBtn">Send to a friend <span aria-hidden="true">🎁</span></button>
       </div>
       <div class="sharePanel" id="sharePanel" hidden>
         <label for="shareName">Your name</label>
         <input id="shareName" maxlength="24" placeholder="So they know who sent it" autocomplete="given-name">
         <label for="shareLink">Link to your scroll</label>
         <div class="shareLink"><input id="shareLink" readonly><button class="btn red" id="nativeShare" hidden>Share</button><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
+        <p class="small shareReward" id="shareReward" style="margin:0"></p>
         <p class="small muted" id="shareNote" style="margin:0">They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it.</p>
       </div>
       <div class="giftCompare" id="giftCompare" hidden></div>
@@ -533,7 +539,8 @@ const DAYS=[
  {"id":"plum","season":"Early Spring","kanji":"梅","species":"plum","seed":1187,"lines":["old snow on the plum","a lone bird sings down the lane","new blossoms come slow"],"letters":"DELNOSW","keys":["old","snow","lone","down","new","slow"],"defs":{"old":"Having lived or existed for a long time; not young or new.","snow":"Soft white flakes of frozen water that fall from the winter sky.","lone":"On its own; the only one there.","down":"Toward a lower place; from above to below.","new":"Just made, begun or seen for the first time.","slow":"Not quick; taking a long time."},words:["del","den","dew","doe","dol","don","dos","dow","eld","els","end","ens","eon","led","low","new","nod","nos","now","ode","ods","oes","old","ole","one","ons","ose","owe","owl","own","sel","sen","sew","sod","sol","son","sow","wed","wen","woe","won","wos","dels","dens","dews","does","dole","dols","done","dons","dose","down","dows","elds","ends","enol","enow","eons","lend","leno","lens","lewd","lode","lone","lose","lowe","lown","lows","news","node","nods","noel","noes","nose","nows","odes","olds","oles","ones","owed","owes","owls","owns","owse","send","sewn","sled","slew","sloe","slow","sned","snow","sold","sole","sone","sown","weds","weld","wend","wens","woes","wold","wons","doles","dowel","downs","dowse","endow","enols","enows","lends","lenos","loden","lodes","lowed","lowes","lowse","nodes","noels","nosed","olden","owned","owsen","soled","sonde","sowed","welds","wends","wolds","dowels","endows","lodens","slowed","snowed"]},
  {"id":"wisteria","season":"Early Summer","kanji":"藤","species":"wisteria","seed":4421,"lines":["a heron at rest","purple tassels sway on stone","others drift to shore"],"letters":"EHNORST","keys":["heron","rest","stone","others","shore"],"defs":{"heron":"A tall wading bird with long legs, a long neck and a spear-like bill.","rest":"To lie still and be at ease; to stop moving or working.","stone":"A small, hard piece of rock.","others":"The rest of them; different ones from those already named.","shore":"The land along the edge of a sea or lake."},words:["ens","eon","ern","ers","eth","hen","her","hes","het","hoe","hon","hot","net","noh","nor","nos","not","nth","oes","ohs","one","ons","ore","ors","ort","ose","res","ret","rho","roe","rot","sen","ser","set","she","son","sot","ten","the","tho","toe","ton","tor","eons","erns","eros","erst","eths","hens","hent","hern","hero","hers","hest","hets","hoer","hoes","hone","hons","horn","hose","host","hots","nest","nets","noes","nose","nosh","note","ones","ores","orts","rent","resh","rest","rets","rhos","roes","rose","rote","rots","sent","shoe","shot","snot","sone","sore","sorn","sort","soth","tens","tern","then","thro","toes","tone","tons","tore","torn","tors","tosh","ethos","hents","herns","heron","heros","hoers","honer","hones","horns","horse","horst","hosen","nerts","north","noter","notes","onset","other","rents","roset","rotes","senor","seton","shent","shoer","shone","shore","shorn","short","shote","snore","snort","steno","stern","stone","store","tenor","terns","thens","thorn","those","throe","toner","tones","tores","torse","trone","ethnos","herons","honers","honest","hornet","horste","nestor","norths","nosher","noters","nother","others","reshot","senhor","stoner","tenors","tensor","thorns","throes","throne","toners","trones","hornets","shorten","thrones"]},
  {"id":"maple","season":"Late Autumn","kanji":"楓","species":"maple","seed":9073,"lines":["the glen turns golden","one long song of geese is gone","maple leaves, all done"],"letters":"DEGLNOS","keys":["glen","golden","long","song","gone","done"],"defs":{"glen":"A narrow, quiet valley among hills.","golden":"Shining with the deep yellow colour of gold.","long":"Lasting a great while, or reaching far from end to end.","song":"A short piece of music with words, to be sung.","gone":"Departed; no longer here.","done":"Finished; complete."},words:["del","den","doe","dog","dol","don","dos","ego","eld","els","end","eng","ens","eon","ged","gel","gen","god","led","leg","log","nod","nog","nos","ode","ods","oes","old","ole","one","ons","ose","seg","sel","sen","sod","sol","son","dels","dens","does","doge","dogs","dole","dols","done","dong","dons","dose","egos","elds","ends","engs","enol","eons","geds","geld","gels","gens","gled","glen","gods","goes","gold","gone","legs","lend","leno","lens","lode","loge","logs","lone","long","lose","node","nods","noel","noes","nogs","nose","odes","ogle","olds","oles","ones","sego","send","sled","sloe","slog","sned","snog","sold","sole","sone","song","doges","doles","dongs","enols","gelds","gleds","glens","golds","lends","lenos","loden","lodes","lodge","loges","longe","longs","nodes","noels","nosed","ogled","ogles","olden","segno","soled","sonde","golden","lodens","lodges","longed","longes"]},
- {"id":"willow","season":"Rainy Season","kanji":"雨","species":"willow","seed":6203,"weather":"rain","lines":["rain on the old road","each drop and drip from the leaves","drain into the pond"],"letters":"ADINOPR","keys":["rain","road","drop","drip","drain","pond"],"defs":{"rain":"Water falling in drops from the clouds.","road":"A wide way for travelling from place to place.","drop":"A tiny round bead of liquid, like a single bit of rain.","drip":"To fall in small drops, one after another.","drain":"To flow away, or to let water run off.","pond":"A small, still body of water, smaller than a lake."},words:["ado","aid","ain","air","and","ani","dap","din","dip","don","dor","ion","nap","nip","nod","nor","oar","ora","pad","pan","par","pia","pin","pod","poi","pro","rad","ran","rap","ria","rid","rin","rip","rod","airn","apod","arid","darn","dona","dopa","dorp","drip","drop","inro","iron","naoi","nard","nipa","nodi","noir","nori","orad","padi","paid","pain","pair","pard","pian","pina","pion","pirn","pond","prao","proa","prod","raid","rain","rand","rani","rind","road","roan","adorn","apron","aroid","danio","dinar","drain","nadir","noria","orpin","padri","pardi","piano","podia","poind","prion","radio","radon","ranid","rapid","inroad","ordain","pardon","padroni","poniard"]}
+ {"id":"willow","season":"Rainy Season","kanji":"雨","species":"willow","seed":6203,"weather":"rain","lines":["rain on the old road","each drop and drip from the leaves","drain into the pond"],"letters":"ADINOPR","keys":["rain","road","drop","drip","drain","pond"],"defs":{"rain":"Water falling in drops from the clouds.","road":"A wide way for travelling from place to place.","drop":"A tiny round bead of liquid, like a single bit of rain.","drip":"To fall in small drops, one after another.","drain":"To flow away, or to let water run off.","pond":"A small, still body of water, smaller than a lake."},words:["ado","aid","ain","air","and","ani","dap","din","dip","don","dor","ion","nap","nip","nod","nor","oar","ora","pad","pan","par","pia","pin","pod","poi","pro","rad","ran","rap","ria","rid","rin","rip","rod","airn","apod","arid","darn","dona","dopa","dorp","drip","drop","inro","iron","naoi","nard","nipa","nodi","noir","nori","orad","padi","paid","pain","pair","pard","pian","pina","pion","pirn","pond","prao","proa","prod","raid","rain","rand","rani","rind","road","roan","adorn","apron","aroid","danio","dinar","drain","nadir","noria","orpin","padri","pardi","piano","podia","poind","prion","radio","radon","ranid","rapid","inroad","ordain","pardon","padroni","poniard"]},
+ {"id":"winter","season":"Deep Winter","kanji":"雪","species":"plum","seed":7741,"bonus":true,"lines":["white winter morning","a wren on the thin plum twig","then a first blossom"],"letters":"EHINRTW","keys":["white","winter","wren","thin","then"],"defs":{"white":"The colour of fresh snow or milk.","winter":"The coldest season of the year, between autumn and spring.","wren":"A tiny brown songbird with a short tail that often points up.","thin":"Narrow and slender; not thick.","then":"After that; next in time."},words:["ern","eth","hen","her","het","hew","hie","hin","hit","ire","net","new","nit","nth","rei","ret","rin","ten","tew","the","tie","tin","wen","wet","win","wit","heir","hent","hern","hewn","hint","hire","newt","nite","rein","rent","rite","tern","then","thew","thin","thir","tier","tine","tire","twin","weir","went","wert","when","whet","whin","whir","whit","wine","wire","wite","with","wren","writ","inert","inter","ither","niter","nitre","rewin","thein","their","thine","threw","trine","twier","twine","whine","white","withe","write","hinter","twiner","whiner","whiten","whiter","winter","wither","writhe","writhen"]}
 ];
 /*END*/
 const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then the Finish button; the full haiku is unveiled once two thirds of the hidden words are found
@@ -969,18 +976,24 @@ function allOps(d){const gw=newGrower(d),out=[],sl=ladderSlots(d.keys.length);
 
 /* ================= state ================= */
 let gallery=store.get("hh.gallery",[]);
-const todayIdx=Math.floor(Date.now()/864e5)%DAYS.length;
+// the daily scrolls take turns; a bonus scroll (bonus:true) is unlocked by sharing a finished scroll
+const REG=DAYS.filter(d=>!d.bonus).length,todayIdx=Math.floor(Date.now()/864e5)%REG;
+const bonusOpen=()=>!!store.get("hh.bonus",false),locked=i=>!!DAYS[i].bonus&&!bonusOpen();
+// Definitions earned by sharing wait in this browser until they are used, on any scroll
+const bank=()=>store.get("hh.bankDef",0)|0;
 let pickDay=todayIdx,G=null,sel=[],drag=false,gestureAdds=0;
 let painter=new Painter($("sheet"));const hero=new Painter($("heroSheet")),menuP=new Painter($("menuSheet"));hero.speed=1.7;menuP.speed=.8;
 
 /* ================= home ================= */
 function renderHome(){
  $("start").textContent=inProgress()?"Continue painting":"Begin painting";
- $("days").innerHTML=DAYS.map((d,i)=>`<button class="day" aria-pressed="${i===pickDay}" data-d="${i}"><span class="hanko">${d.kanji}</span><div><span>${i===todayIdx?"Today’s scroll":"Scroll "+(i+1)}</span><b>${d.season}</b><span>${NAMES[d.species]} · ${totalKeys(d)} hidden words</span></div></button>`).join("");
+ $("days").innerHTML=DAYS.map((d,i)=>locked(i)?`<button class="day locked" data-lock="1" aria-disabled="true"><span class="hanko">🔒</span><div><span>Bonus scroll</span><b>${d.season}</b><span>Share a finished scroll to unlock</span></div></button>`
+  :`<button class="day ${d.bonus?"bonus":""}" aria-pressed="${i===pickDay}" data-d="${i}"><span class="hanko">${d.kanji}</span><div><span>${d.bonus?"Bonus scroll":i===todayIdx?"Today’s scroll":"Scroll "+(i+1)}</span><b>${d.season}</b><span>${NAMES[d.species]} · ${totalKeys(d)} hidden words</span></div></button>`).join("");
 }
 let heroFor=-1;
 function paintHero(){if(heroFor===pickDay)return;heroFor=pickDay;const d=DAYS[pickDay];hero.clear();hero.add(allOps(d).map(o=>({...o,_p:undefined})))}
-$("days").onclick=e=>{const b=e.target.closest("[data-d]");if(b){pickDay=+b.dataset.d;renderHome();paintHero()}};
+$("days").onclick=e=>{const b=e.target.closest("[data-d]");if(b){pickDay=+b.dataset.d;renderHome();paintHero()}
+ else if(e.target.closest("[data-lock]")){const l=e.target.closest("[data-lock]");l.classList.remove("nudge");void l.offsetWidth;l.classList.add("nudge")}};
 const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i;
 // one wheel a day: the words found in order and their swipe directions; growth decides which part of the tree is
 // growing (stage 0 roots, 1 branches, 2 crown); brush: paint visits banked; rec: the flowers recoloured, as
@@ -1002,10 +1015,11 @@ const keysTotal=()=>G.d.keys.filter(keyFound).length;
 // the boxes showing: every hidden word found, and the next two still to find (lowest first), up to the crown
 const shownKeys=()=>{const un=G.d.keys.filter(k=>!keyFound(k)).slice(0,2);return G.d.keys.filter(k=>keyFound(k)||un.includes(k))};
 // Hint and Definition are earned: one hint for every 5 words, one definition for every 10
-const hintsLeft=()=>Math.floor(G.found.length/5)-G.hintsUsed,defsLeft=()=>Math.floor(G.found.length/10)-G.defsUsed;
+const hintsLeft=()=>Math.floor(G.found.length/5)-G.hintsUsed,defsEarned=()=>Math.floor(G.found.length/10)-G.defsUsed,defsLeft=()=>defsEarned()+(G.demo?0:bank());
 const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN;
 function startGame(fresh){WX.kick();sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
- if(fresh)bannerOut(TIERS[0].name)}
+ if(fresh)bannerOut(TIERS[0].name);
+ if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Definition${bank()>1?"s":""} saved from sharing`)},900)}
 function bannerOut(t){const b=$("banner");b.innerHTML=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
 function renderHead(){const left=G.d.keys.length-keysTotal();
  $("rTitle").textContent=`${G.d.season} — the ${TIERS[G.stage].name.toLowerCase()}`;
@@ -1246,7 +1260,7 @@ function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canF
 function renderTools(){if(!G)return;const f=G.found.length;
  const set=(id,n,tip)=>{const b=$(id);b.disabled=n<=0||G.over;b.dataset.n=n>0?n:"";b.title=tip};
  set("hint",hintsLeft(),hintsLeft()>0?"Reveal a letter in a box":`Earn a hint every 5 words (${5-f%5} to go)`);
- set("defBtn",defsLeft(),defsLeft()>0?"Show a clue for a box":`Earn a definition every 10 words (${10-f%10} to go)`);
+ set("defBtn",defsLeft(),defsLeft()>0?"Show a clue for a box"+(bank()&&!G.demo?` (${bank()} saved from sharing)`:""):`Earn a definition every 10 words (${10-f%10} to go)`);
  set("brushBtn",G.brush,G.brush>0?"Paint your flowers":"Find a hidden word to earn the paint brush")}
 function renderPots(){const p=G.pots[G.pot];$("wheel").querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",+t.dataset.i===G.pot));
  const c=$("current");c.classList.add("paint");c.style.setProperty("--pc",p.base);c.style.setProperty("--pd",p.deep);c.innerHTML=`<i></i>${p.n}`}
@@ -1303,7 +1317,7 @@ function doDef(){if(!G||G.over||G.coloring)return null;
  if(defsLeft()<=0){toast(`Earn a definition every 10 words (${10-G.found.length%10} to go)`);return null}
  const k=shownKeys().find(k=>!keyFound(k)&&!G.defs.includes(k));
  if(!k){toast("The clues for the boxes showing are already up");return null}
- G.defs.push(k);G.defsUsed++;renderClues();renderTools();const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast(`Clue added for hidden word ${G.d.keys.indexOf(k)+1}`);return k}
+ G.defs.push(k);if(defsEarned()>0)G.defsUsed++;else store.set("hh.bankDef",Math.max(0,bank()-1));renderClues();renderTools();const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast(`Clue added for hidden word ${G.d.keys.indexOf(k)+1}`);return k}
 // clues are drawn on the painting by renderBoxes
 function renderClues(){if(G&&!G.over)renderBoxes()}
 // all words made so far: hidden words first, then the rest in the order found
@@ -1369,7 +1383,7 @@ function stopDemo(){demo=null;if(G&&G.demo){G=null;document.body.classList.remov
 $("demoStop").onclick=()=>{stopDemo();show("menu")};
 const takeOver=()=>{const i=G?G.day:pickDay;stopDemo();pickDay=i;newGame(i)};
 $("demoTake").onclick=takeOver;$("demoTake2").onclick=takeOver;
-$("demoAgain").onclick=()=>{const i=((G?G.day:pickDay)+1)%DAYS.length;pickDay=i;newGame(i,true)};
+$("demoAgain").onclick=()=>{const i=((G?G.day:pickDay)+1)%REG;pickDay=i;newGame(i,true)};
 
 /* ================= unveil ================= */
 // the haiku written onto a scroll, with the hidden words not found left in mist (unless enough were found)
@@ -1431,13 +1445,23 @@ function updateShare(){
   ?"Note: this game is opened from a file on this computer, so the link only works here. Put the game online first and the link will work for anyone."
   :"They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it."}
 $("shareBtn").onclick=()=>{const p=$("sharePanel");p.hidden=!p.hidden;document.body.classList.toggle("sharing",!p.hidden);if(p.hidden)return;
+ $("shareReward").innerHTML=rewardText();$("shareReward").classList.toggle("got",!!G.shared);
  $("nativeShare").hidden=!(navigator.share&&matchMedia("(pointer:coarse)").matches);
  if(!$("shareName").value)$("shareName").value=store.get("hh.name","");updateShare();$("shareName").focus()};
 $("shareName").oninput=updateShare;
 // phones: the system share sheet (Messages, WhatsApp, Mail...)
 $("nativeShare").onclick=async()=>{updateShare();const nm=myName();
- try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value})}catch(e){}};
-$("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied"}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C"}
+ try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value});shareReward()}catch(e){}};
+$("emailLink").addEventListener("click",()=>shareReward());
+// the thank-you for sharing a finished scroll: +1 Definition saved for the next scroll, and (the first time) the bonus scroll
+function rewardText(){const b=DAYS.find(d=>d.bonus);
+ if(G&&G.shared)return`Thank you for sharing! +1 Definition is saved for your next scroll${G.unlockedNow&&b?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`;
+ return`Share your scroll to earn <b>+1 Definition</b> for your next one${b&&!bonusOpen()?` and unlock a <b>bonus scroll</b>`:""}.`}
+function shareReward(){if(!G||G.demo||G.shared)return;G.shared=true;store.set("hh.bankDef",bank()+1);
+ if(!bonusOpen()){store.set("hh.bonus",true);G.unlockedNow=true}
+ $("shareReward").innerHTML=rewardText();$("shareReward").classList.add("got");FX.burst(...centerOf($("shareReward")),18,.8,PETALS[G.d.species]||PETALS.plum)}
+const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+$("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied";shareReward()}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C";shareReward()}
  setTimeout(()=>$("copyLink").textContent="Copy",2200)};
 
 /* ---- receiving a scroll ---- */
@@ -1490,6 +1514,7 @@ function renderGallery(){
 /* ================= navigation ================= */
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
+ $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
  $("mGal").textContent=gallery.length?`${gallery.length} hung`:"";
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
 $("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
