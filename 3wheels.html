@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Haiku — Karma Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Hidden Haiku — a Karma Garden daily mode.
+   Ink-brush painting on rice paper, vermilion seals, vivid blossoms that arrive as hidden words are found. */
+:root{color-scheme:light;--paper:#efe6d3;--card:#f8f2e6;--line:#d9ccb2;--ink:#1b1a17;--ink2:#4a453d;--mute:#7b7265;--red:#c8361d;--red2:#9e2614;--silk:#2f3d3b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;
+ background:radial-gradient(90% 60% at 20% 0%,#f6efe0,transparent 70%),radial-gradient(70% 50% at 100% 100%,#e4d7bd,transparent 70%),var(--paper);overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-family:"Shippori Mincho",Georgia,serif;font-weight:700;margin:0;line-height:1.12;text-wrap:balance}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,14px);max-width:1180px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 clamp(22px,3.4vw,30px)/1 "Shippori Mincho",serif;color:var(--ink)}
+.hanko{display:inline-grid;place-items:center;width:1.35em;height:1.35em;background:var(--red);color:#fbefe0;border-radius:4px;font:400 .8em/1 "Yuji Boku",serif;box-shadow:inset 0 0 0 2px #fbefe055}
+.nav{display:flex;gap:6px}
+.pill{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;color:var(--ink2);border:1px solid transparent}
+.pill[aria-current=true]{border-color:var(--ink);color:var(--ink)}
+main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 0 #fff8 inset,0 8px 22px #5a46280f;padding:18px 20px}
+.btn{min-height:46px;padding:0 20px;border-radius:6px;background:var(--ink);color:#f6efe2;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.muted{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;margin-top:6px}
+.hero h2{font-size:clamp(30px,4.2vw,46px)}
+.hero p{color:var(--ink2);max-width:54ch}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.day{text-align:left;padding:12px;border-radius:8px;background:#fffaf0;border:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.day[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.day .hanko{font-size:30px;flex:none;color:#fbefe0}
+.day b{display:block;font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.15}
+.day span{font-size:13px;color:var(--mute);font-weight:700}
+.heroScroll{max-width:400px;margin:auto;width:100%}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+
+/* scroll */
+.scroll{background:linear-gradient(90deg,#26322f,var(--silk) 12%,var(--silk) 88%,#26322f);padding:16px 16px 18px;border-radius:3px;box-shadow:0 14px 30px #2a20152e;position:relative}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-10px;right:-10px;height:14px;border-radius:7px;background:linear-gradient(#7a5733,#3b2614);box-shadow:0 2px 4px #0004}
+.scroll::before{top:-7px}.scroll::after{bottom:-7px}
+.sheet{position:relative;aspect-ratio:3/4;container-type:inline-size;background:#f4ecdc;box-shadow:0 0 0 2px #c9b48a}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.boxes{position:absolute;inset:0;pointer-events:none}
+.current .dir{display:inline-block;margin-left:.3em;font-size:.8em;opacity:.55;letter-spacing:0}
+.kbox{position:absolute;display:flex;gap:2px;transform:translate(-50%,-50%) rotate(var(--r,0deg));--t:clamp(12px,5.2cqw,31px);transition:opacity .4s}
+.kbox i{width:var(--t);height:var(--t);display:grid;place-items:center;font:400 calc(var(--t)*.72)/1 "Yuji Boku",serif;font-style:normal;color:var(--ink);text-transform:uppercase;background:#fbf6eadd;border:1.5px dashed var(--red);border-radius:2px;box-shadow:0 1px 2px #0002}
+.kbox i.h{color:#8a5a2b;background:#fff3d6}
+.kbox .num{position:absolute;left:-.55em;top:-.6em;width:1.25em;height:1.25em;border-radius:50%;background:var(--red);color:#fbefe0;font:700 calc(var(--t)*.5)/1.25em "Zen Kaku Gothic New",sans-serif;text-align:center;z-index:1}
+.kbox.got i{border-style:solid;background:#fbf6eaaa}
+.kbox.past{opacity:.7}
+.kbox.new i{animation:letterIn .55s both;animation-delay:calc(var(--d)*90ms + var(--land,0ms))}
+@keyframes letterIn{from{color:transparent;transform:scale(1.35)}to{color:var(--ink);transform:none}}
+.kbox.glow{animation:glow 1.8s ease-out}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 #f7c94a00)}25%{filter:drop-shadow(0 0 14px #f7c94a) drop-shadow(0 0 4px #fff)}}
+/* celebration: the found word flies to the tree; petals are drawn on the #fx canvas */
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.flyWord{position:fixed;left:0;top:0;z-index:61;pointer-events:none;font:700 28px/1 "Shippori Mincho",serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap;will-change:transform,opacity}
+.flyWord.key{font:400 40px/1 "Yuji Boku",serif;letter-spacing:.06em;color:var(--red2);text-shadow:0 0 12px #fffaf0,0 0 3px #fffaf0}
+.center.pulse{animation:cpulse .9s ease-out}
+@keyframes cpulse{35%{transform:translate(-50%,-50%) scale(1.18);box-shadow:inset 0 0 0 3px #fbefe044,0 0 0 10px #c8361d22}}
+@keyframes inkIn{from{opacity:0;transform:scale(.5) rotate(-12deg)}}
+.kbox.ping{animation:ping 1.2s 2}
+/* clue for a hidden word, written on the painting under its boxes until the word is found */
+.kdef{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;max-width:40cqw;font:500 clamp(10px,2.45cqw,13px)/1.32 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fbf6eaf0;border:1px solid #c8361d70;border-left:3px solid var(--red);border-radius:3px;padding:3px 7px;box-shadow:0 1px 3px #0002;text-align:left;animation:inkIn .5s both}
+.kdef.l{left:0;transform:none}.kdef.r{left:auto;right:0;transform:none}
+.kdef.up{top:auto;bottom:calc(100% + 5px)}
+/* on a small painting the clues are listed under it instead, so they never cover the boxes */
+.clues{display:grid;gap:4px;margin-top:7px}
+.clues p{margin:0;font:500 13px/1.35 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fbf6eaf0;border:1px solid #c8361d70;border-left:3px solid var(--red);border-radius:3px;padding:4px 8px;animation:inkIn .5s both}
+.clues b{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-right:6px;border-radius:50%;background:var(--red);color:#fbefe0;font-size:.82em}
+.kbox{z-index:2}.kbox.hasdef{z-index:1}
+@keyframes ping{50%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.12)}}
+
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"poem scroll" "wheel scroll";gap:18px;align-items:start}
+.poemCard{grid-area:poem}
+.wheelCard{grid-area:wheel;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scrollCol{grid-area:scroll;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}
+.scrollHolder{width:min(100%,520px)}
+.roundHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.roundHead h2{font-size:23px}
+.roundHead .sub{font-size:14px;color:var(--mute);font-weight:700}
+.dots{display:flex;gap:6px;flex:none}.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.done{background:var(--ink)}.dots i.cur{background:var(--red);border-color:var(--red)}
+.poem{font:500 clamp(17px,2vw,20px)/2 "Shippori Mincho",serif;background:#fffaf0;border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.pline{display:block;padding:0 6px;border-radius:4px;word-spacing:.15em}
+.pline.cur{background:#c8361d0d;box-shadow:inset 3px 0 0 var(--red)}
+.mist{display:inline-block;height:.85em;vertical-align:-.05em;border-radius:9px;background:radial-gradient(closest-side,#7a6e5c55,#7a6e5c1c 75%,transparent);filter:blur(1.2px)}
+.kw{display:inline-block;vertical-align:baseline;line-height:1}
+.kw.todo{height:1.05em;vertical-align:-.15em;border-bottom:2px dashed var(--red);background:radial-gradient(closest-side,#c8361d22,transparent);border-radius:3px 3px 0 0}
+.kw.got{font-family:"Yuji Boku",serif;color:var(--red2);animation:inkIn .6s both}
+.legend{margin:8px 0 0;font-size:13px;color:var(--mute)}
+/* every word made so far, grouped by line: a fixed-height scrolling window */
+.wordsHead{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;height:22px;line-height:22px}
+.wordsHead h3{font-size:16px}.wordsHead span{font-size:13px;font-weight:700;color:var(--mute)}
+.wordList{position:relative;height:150px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:6px;background:#fffaf0;padding:8px 10px}
+.wl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:3px 0}
+.wl+.wl{border-top:1px dashed var(--line);margin-top:3px;padding-top:6px}
+.wl>b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);width:100%}
+.wl.cur>b{color:var(--red2)}
+.wl .chip{padding:0 9px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}
+.wl .chip.k{border-color:var(--red);color:var(--red2);font-family:"Yuji Boku",serif;font-weight:400}
+.wl .chip.new{animation:inkIn .5s both}
+.wl .none{font-size:13px;color:var(--mute)}
+.clues{margin-top:10px;padding:10px 12px;border-left:3px solid var(--red);background:#fffaf0;border-radius:0 6px 6px 0}
+.clues h3{font-size:15px;margin-bottom:4px}
+.clues p{margin:4px 0;font-size:15px;line-height:1.45}
+.clues b{color:var(--red2);margin-right:4px}
+.clues p.got{color:var(--mute)}
+.clues .ans{font-family:"Yuji Boku",serif;color:var(--red2);margin-left:4px}
+.current{min-height:48px;font:700 28px/48px "Shippori Mincho",serif;letter-spacing:.14em;text-transform:uppercase}
+.current.bad{animation:shake .35s;color:var(--red)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.wheel{position:relative;width:min(280px,76vw);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.wheel::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid var(--line);background:radial-gradient(#fffaf0,#f1e8d5)}
+.wheel>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.tile{position:absolute;z-index:2;width:23%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fffdf7,#efe4cc);border:2px solid var(--ink);font:700 clamp(22px,5.6vw,29px)/1 "Shippori Mincho",serif;display:grid;place-items:center;transition:background .12s,color .12s}
+.tile.sel{background:var(--red);border-color:var(--red2);color:#fbefe0}
+.center{position:absolute;z-index:2;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:5px;background:var(--red);color:#fbefe0;display:grid;place-items:center;font:400 clamp(24px,6vw,32px)/1 "Yuji Boku",serif;box-shadow:inset 0 0 0 3px #fbefe044}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.controls .btn{min-height:42px;padding:0 14px}
+.toast{height:2.8em;line-height:1.4;overflow:hidden;font-weight:700;color:var(--ink2);text-align:center;display:grid;place-items:center}
+.progress{width:min(100%,520px)}
+.bar{height:8px;border-radius:4px;background:#e4d9c2;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s}
+.barRow{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:4px}
+.barRow b{color:var(--red2)}
+.progress.moving .bar i{background:var(--red)}
+.found{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;max-height:96px;overflow:auto}
+.found span{padding:0 9px;border-radius:999px;border:1px solid var(--line);background:#fffaf0;font-size:13px;font-weight:700}
+.found span.k{border-color:var(--red);color:var(--red2)}
+
+/* end */
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.end .scrollCol{grid-area:auto}
+.full{font:500 clamp(19px,2.2vw,23px)/1.9 "Shippori Mincho",serif;margin:12px 0}
+.full .k{color:var(--red2);font-family:"Yuji Boku",serif}
+.full .ghost{color:#a49a89;border-bottom:1.5px dotted #a49a89}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin:8px 0}
+.stats div{font-weight:700;font-size:14px;color:var(--mute)}.stats b{display:block;font:700 28px "Shippori Mincho",serif;color:var(--ink)}
+/* sharing: the send panel on the end screen, the received-scroll view, and the side-by-side on the end screen */
+.sharePanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fffaf0;display:grid;gap:8px}
+.sharePanel label{font-weight:700;font-size:13px;color:var(--mute)}
+.sharePanel input{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);min-width:0;width:100%}
+.shareLink{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px}
+.shareLink [hidden]{display:none}
+body.sharing #giftCompare,body.sharing #endMsg{display:none}
+.shareLink .btn{min-height:40px;padding:0 14px;text-decoration:none}
+.giftLead{color:var(--mute);margin:6px 0 12px;max-width:46ch}
+.giftCompare{display:flex;gap:14px;align-items:center;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fffaf0}
+.giftCompare img{width:110px;border-radius:4px;box-shadow:0 4px 12px #5a462822;flex:none}
+.giftCompare b{display:block;font:700 18px "Shippori Mincho",serif;margin-bottom:4px}
+
+/* gallery */
+.gHead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gHead h2{font-size:clamp(28px,4vw,40px)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.gItem{background:var(--silk);padding:10px;border-radius:3px;box-shadow:0 8px 18px #2a201522}
+.gItem img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.gItem p{margin:8px 2px 0;color:#efe6d3;font-size:13px;line-height:1.4}
+.empty{padding:30px;text-align:center}
+/* main menu */
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:36px;align-items:center;min-height:calc(100vh - 150px);padding-bottom:20px}
+.kicker{font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red2);font-size:13px}
+.title{font:400 clamp(40px,5.6vw,68px)/1.05 "Yuji Boku",serif;white-space:nowrap;margin:.12em 0 .18em;display:flex;align-items:center;gap:.22em}
+.title .hanko{font-size:.62em}
+.tagline{font:700 clamp(18px,2vw,22px)/1.35 "Shippori Mincho",serif;color:var(--ink2);margin:0}
+.menuBtns{display:grid;gap:10px;max-width:380px;margin-top:26px}
+.btn.big{min-height:58px;font-size:17px;justify-content:flex-start;padding:0 20px;text-align:left}
+.btn.big small{font-weight:400;font-size:13px;opacity:.72;margin-left:auto;padding-left:12px}
+.how{max-width:56ch;margin-top:20px;color:var(--ink2)}
+.how summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+.how p{margin:.4em 0 0}
+/* preview (demo) play */
+.demoBar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:var(--ink);color:#f6efe2;border-radius:8px;padding:6px 8px 6px 16px;flex:1;max-width:860px}
+body.demo .nav{display:none}
+.demoBar .msg{flex:1;min-width:200px;font-weight:700}
+.demoBar .msg span{font-weight:400;opacity:.75}
+.demoBar .rec{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px;animation:rec 1.4s infinite}
+@keyframes rec{50%{opacity:.25}}
+.demoBar .btn{min-height:40px;padding:0 14px}
+.speed{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-right:6px}
+.speed input{width:120px;accent-color:var(--red);cursor:pointer}
+.speed output{min-width:3.2ch;font-variant-numeric:tabular-nums;color:#f6c9bd}
+.demoBar .btn.ghost{color:#f6efe2;box-shadow:inset 0 0 0 1.5px #f6efe2aa}
+body.demo .wheel,body.demo .controls{pointer-events:none}
+body.demo .controls{opacity:.8}
+.tile.in{animation:tileIn .5s both;animation-delay:calc(var(--d)*110ms + 950ms)}
+.center.in{animation:tileIn .5s 1.75s both}
+@keyframes tileIn{from{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-30deg)}}
+.tile.pot{background:radial-gradient(circle at 34% 30%,#ffffffa0,transparent 52%),var(--pc);border-color:var(--pd);color:transparent;cursor:pointer;transition:background .5s,color .15s,border-color .5s,box-shadow .2s,transform .2s}
+.tile.pot.on{box-shadow:0 0 0 4px #fffaf0,0 0 0 7px var(--pd);transform:translate(-50%,-50%) scale(1.1)}
+.tile.tap{animation:tap .25s}
+.current.paint{font-size:20px;letter-spacing:.1em}
+.current.paint i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);border:2px solid var(--pd);vertical-align:-.05em;margin-right:.45em}
+.banner{position:absolute;inset:0;z-index:4;display:grid;place-content:center;pointer-events:none;text-align:center;font:400 clamp(28px,3.2vw,40px)/1.1 "Yuji Boku",serif;color:var(--red2);text-shadow:0 0 14px #fffaf0,0 0 4px #fffaf0,0 0 2px #fffaf0;opacity:0}
+.banner small{display:block;margin-top:6px;font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);letter-spacing:.1em;text-transform:uppercase}
+.banner.on{animation:banner 2s ease both}
+@keyframes banner{0%{opacity:0;transform:scale(.8)}18%,68%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.06)}}
+.flyLetter{position:fixed;left:0;top:0;z-index:61;pointer-events:none;font:700 28px/1 "Shippori Mincho",serif;color:var(--ink);will-change:transform,opacity}
+body:not(.coloring) .colorCtl,body.coloring .wordCtl{display:none}
+body.coloring .sheet{cursor:crosshair}
+.nextSlot{height:46px;width:100%;max-width:340px;display:grid;place-items:center}
+.nextSlot p{margin:0;text-align:center}
+#nextBtn{width:100%;min-height:42px;animation:nextIn .45s both,nextGlow 1.8s .45s ease-in-out infinite}
+@keyframes nextIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes nextGlow{50%{box-shadow:0 0 0 4px #c8361d33,0 0 18px #c8361d55}}
+.progress.near .bar{animation:barGlow 1.5s ease-in-out infinite}
+@keyframes barGlow{50%{box-shadow:0 0 0 2px #c8361d55,0 0 10px #c8361d66}}
+@keyframes tap{50%{transform:translate(-50%,-50%) scale(1.14)}}
+
+/* desktop: the play screen fits the window; the painting is sized from the window height */
+@media(min-width:861px){
+ :root{--sheetH:clamp(340px,min(calc(100dvh - 172px),calc((100vw - 790px)*4/3)),880px)}
+ body[data-view=play] .top,body[data-view=end] .top,body[data-view=gift] .top{height:60px;padding:0 24px;max-width:1500px}
+ body.demo .demoBar{padding:3px 4px 3px 14px}body.demo .demoBar .btn{min-height:34px}
+ body[data-view=play] .logo,body[data-view=end] .logo,body[data-view=gift] .logo{font-size:24px}
+ body[data-view=play] .pill,body[data-view=end] .pill,body[data-view=gift] .pill{min-height:36px}
+ body[data-view=play] main,body[data-view=end] main,body[data-view=gift] main{max-width:1500px;padding:0 24px 12px}
+ .play{height:max(calc(var(--sheetH) + 98px),calc(100dvh - 74px));grid-template-columns:minmax(250px,1fr) auto minmax(270px,1fr);grid-template-areas:"poem scroll wheel";align-items:stretch;gap:20px}
+ .scrollHolder,.progress{width:calc(var(--sheetH) * .75 + 32px)}
+ .scrollCol{align-content:start;gap:14px}
+ .poemCard,.wheelCard{min-height:0;overflow:hidden}
+ .poemCard{display:flex;flex-direction:column}
+ .poem{font-size:clamp(15px,1.35vw,19px)}
+ .wordList{flex:1;height:auto;min-height:56px}
+ .wheelCard{justify-content:center;gap:6px}
+ .wheel{width:min(100%,calc(100dvh - 410px),340px)}
+ .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:340px}
+ .controls .btn{grid-column:span 2;padding:0 6px}
+ .controls #defBtn,.controls #enter,.controls #undoC,.controls #resetC{grid-column:span 3}
+ .controls #doneC{grid-column:span 6}
+ .end .scrollHolder{width:calc(var(--sheetH) * .75 + 32px)}
+}
+@media(max-width:860px){
+ .play{grid-template-columns:minmax(0,1fr);grid-template-areas:"poem" "scroll" "wheel"}
+ .scrollHolder{width:min(100%,calc(46vh * .75 + 32px))}
+ .legend{display:none}
+ .wordList{height:108px}
+ .hero,.end,.menu{grid-template-columns:minmax(0,1fr)}
+ .menu{min-height:0;gap:18px}
+ .heroScroll{max-width:300px}
+}
+/* phones and small tablets: the play screen fits one screen. Poem on top, painting beside the wheel, buttons below.
+   --pw (painting width) is set by whichever is tighter: the screen height or leaving the wheel ~200px */
+@media(max-width:860px){
+ body[data-view=play] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=play] .logo{font-size:20px;gap:7px}
+ body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=play] main{padding:0 12px 8px}
+ .play{--pw:clamp(140px,min(calc((100dvh - 380px) * .75),calc(100vw - 210px)),520px);grid-template-columns:var(--pw) minmax(0,1fr);
+  grid-template-areas:"head head" "poem poem" "scroll cur" "scroll wheel" "scroll toast" "ctl ctl" "next next" "words words";
+  grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr);height:calc(100dvh - 66px);gap:6px 10px;align-items:center}
+ .poemCard,.wheelCard{display:contents}
+ .roundHead{grid-area:head;margin:0}
+ .roundHead h2{font-size:17px}.roundHead .sub{display:none}
+ .poem{grid-area:poem;font-size:14px;line-height:1.75;padding:4px 8px}
+ .legend,.wordsHead,.wordList{display:none}
+ .play .scrollCol{grid-area:scroll;gap:6px;align-self:start}
+ .play .scrollHolder,.play .progress{width:100%}
+ .play .scroll{padding:8px 8px 9px}
+ .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
+ .play .barRow{font-size:11px;margin-bottom:2px;gap:6px}
+ #barLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .play .current{grid-area:cur;min-height:30px;font-size:20px;line-height:30px;text-align:center}
+ .play .current.paint{font-size:15px}
+ .play .wheel{grid-area:wheel;width:100%;max-width:250px;justify-self:center}
+ .play .tile{font-size:clamp(18px,5.4vw,26px)}
+ .play .center{font-size:clamp(18px,5vw,28px)}
+ .play .banner{font-size:26px}
+ .play .toast{grid-area:toast;font-size:13px;line-height:1.3;height:5.2em;align-self:start;place-items:start center}
+ .play .controls{grid-area:ctl;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+ .play .colorCtl{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .play .controls .btn{min-height:40px;padding:0 2px;font-size:13px}
+ .play .nextSlot{grid-area:next;height:42px;max-width:none}
+ #helpLine{font-size:12px}
+ #nextBtn{width:100%;min-height:42px}
+ .kdef{max-width:78cqw}
+ body.demo .speed,body.demo .logo{display:none}
+ body.demo .demoBar{flex-wrap:nowrap;padding:4px 4px 4px 10px;gap:6px}
+ body.demo .demoBar .msg{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.demo .demoBar .btn{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
+}
+/* phones: the end screen fits one screen. The painting takes whatever height is left, so it shrinks when the share panel opens */
+@media(max-width:860px){
+ body[data-view=end] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=end] .logo{font-size:20px;gap:7px}
+ body[data-view=end] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=end] main{padding:0 12px 8px}
+ #end .end{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:calc(100dvh - 66px);text-align:center}
+ #end .scroll{margin:0 auto}
+ #end .card{display:contents}
+ #endSeason{order:1}
+ #endTitle{order:2;font-size:clamp(21px,6vw,26px)!important;line-height:1.15;margin:0}
+ #full{order:3;font-size:16px;line-height:1.6;margin:0}
+ #endScrollCol{order:4;flex:1 1 0;min-height:110px;display:flex;justify-content:center;padding:8px 0 4px}
+ #end .scrollHolder{height:100%;width:auto!important}
+ #end .scroll{height:100%;width:max-content;padding:8px;box-sizing:border-box}
+ #end .scroll::before,#end .scroll::after{height:10px;left:-6px;right:-6px}
+ #end .sheet{height:100%;width:auto}
+ #stats{order:5;margin:0;gap:14px;justify-content:center}
+ #stats div{font-size:12px}#stats b{display:inline;font-size:16px;margin-right:4px}
+ #end .row{order:6;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #demoEnd{grid-template-columns:1fr 1fr 1fr}#demoEnd .btn{padding:0 6px;font-size:13px}
+ #sharePanel{order:7;margin:0;padding:8px 10px;gap:5px;text-align:left}
+ #shareNote{display:none}
+ #sharePanel label[for=shareLink]{display:none}
+ #shareLink{display:none}
+ #sharePanel .shareLink{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+ body.sharing #stats{display:none}
+ #giftCompare .more{display:none}
+ #endMsg{font-size:12px;line-height:1.35}
+ #giftCompare{order:8;margin:0;padding:6px 8px;text-align:left}
+ #giftCompare img{width:54px}#giftCompare b{font-size:15px;margin:0}
+ #endMsg{order:9;margin:0}#endMsg:empty{display:none}
+}
+/* short phones: the end screen gives the painting more room */
+@media(max-width:860px) and (max-height:620px){
+ #full{font-size:14px;line-height:1.45}
+ #giftCompare img{display:none}#giftCompare{padding:4px 8px}#giftCompare b{display:inline;margin-right:6px}
+ #end .end{gap:4px}
+}
+/* taller phones: the spare space at the bottom shows the words found so far */
+@media(max-width:860px) and (min-height:700px){
+ .play .wordList{display:block;grid-area:words;height:auto;min-height:0;align-self:stretch;margin-top:4px}
+}
+/* short phones: only the current line of the poem shows */
+@media(max-width:860px) and (max-height:620px){
+ .play .pline:not(.cur){display:none}
+ .play{--pw:clamp(140px,min(calc((100dvh - 330px) * .75),calc(100vw - 210px)),520px)}
+}
+/* phones: a received scroll fits one screen with the painting in view (title, tree, then the buttons) */
+@media(max-width:860px){
+ body[data-view=gift] .top{flex-wrap:nowrap;padding:8px 12px}
+ body[data-view=gift] .logo{font-size:20px;gap:7px}
+ body[data-view=gift] .pill{min-height:34px;padding:0 10px;font-size:14px}
+ body[data-view=gift] main{padding:0 12px 10px}
+ #gift .end{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+ #gift .card{display:contents}
+ #gift .giftLead,#giftPoem{display:none}
+ #giftSeason{order:1}
+ #giftTitle{order:2;font-size:clamp(21px,6vw,26px)!important;line-height:1.15;margin:0}
+ #gift .scrollCol{order:3;width:100%;margin:8px 0 4px}
+ #gift .scrollHolder{width:min(100%,calc((100dvh - var(--giftChrome,250px)) * .75 + 6px))}
+ #giftStats{order:4;margin:0;gap:14px;justify-content:center}
+ #giftStats div{font-size:12px}#giftStats b{display:inline;font-size:16px;margin-right:4px}
+ #giftStatus{order:5;margin:0;min-height:1.5em}
+ #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" data-go="menu" aria-label="Hidden Haiku home"><span class="hanko">句</span>Hidden Haiku</button>
+  <div class="demoBar" id="demoBar" hidden>
+    <div class="msg"><i class="rec"></i>Preview play <span id="demoMsg">— watch the brush solve this scroll</span></div>
+    <label class="speed" for="demoSpeed">Speed
+      <input type="range" id="demoSpeed" min="0" max="4" step="1" value="1" list="speedMarks" aria-valuetext="1×">
+      <output id="speedOut">1×</output>
+    </label>
+    <datalist id="speedMarks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option></datalist>
+    <button class="btn red" id="demoTake">Play it myself</button>
+    <button class="btn ghost" id="demoStop">Stop preview</button>
+  </div>
+  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button></nav>
+</header>
+<main>
+<section class="view on" id="menu">
+  <div class="menu">
+    <div>
+      <div class="kicker">Karma Garden</div>
+      <h1 class="title"><span class="hanko">句</span>Hidden Haiku</h1>
+      <p class="tagline">Find the words. Paint the tree. Unveil the poem.</p>
+      <div class="menuBtns">
+        <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
+        <button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button>
+        <button class="btn ghost big" data-go="home">Choose a scroll<small>4 open</small></button>
+        <button class="btn ghost big" data-go="gallery">My scrolls<small id="mGal"></small></button>
+      </div>
+      <details class="how">
+        <summary>How to play</summary>
+        <p>A haiku is hidden in each painting. Its three lines each have a wheel of letters: swipe or tap letters to make words of three or more.</p>
+        <p>Every word grows a new branch, and the way you swipe is the way it grows: from the first letter to the last, up, sideways or down. Swiping down on the first line spreads the roots. The letter boxes on the tree are the hidden words from that line of the poem, and finding one brings the branches into colour.</p>
+        <p>A line moves on by itself once its hidden words are found or its ink bar is full. Use Hint for a letter and Definition for a clue. Find enough hidden words and the haiku is written onto your scroll.</p>
+      </details>
+    </div>
+    <div class="heroScroll"><div class="scroll"><div class="sheet" id="menuSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
+  </div>
+</section>
+
+<section class="view" id="home">
+  <div class="hero">
+    <div>
+      <h2>Find the words. Paint the tree. Unveil the poem.</h2>
+      <p>A haiku is hidden in today’s painting. Each of its three lines has its own wheel of letters, and one to three hidden words wait in boxes on the tree, from the roots up to the crown. Every word you find grows a branch the way you swipe it, and each hidden word brings the branches into colour. Find enough of them and the haiku is written onto your scroll.</p>
+      <div class="card">
+        <h3 style="font-size:19px">Choose a scroll</h3>
+        <div class="days" id="days"></div>
+        <div class="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><button class="btn red" id="start">Begin painting</button><button class="btn ghost" id="previewBtn">Preview play</button></div>
+      </div>
+    </div>
+    <div class="heroScroll"><div class="scroll"><div class="sheet" id="heroSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
+  </div>
+  <p class="note">Prototype: all four scrolls are open so you can try each one. Haiku are originals written for Karma Garden. Your scrolls are saved in this browser only.</p>
+</section>
+
+<section class="view" id="play">
+  <div class="play">
+    <div class="card poemCard">
+      <div class="roundHead"><div><h2 id="rTitle"></h2><div class="sub" id="rSub"></div></div><div class="dots" id="dots"></div></div>
+      <div class="poem" id="poem" aria-label="Hidden haiku"></div>
+      <p class="legend">Misty words are still hidden. Red dashes mark the words in the boxes on the tree.</p>
+      <div class="wordsHead"><h3>Your words</h3><span id="wordCount"></span></div>
+      <div class="wordList" id="wordList" aria-label="Words you have made"></div>
+    </div>
+    <div class="card wheelCard">
+      <div class="current" id="current" aria-live="polite">&nbsp;</div>
+      <div class="wheel" id="wheel"><svg id="trail"></svg><div class="banner" id="banner" aria-live="polite"></div></div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+      <div class="controls wordCtl">
+        <button class="btn ghost" id="shuffle">Shuffle</button>
+        <button class="btn ghost" id="del">Delete</button>
+        <button class="btn ghost" id="hint">Hint</button>
+        <button class="btn ghost" id="defBtn">Definition</button>
+        <button class="btn" id="enter">Enter</button>
+      </div>
+      <div class="controls colorCtl">
+        <button class="btn ghost" id="undoC">Undo</button>
+        <button class="btn ghost" id="resetC">Reset colours</button>
+        <button class="btn red" id="doneC">Done</button>
+      </div>
+      <div class="nextSlot">
+        <p class="small muted" id="helpLine">Swipe across letters, or tap them and press Enter. Typing works too.</p>
+        <button class="btn red" id="nextBtn" hidden>Next line →</button>
+      </div>
+    </div>
+    <div class="scrollCol" id="playScrollCol">
+      <div class="scrollHolder" id="scrollHolder">
+        <div class="scroll" id="scroll"><div class="sheet" id="sheet"><canvas class="paper"></canvas><canvas class="ink"></canvas><div class="boxes" id="boxes"></div></div></div>
+      </div>
+      <div class="progress" id="progress">
+        <div class="barRow"><span id="barLabel">Ink for this line</span><span id="barPct">0/12</span></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="clues" id="clues" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="end">
+  <div class="end">
+    <div class="card">
+      <div class="muted small" id="endSeason" style="font-weight:700"></div>
+      <h2 style="font-size:clamp(28px,3.6vw,40px)" id="endTitle">The haiku</h2>
+      <div class="full" id="full"></div>
+      <div class="stats" id="stats"></div>
+      <div class="row">
+        <button class="btn red" id="hangBtn">Hang in my scrolls</button>
+        <button class="btn ghost" id="shareBtn">Send to a friend</button>
+      </div>
+      <div class="sharePanel" id="sharePanel" hidden>
+        <label for="shareName">Your name</label>
+        <input id="shareName" maxlength="24" placeholder="So they know who sent it" autocomplete="given-name">
+        <label for="shareLink">Link to your scroll</label>
+        <div class="shareLink"><input id="shareLink" readonly><button class="btn red" id="nativeShare" hidden>Share</button><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
+        <p class="small muted" id="shareNote" style="margin:0">They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it.</p>
+      </div>
+      <div class="giftCompare" id="giftCompare" hidden></div>
+      <div class="row" id="demoEnd" hidden>
+        <button class="btn red" id="demoTake2">Play this scroll myself</button>
+        <button class="btn ghost" id="demoAgain">Watch another</button>
+        <button class="btn ghost" data-go="menu">Main menu</button>
+      </div>
+      <p class="small muted" id="endMsg" aria-live="polite"></p>
+    </div>
+    <div class="scrollCol" id="endScrollCol"></div>
+  </div>
+</section>
+
+<section class="view" id="gift">
+  <div class="end">
+    <div class="card">
+      <div class="muted small" id="giftSeason" style="font-weight:700"></div>
+      <h2 style="font-size:clamp(28px,3.6vw,40px)" id="giftTitle"></h2>
+      <p class="giftLead">Watch the tree grow from the words they found. The haiku stays hidden until you solve it yourself.</p>
+      <div class="poem" id="giftPoem" aria-label="The haiku, still hidden"></div>
+      <div class="stats" id="giftStats"></div>
+      <p class="small muted" id="giftStatus" aria-live="polite"></p>
+      <div class="row"><button class="btn red" id="giftPlay">Paint your own</button><button class="btn ghost" id="giftReplay">Watch again</button></div>
+    </div>
+    <div class="scrollCol"><div class="scrollHolder"><div class="scroll"><div class="sheet" id="giftSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div></div>
+  </div>
+</section>
+
+<section class="view" id="gallery">
+  <div class="gHead"><div><h2>My scrolls</h2><p class="muted" id="gSub" style="margin:4px 0 0"></p></div></div>
+  <div class="gallery" id="gList"></div>
+</section>
+</main>
+
+<script>
+{
+/* ================= content ================= */
+/*DATA*/
+const DAYS=[
+ {id:"plum",season:"Early Spring",kanji:"梅",species:"plum",seed:1187,
+  lines:["old plum in the snow","one pink bud wakes to the dawn","and spring sings in ink"],
+  rounds:[
+   {letters:"DELNOSW",keys:["old","snow"],defs:{"old": "Having lived or existed for a long time; not young or new.", "snow": "Soft white flakes of frozen water that fall from the winter sky."},words:["del","den","dew","doe","dol","don","dos","dow","eld","els","end","ens","eon","led","low","new","nod","nos","now","ode","ods","oes","old","ole","one","ons","ose","owe","owl","own","sel","sen","sew","sod","sol","son","sow","wed","wen","woe","won","wos","dels","dens","dews","does","dole","dols","done","dons","dose","down","dows","elds","ends","enol","enow","eons","lend","leno","lens","lewd","lode","lone","lose","lowe","lown","lows","news","node","nods","noel","noes","nose","nows","odes","olds","oles","ones","owed","owes","owls","owns","owse","send","sewn","sled","slew","sloe","slow","sned","snow","sold","sole","sone","sown","weds","weld","wend","wens","woes","wold","wons","doles","dowel","downs","dowse","endow","enols","enows","lends","lenos","loden","lodes","lowed","lowes","lowse","nodes","noels","nosed","olden","owned","owsen","soled","sonde","sowed","welds","wends","wolds","dowels","endows","lodens","slowed","snowed"]},
+   {letters:"ADEKNSW",keys:["dawn","wakes"],defs:{"dawn": "The first light of the day, as the sun begins to rise.", "wakes": "Stops sleeping and opens its eyes."},words:["ads","and","ane","ask","awe","awn","dak","daw","den","dew","end","ens","kae","kas","kea","ken","nae","naw","new","sad","sae","saw","sea","sen","sew","ska","wad","wae","wan","was","wed","wen","ands","anes","anew","awed","awes","awns","daks","dank","dawk","dawn","daws","dean","dens","desk","dews","ends","kaes","kane","keas","kens","knew","news","sade","sake","sand","sane","sank","sawn","send","sewn","skew","snaw","sned","swan","wade","wads","waes","wake","wand","wane","wans","weak","wean","weds","weka","wend","wens","asked","askew","awned","dawen","dawks","dawns","deans","dewan","kanes","knead","naked","saned","sawed","sedan","sewan","skean","snake","sneak","swank","wades","waked","waken","wakes","wands","waned","wanes","weans","wekas","wends","dewans","kneads","snaked","snawed","wakens","swanked"]},
+   {letters:"GINPRSS",keys:["sings","spring"],defs:{"sings": "Makes music with the voice.", "spring": "The season after winter, when plants begin to grow and flower."},words:["gin","gip","ins","nip","pig","pin","pis","psi","rig","rin","rip","sin","sip","sir","sis","sri","gins","gips","girn","grin","grip","nips","pigs","ping","pins","pirn","prig","psis","rigs","ring","rins","rips","sign","sing","sins","sips","sirs","snip","spin","sris","girns","grins","grips","pings","pirns","prigs","priss","rings","signs","sings","snips","spins","sprig","sprigs","spring","springs"]}]},
+ {id:"wisteria",season:"Early Summer",kanji:"藤",species:"wisteria",seed:4421,
+  lines:["soft rain on the pond","a grey heron on the shore","lotus petals rest"],
+  rounds:[
+   {letters:"ADINOPR",keys:["rain","pond"],defs:{"rain": "Water falling in drops from the clouds.", "pond": "A small, still body of water, smaller than a lake."},words:["ado","aid","ain","air","and","ani","dap","din","dip","don","dor","ion","nap","nip","nod","nor","oar","ora","pad","pan","par","pia","pin","pod","poi","pro","rad","ran","rap","ria","rid","rin","rip","rod","airn","apod","arid","darn","dona","dopa","dorp","drip","drop","inro","iron","naoi","nard","nipa","nodi","noir","nori","orad","padi","paid","pain","pair","pard","pian","pina","pion","pirn","pond","prao","proa","prod","raid","rain","rand","rani","rind","road","roan","adorn","apron","aroid","danio","dinar","drain","nadir","noria","orpin","padri","pardi","piano","podia","poind","prion","radio","radon","ranid","rapid","inroad","ordain","pardon","padroni","poniard"]},
+   {letters:"EHNORST",keys:["the","heron","shore"],defs:{"the": "The most common word in English, pointing to one particular thing.", "heron": "A tall wading bird with long legs, a long neck and a spear-like bill.", "shore": "The land along the edge of a sea or lake."},words:["ens","eon","ern","ers","eth","hen","her","hes","het","hoe","hon","hot","net","noh","nor","nos","not","nth","oes","ohs","one","ons","ore","ors","ort","ose","res","ret","rho","roe","rot","sen","ser","set","she","son","sot","ten","the","tho","toe","ton","tor","eons","erns","eros","erst","eths","hens","hent","hern","hero","hers","hest","hets","hoer","hoes","hone","hons","horn","hose","host","hots","nest","nets","noes","nose","nosh","note","ones","ores","orts","rent","resh","rest","rets","rhos","roes","rose","rote","rots","sent","shoe","shot","snot","sone","sore","sorn","sort","soth","tens","tern","then","thro","toes","tone","tons","tore","torn","tors","tosh","ethos","hents","herns","heron","heros","hoers","honer","hones","horns","horse","horst","hosen","nerts","north","noter","notes","onset","other","rents","roset","rotes","senor","seton","shent","shoer","shone","shore","shorn","short","shote","snore","snort","steno","stern","stone","store","tenor","terns","thens","thorn","those","throe","toner","tones","tores","torse","trone","ethnos","herons","honers","honest","hornet","horste","nestor","norths","nosher","noters","nother","others","reshot","senhor","stoner","tenors","tensor","thorns","throes","throne","toners","trones","hornets","shorten","thrones"]},
+   {letters:"AELPRST",keys:["rest","petals"],defs:{"rest": "To lie still and be at ease; to stop moving or working.", "petals": "The soft, often colourful parts that form the head of a flower."},words:["ale","alp","als","alt","ape","apt","are","ars","art","asp","ate","ear","eat","els","era","ers","eta","lap","lar","las","lat","lea","let","pal","par","pas","pat","pea","per","pes","pet","rap","ras","rat","rep","res","ret","sae","sal","sap","sat","sea","sel","ser","set","spa","tae","tap","tar","tas","tea","tel","ales","alps","alts","aper","apes","apse","ares","arts","ates","earl","ears","east","eats","eras","erst","etas","laps","lars","lase","last","late","lats","leap","lear","leas","lept","lest","lets","pale","pals","pare","pars","part","pase","past","pate","pats","peal","pear","peas","peat","pelt","pert","pest","pets","plat","plea","prat","rale","rape","raps","rapt","rase","rasp","rate","rats","real","reap","reps","rest","rets","sale","salp","salt","sate","seal","sear","seat","sept","sera","seta","slap","slat","spae","spar","spat","star","step","tael","tale","tape","taps","tare","tarp","tars","teal","tear","teas","tela","tels","tepa","trap","tsar","alert","alter","apers","apres","apter","arles","artel","asper","aster","earls","lapse","lares","laser","later","leaps","leapt","lears","least","lepta","paler","pales","palet","pares","parle","parse","parts","paste","pater","pates","peals","pearl","pears","peart","peats","pelts","petal","plate","plats","pleas","pleat","prase","prate","prats","presa","prest","rales","rapes","ratel","rates","reals","reaps","salep","sepal","septa","seral","setal","slate","slept","spale","spare","spate","spear","spelt","splat","sprat","stale","stare","steal","stela","strap","strep","taels","taler","tales","taper","tapes","tares","tarps","teals","tears","tepal","tepas","tesla","traps","alerts","alters","artels","estral","lapser","laster","palest","palets","palter","parles","pastel","paster","paters","pearls","petals","plater","plates","pleats","prates","ratels","repast","salter","septal","slater","staler","staple","stelar","talers","tapers","tepals","trapes","palters","persalt","plaster","platers","psalter","stapler"]}]},
+ {id:"maple",season:"Late Autumn",kanji:"楓",species:"maple",seed:9073,
+  lines:["red leaves in the wind","one crow on the bare maple","long dusk turns golden"],
+  rounds:[
+   {letters:"DEINRSW",keys:["red","wind"],defs:{"red": "The colour of blood, rubies, or a ripe cherry.", "wind": "Moving air that you can feel but cannot see."},words:["den","dew","die","din","dis","end","ens","ern","ers","ids","ins","ire","new","red","rei","res","rid","rin","sei","sen","ser","sew","sin","sir","sri","wed","wen","win","wis","dens","dews","dies","dine","dins","dire","drew","ends","erns","ides","ired","ires","nerd","news","nide","reds","rein","reis","rend","ride","rids","rind","rins","rise","send","sewn","side","sine","sire","sned","weds","weir","wend","wens","wide","wind","wine","wins","wire","wise","wren","diner","dines","dries","dwine","nerds","nides","reins","rends","resid","resin","rewin","rides","rinds","rinse","risen","serin","sinew","sired","siren","snide","swine","weird","weirs","wends","widen","wider","wides","winds","wined","wines","wired","wires","wised","wiser","wrens","wried","wries","diners","dwines","rewind","rewins","rinsed","snider","weirds","widens","winder","rewinds","winders"]},
+   {letters:"ABCEORW",keys:["crow","bare"],defs:{"crow": "A large, glossy black bird with a harsh caw.", "bare": "Without any covering; stripped or empty."},words:["abo","ace","arb","arc","are","awe","bar","boa","bow","bra","bro","cab","car","caw","cob","cor","cow","ear","era","oar","obe","oca","ora","orb","orc","ore","owe","raw","reb","rec","rob","roc","roe","row","wab","wae","war","web","woe","acre","aero","arco","bare","bear","boar","bora","bore","brae","braw","brew","brow","carb","care","cero","core","crab","craw","crew","crow","orca","race","robe","ware","wear","wore","acerb","bower","brace","caber","carbo","carob","cobra","cower","ocrea"]},
+   {letters:"DEGLNOS",keys:["golden"],defs:{"golden": "Shining with the deep yellow colour of gold."},words:["del","den","doe","dog","dol","don","dos","ego","eld","els","end","eng","ens","eon","ged","gel","gen","god","led","leg","log","nod","nog","nos","ode","ods","oes","old","ole","one","ons","ose","seg","sel","sen","sod","sol","son","dels","dens","does","doge","dogs","dole","dols","done","dong","dons","dose","egos","elds","ends","engs","enol","eons","geds","geld","gels","gens","gled","glen","gods","goes","gold","gone","legs","lend","leno","lens","lode","loge","logs","lone","long","lose","node","nods","noel","noes","nogs","nose","odes","ogle","olds","oles","ones","sego","send","sled","sloe","slog","sned","snog","sold","sole","sone","song","doges","doles","dongs","enols","gelds","gleds","glens","golds","lends","lenos","loden","lodes","lodge","loges","longe","longs","nodes","noels","nosed","ogled","ogles","olden","segno","soled","sonde","golden","lodens","lodges","longed","longes"]}]},
+ {id:"willow",season:"Rainy Season",kanji:"雨",species:"willow",seed:6203,weather:"rain",
+  lines:["rain on the willow","each drop draws a thin grey line","cold clouds drift in ink"],
+  rounds:[
+   {letters:"AEHINRT",keys:["rain","the"],defs:{"rain": "Water falling in drops from the clouds.", "the": "The most common word in English, pointing to one particular thing."},words:["ain","air","ait","ane","ani","ant","are","art","ate","ear","eat","era","ern","eta","eth","hae","hat","hen","her","het","hie","hin","hit","ire","nae","nah","net","nit","nth","rah","ran","rat","rei","ret","ria","rin","tae","tan","tar","tea","ten","the","tie","tin","airn","airt","ante","anti","earn","eath","etna","haen","haet","hair","hant","hare","hart","hate","hear","heat","heir","hent","hern","hint","hire","near","neat","nite","rain","rani","rant","rate","rath","rein","rent","rhea","rite","tahr","tain","tare","tarn","tear","tern","thae","than","then","thin","thir","tier","tine","tire","airth","antre","earth","entia","hater","heart","inert","inter","irate","ither","neath","niter","nitre","rathe","retia","riant","tenia","terai","thane","thein","their","thine","tinea","train","trine","anther","hernia","hinter","ratine","retain","retina","thenar","hairnet","inearth"]},
+   {letters:"ADOPRSW",keys:["drop","draws"],defs:{"drop": "A tiny round bead of liquid, like a single bit of rain.", "draws": "Makes a picture or a line with a pen, pencil or brush."},words:["ado","ads","ars","asp","dap","daw","dor","dos","dow","oar","ods","ops","ora","ors","pad","par","pas","paw","pod","pow","pro","rad","rap","ras","raw","rod","row","sad","sap","saw","sod","sop","sow","spa","wad","wap","war","was","wop","wos","ados","apod","daps","daws","dopa","dorp","dors","dows","draw","drop","oars","orad","osar","pads","pard","pars","paws","pods","pows","prao","proa","prod","pros","prow","rads","raps","rasp","raws","road","rods","rows","sard","soap","soar","soda","sora","sord","spar","swap","swop","wads","waps","ward","warp","wars","wasp","woad","wops","word","wrap","apods","dopas","dorps","dorsa","draws","drops","pards","praos","proas","prods","prows","roads","sapor","sarod","sowar","spado","sward","sword","wards","warps","woads","words","wraps"]},
+   {letters:"CDELOSU",keys:["cold","clouds"],defs:{"cold": "Low in temperature; chilly, not warm.", "clouds": "Soft grey or white masses of tiny water drops floating in the sky."},words:["cel","cod","col","cos","cud","cue","del","doc","doe","dol","dos","due","duo","ecu","eld","els","led","leu","ode","ods","oes","old","ole","ose","oud","sec","sel","sod","sol","sou","sue","udo","use","cels","clod","clue","code","cods","coed","cold","cole","cols","cuds","cued","cues","deco","dels","docs","does","dole","dols","dose","duce","duel","dues","duos","ecus","elds","leud","lode","lose","loud","luce","lude","lues","odes","olds","oles","ouds","scud","sled","sloe","slue","sold","sole","soul","sued","udos","used","clods","close","cloud","clued","clues","codes","coeds","colds","coled","coles","coude","could","decos","dolce","doles","douce","douse","duces","duels","dulse","leuds","locus","lodes","louse","luces","ludes","ousel","scold","scudo","slued","socle","soled","closed","clouds","coleus","escudo","loused","oscule","souled"]}]}
+];
+/*END*/
+const TARGET=18, REVEAL_SHARE=2/3; // unveil the full haiku in ink once two thirds of the hidden words are found
+const TIERS=[{name:"Roots",where:"at the roots and trunk"},{name:"Branches",where:"out on the branches"},{name:"Crown",where:"up in the crown"}];
+const NUMW=["No","One","Two","Three","Four","Five"];
+const totalKeys=d=>d.rounds.reduce((a,r)=>a+r.keys.length,0);
+const revealAt=d=>Math.ceil(totalKeys(d)*REVEAL_SHARE);
+const EMOJI={plum:"🌸",wisteria:"🪻",maple:"🍁",willow:"🌿"};
+const NAMES={plum:"Plum",wisteria:"Wisteria",maple:"Maple",willow:"Willow"};
+const PAL={
+ plum:{light:"#fff0f3",base:"#f07fa2",deep:"#c8325f",bud:"#a81d48"},
+ wisteria:{light:"#f3ecfd",base:"#b08ce8",deep:"#5f37a8",bud:"#4b2a8a"},
+ maple:{cols:["#d7322a","#e8551f","#f08a1c","#f3b21d","#b81d2a"]},
+ willow:{light:"#eef6d4",base:"#8fc24c",deep:"#3e7a2a",bud:"#2f5e1f"}};
+const INK=["#141210","#1d1a16","#26221d","#322d26","#433d34"], INK_L=["#5f594f","#726b60","#878074"], GREEN=["#3d7a37","#56963f","#2c5e2a","#6f9f45"];
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const easeIO=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ================= brush engine ================= */
+const W=600,H=800;
+function catmull(pts,step){
+ const out=[];const P=i=>pts[Math.max(0,Math.min(pts.length-1,i))];
+ for(let i=0;i<pts.length-1;i++){
+  const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);const seg=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const n=Math.max(2,Math.ceil(seg/step));
+  for(let s=0;s<n;s++){const t=s/n,t2=t*t,t3=t2*t;
+   out.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+             .5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
+ out.push(pts[pts.length-1]);return out;
+}
+function prep(op){
+ if(op._p)return op._p;const r=rng(op.seed),J=n=>(r()-.5)*2*n;let p={};
+ if(op.k==="s"){
+  const P=catmull(op.pts,1.3),n=P.length,L=[0],N=[];
+  for(let i=1;i<n;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-2)],b=P[Math.min(n-1,i+2)];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;N.push([-dy/d,dx/d])}
+  const nb=Math.round(clamp(op.w/2.1,5,22)),br=[];
+  for(let i=0;i<nb;i++){const o=-1+2*(i+.5)/nb+J(.5/nb);br.push({o,c:op.ink[r()*op.ink.length|0],bw:op.w/nb*1.9*(.8+r()*.45),nz:Array.from({length:Math.ceil(L[n-1]/7)+3},r)})}
+  p={P,L,N,n,br,wob:r()*10};
+ }else if(op.k==="bl"){
+  p={petals:[0,1,2,3,4].map(i=>({a:i*1.2566+J(.22),rr:.88+r()*.24})),stam:Array.from({length:9},(_,i)=>({a:i*.698+J(.25),l:.5+r()*.35,y:r()<.6}))};
+ }else if(op.k==="rac"){
+  const n=Math.max(6,Math.round(op.len/(5*Math.max(1,(op.fs||1)*.8))));p={fl:Array.from({length:n},(_,i)=>{const v=i/(n-1);return{v,x:op.sway*Math.sin(v*1.6)+J(2.2),y:op.len*v,s:(8.5-5*v)*(.85+r()*.3)*(op.fs||1),a:J(.7)}})};
+ }else if(op.k==="mp"){
+  p={lobes:[-1.25,-.62,0,.62,1.25].map((a,i)=>({a:a+J(.08),l:[.6,.88,1,.88,.6][i]*(.92+r()*.16),c:op.cols[r()*op.cols.length|0]}))};
+ }else if(op.k==="wl"){
+  // a hanging willow strand: a fine stem with narrow leaves along it, and catkins on the showpiece ones
+  const n=26,pts=Array.from({length:n},(_,i)=>{const v=i/(n-1);return[op.sway*Math.sin(v*1.7)+J(.6),op.len*v]});
+  const m=Math.max(5,Math.round(op.len/8.5));
+  p={pts,lv:Array.from({length:m},(_,j)=>{const v=(j+.55)/m;return{v,sd:j%2?1:-1,a:(j%2?1:-1)*(.3+r()*.4),s:(4.4-1.6*v)*(.85+r()*.3),d:r()}}),
+   cat:[.3,.55,.8].map(v=>({v:v+J(.05),sd:r()<.5?1:-1}))};
+ }else if(op.k==="cl"){
+  // a cloud: a few round lobes along a flat base. Each lobe's rim is a real dry-brush stroke (the branches' brush),
+  // ragged at the ends, and the base is one long pale stroke with a small curl where it ends
+  const n=3+(r()*3|0),lobes=[],ink=INK_L,sub=(pts,w,w1,dry,wash)=>({k:"s",pts,w,w1,dry,wash,ink,seed:r()*1e9|0});
+  for(let i=0;i<n;i++){const v=i/(n-1),rr=op.s*(.17+.2*Math.sin(Math.PI*(.15+.7*v)))*(.8+r()*.4),cx=(v-.5)*op.s*1.02+J(6),cy=-rr*.3+J(4);
+   const A0=Math.PI*(i===0?.78+r()*.12:1.05+J(.06)),A1=Math.PI*(i===n-1?2.2-r()*.12:1.95+J(.06)),pts=[];
+   for(let k=0;k<=6;k++){const t=A0+(A1-A0)*k/6,rk=rr*(1+J(.05));pts.push([cx+Math.cos(t)*rk,cy+Math.sin(t)*rk])}
+   lobes.push({x:cx,y:cy,r:rr,rim:sub(pts,2.1+r()*1.3,.35,.5+r()*.2,0)})}
+  const by=Math.max(...lobes.map(l=>l.y+l.r*.55)),L=op.s*1.12,cu=r()<.5?-1:1,ex=cu*L/2;
+  const base=[[-cu*L/2,by+J(1.5)],[-cu*L/6,by+1.5],[cu*L/6,by+J(1.5)],[ex,by],[ex+cu*8,by-5],[ex+cu*3,by-11],[ex-cu*3,by-7]];
+  p={lobes,base:sub(base,4.2,.3,.78,.05)};
+ }else if(op.k==="rain"){
+  p={st:Array.from({length:op.n},()=>{const y=24+r()*700,l=26+r()*50;return{x:20+r()*560,y,l,w:.55+r()*.85,a:.2+r()*.28,end:y+l>738?"pool":r()<.4?"dots":""}})};
+ }else if(op.k==="dots"){
+  p={b:op.pts.map(([x,y,rr])=>Array.from({length:3},()=>[x+J(rr*.45),y+J(rr*.45),rr*(.55+r()*.45)]))};
+ }
+ return op._p=p;
+}
+function widthAt(op,p,u){
+ if(op.prof==="leaf")return op.w*Math.max(.1,Math.pow(Math.sin(Math.PI*clamp(u)),.6));
+ const entry=u<.06?.7+.3*u/.06:1,tap=1+(op.w1-1)*Math.pow(u,.85),end=u>.9?1-(u-.9)/.1*.55:1;
+ return op.w*entry*tap*end*(1+.07*Math.sin(u*19+p.wob));
+}
+function inked(op,p,b,i,u){
+ if(u<.07)return true;const pos=p.L[i]/7,k=Math.floor(pos),f=pos-k,s=f*f*(3-2*f);
+ const v=lerp(b.nz[k],b.nz[k+1],s);return v>op.dry*(.12+.88*u)*(.55+.75*Math.abs(b.o));
+}
+function drawStroke(c,op,t0,t1){
+ const p=prep(op),{P,N,n}=p;const i0=Math.floor(easeIO(t0)*(n-1)),i1=t1>=1?n-1:Math.floor(easeIO(t1)*(n-1));
+ if(i1<=i0)return;c.lineCap="round";c.lineJoin="round";
+ for(let a=i0;a<i1;a+=10){const b=Math.min(i1,a+10),wm=widthAt(op,p,(a+b)/2/(n-1));
+  if(op.wash){c.globalAlpha=op.wash;c.globalCompositeOperation="multiply";c.lineCap="butt";c.strokeStyle=op.ink[0];c.lineWidth=wm*1.15;c.beginPath();c.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=b;i++)c.lineTo(P[i][0],P[i][1]);c.stroke();c.globalCompositeOperation="source-over";c.globalAlpha=1;c.lineCap="round"}
+  for(const br of p.br){c.strokeStyle=br.c;c.lineWidth=Math.max(.45,br.bw*wm/op.w);c.beginPath();let pen=false;
+   for(let i=a;i<=b;i++){const u=i/(n-1),hw=widthAt(op,p,u)/2,x=P[i][0]+N[i][0]*br.o*hw,y=P[i][1]+N[i][1]*br.o*hw;
+    if(inked(op,p,br,i,u)){pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}else pen=false}
+   c.stroke()}}
+}
+// elements drawn when their threshold falls in (t0,t1]
+const due=(th,t0,t1)=>th>t0&&th<=t1;
+function drawBlossom(c,op,t0,t1){
+ const p=prep(op),pal=op.pal||PAL[op.sp];c.save();c.translate(op.x,op.y);c.rotate(op.rot);c.scale(1,op.sq);
+ if(op.bud){if(due(1,t0,t1)){const g=c.createRadialGradient(-op.s*.15,-op.s*.2,0,0,0,op.s*.55);g.addColorStop(0,pal.base);g.addColorStop(1,pal.bud);c.fillStyle=g;c.globalAlpha=.95;c.beginPath();c.ellipse(0,0,op.s*.45,op.s*.52,0,0,7);c.fill();c.globalAlpha=.8;c.fillStyle="#2b2219";c.beginPath();c.ellipse(-op.s*.2,op.s*.42,op.s*.16,op.s*.1,.5,0,7);c.ellipse(op.s*.2,op.s*.42,op.s*.16,op.s*.1,-.5,0,7);c.fill()}c.restore();c.globalAlpha=1;return}
+ const s=op.s;const g=c.createRadialGradient(0,0,0,0,0,s*1.1);g.addColorStop(0,pal.light);g.addColorStop(.42,pal.light);g.addColorStop(.75,pal.base);g.addColorStop(1,pal.deep);
+ p.petals.forEach((pt,i)=>{if(!due((i+1)/7,t0,t1))return;const d=s*.55,px=Math.cos(pt.a)*d,py=Math.sin(pt.a)*d,rr=s*.5*pt.rr;
+  c.globalAlpha=.93;c.fillStyle=g;c.beginPath();c.ellipse(px,py,rr,rr*.92,pt.a,0,7);c.fill();c.globalAlpha=.35;c.strokeStyle=pal.deep;c.lineWidth=.7;c.stroke()});
+ if(due(6/7,t0,t1)){c.globalAlpha=.9;c.fillStyle="#d9d36a";c.beginPath();c.arc(0,0,s*.17,0,7);c.fill()}
+ if(due(1,t0,t1)){c.globalAlpha=.85;c.strokeStyle="#3b2418";c.lineWidth=.6;p.stam.forEach(st=>{const ex=Math.cos(st.a)*s*st.l,ey=Math.sin(st.a)*s*st.l;c.beginPath();c.moveTo(Math.cos(st.a)*s*.12,Math.sin(st.a)*s*.12);c.lineTo(ex,ey);c.stroke();c.fillStyle=st.y?"#f0b92a":"#2a1a12";c.beginPath();c.arc(ex,ey,1.15,0,7);c.fill()})}
+ c.restore();c.globalAlpha=1;
+}
+function drawRaceme(c,op,t0,t1){
+ const p=prep(op),pal=op.pal||PAL.wisteria;c.save();c.translate(op.x,op.y);
+ if(due(.02,t0,t1)){c.strokeStyle="#5b6b3c";c.globalAlpha=.7;c.lineWidth=1;c.beginPath();c.moveTo(0,0);p.fl.forEach(f=>c.lineTo(f.x,f.y));c.stroke()}
+ p.fl.forEach((f,i)=>{if(!due((i+1)/p.fl.length,t0,t1))return;const col=f.v<.55?mix(pal.light,pal.base,.35+f.v):mix(pal.base,pal.deep,(f.v-.55)/.45);
+  c.globalAlpha=.9;c.fillStyle=col;for(const sd of[-1,1]){c.beginPath();c.ellipse(f.x+sd*f.s*.32,f.y,f.s*.52,f.s*.38,f.a+sd*.5,0,7);c.fill()}
+  if(f.v<.6){c.globalAlpha=.55;c.fillStyle=pal.deep;c.beginPath();c.ellipse(f.x,f.y+f.s*.15,f.s*.18,f.s*.14,0,0,7);c.fill()}});
+ c.restore();c.globalAlpha=1;
+}
+function drawMaple(c,op,t0,t1){
+ const p=prep(op);c.save();c.translate(op.x,op.y);c.rotate(op.rot);
+ p.lobes.forEach((lb,i)=>{if(!due((i+1)/6,t0,t1))return;const L=op.s*lb.l;c.save();c.rotate(lb.a-Math.PI/2);
+  const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,mix(lb.c,"#5a1208",.25));g.addColorStop(1,lb.c);c.globalAlpha=.92;c.fillStyle=g;
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.42,-L*.34,L,0);c.quadraticCurveTo(L*.42,L*.34,0,0);c.fill();
+  c.globalAlpha=.45;c.strokeStyle=mix(lb.c,"#3a0a05",.5);c.lineWidth=.7;c.beginPath();c.moveTo(0,0);c.lineTo(L*.85,0);c.stroke();c.restore()});
+ if(due(1,t0,t1)){c.globalAlpha=.85;c.strokeStyle="#4a1d10";c.lineWidth=1.3;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(op.s*.1,op.s*.3,op.s*.05,op.s*.55);c.stroke()}
+ c.restore();c.globalAlpha=1;
+}
+function drawDots(c,op,t0,t1){
+ const p=prep(op);c.fillStyle=op.col||"#1d1a16";
+ p.b.forEach((blob,i)=>{if(!due((i+1)/p.b.length,t0,t1))return;c.globalAlpha=.9;blob.forEach(([x,y,rr])=>{c.beginPath();c.arc(x,y,rr,0,7);c.fill()})});c.globalAlpha=1;
+}
+function drawText(c,op,t0,t1){
+ // reveal the lines left-to-right, letter by letter, as if brushed
+ c.font=`${op.size}px "Yuji Boku", "Shippori Mincho", serif`;c.textBaseline="alphabetic";
+ const total=op.lines.reduce((a,l)=>a+l.text.length,0);let start=0;
+ op.lines.forEach(l=>{const n=l.text.length,full=c.measureText(l.text).width,x0=op.right-full;
+  const a=clamp((t0*total-start)/n),b=clamp((t1*total-start)/n);start+=n;if(b<=a)return;
+  const xa=x0+c.measureText(l.text.slice(0,Math.floor(a*n))).width,xb=b>=1?op.right+4:x0+c.measureText(l.text.slice(0,Math.ceil(b*n))).width;
+  if(xb<=xa)return;c.save();c.beginPath();c.rect(xa,l.y-op.size*1.2,xb-xa,op.size*1.6);c.clip();
+  let x=x0;l.segs.forEach(sg=>{c.fillStyle=sg.ghost?"#b3a996":"#1b1a17";c.fillText(sg.t,x,l.y);x+=c.measureText(sg.t).width});c.restore()});
+}
+function drawSeal(c,op,t0,t1){
+ if(!due(.15,t0,t1))return;const r=rng(op.seed),s=op.s;c.save();c.translate(op.x,op.y);c.rotate(-.04);
+ c.fillStyle="#c8361d";c.globalAlpha=.92;c.beginPath();c.moveTo(-s/2+r()*2,-s/2+r()*2);c.lineTo(s/2-r()*2,-s/2+r()*2);c.lineTo(s/2-r()*2,s/2-r()*2);c.lineTo(-s/2+r()*2,s/2-r()*2);c.closePath();c.fill();
+ c.globalAlpha=1;c.fillStyle="#f6ead8";c.font=`${s*.68}px "Yuji Boku", serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(op.ch,0,s*.04);
+ c.fillStyle="#f4ecdc";for(let i=0;i<26;i++){c.globalAlpha=.5+r()*.5;c.beginPath();c.arc((r()-.5)*s,(r()-.5)*s,.4+r()*.9,0,7);c.fill()}
+ c.restore();c.globalAlpha=1;c.textAlign="start";
+}
+const wlAt=(p,v)=>polyAt(p.pts,v);
+function drawWillow(c,op,t0,t1){
+ const p=prep(op),pal=op.pal||PAL.willow,fs=op.fs||1;c.save();c.translate(op.x,op.y);
+ // brushed from the branch downward, the leaves opening as the stem passes them
+ const n=p.pts.length,i0=Math.floor(t0*(n-1)),i1=Math.floor(t1*(n-1));
+ if(i1>i0){c.strokeStyle=mix(pal.deep,"#3b3a22",.35);c.globalAlpha=.7;c.lineWidth=.8*Math.sqrt(fs);c.lineCap="round";c.beginPath();c.moveTo(...p.pts[i0]);for(let i=i0+1;i<=i1;i++)c.lineTo(...p.pts[i]);c.stroke()}
+ p.lv.forEach(l=>{if(!due(l.v,t0,t1))return;const [x,y]=wlAt(p,l.v),s=l.s*fs;c.save();c.translate(x,y);c.rotate(l.a);
+  c.globalAlpha=.88;c.fillStyle=l.d<.5?mix(pal.light,pal.base,.45+l.v*.4):mix(pal.base,pal.deep,l.d*.7);
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*.34,s*.6,0,s*1.75);c.quadraticCurveTo(-s*.34,s*.6,0,0);c.fill();c.restore()});
+ if(op.cat)p.cat.forEach(k=>{if(!due(k.v,t0,t1))return;const [x,y]=wlAt(p,k.v);c.save();c.translate(x+k.sd*3*fs,y);c.rotate(k.sd*.25);
+  c.globalAlpha=.92;c.fillStyle="#efe39a";c.beginPath();c.ellipse(0,4*fs,2.3*fs,5.5*fs,0,0,7);c.fill();
+  c.fillStyle="#c9a93c";for(let j=0;j<5;j++){c.beginPath();c.arc((j%2?1:-1)*fs,(1.5+j*1.6)*fs,.55,0,7);c.fill()}c.restore()});
+ c.restore();c.globalAlpha=1}
+function drawCloud(c,op,t0,t1){
+ const p=prep(op),n=p.lobes.length;c.save();c.translate(op.x,op.y);
+ // a pale wash goes down first, then each lobe's rim is brushed from left to right, then the flat base
+ if(due(.03,t0,t1))for(const lb of p.lobes)for(const [dx,dy,k] of[[0,0,1.2],[lb.r*.3,lb.r*.15,.8]]){const x=lb.x+dx,y=lb.y+dy,g=c.createRadialGradient(x,y,0,x,y,lb.r*k);
+  g.addColorStop(0,"rgba(128,140,152,.13)");g.addColorStop(1,"rgba(128,140,152,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,lb.r*k,0,7);c.fill()}
+ p.lobes.forEach((lb,i)=>{const a=.06+i/n*.7,b=a+.7/n*1.25,u0=clamp((t0-a)/(b-a)),u1=clamp((t1-a)/(b-a));if(u1>u0)drawStroke(c,lb.rim,u0,u1)});
+ const u0=clamp((t0-.78)/.22),u1=clamp((t1-.78)/.22);if(u1>u0)drawStroke(c,p.base,u0,u1);
+ c.restore();c.globalAlpha=1}
+function drawRain(c,op,t0,t1){
+ const p=prep(op),n=p.st.length,sl=op.slant;c.lineCap="round";c.strokeStyle="#59616a";c.fillStyle="#59616a";
+ // each streak falls: brushed from a fine top down to the weight of the drop, landing in a tiny splash or ripple
+ p.st.forEach((s,i)=>{const a=n>1?i/(n-1)*.62:0,b=a+.38,u0=clamp((t0-a)/(b-a)),u1=clamp((t1-a)/(b-a));if(u1<=u0)return;
+  const at=u=>[s.x+sl*s.l*u,s.y+s.l*u],steps=Math.max(1,Math.ceil((u1-u0)*8));
+  for(let k=0;k<steps;k++){const ua=u0+(u1-u0)*k/steps,ub=u0+(u1-u0)*(k+1)/steps,[xa,ya]=at(ua),[xb,yb]=at(ub);
+   c.globalAlpha=s.a*(.45+.55*ub);c.lineWidth=s.w*(.4+.8*ub);c.beginPath();c.moveTo(xa,ya);c.lineTo(xb,yb);c.stroke()}
+  if(u1>=1&&u0<1){const [x,y]=at(1);c.globalAlpha=s.a*.85;
+   if(s.end==="pool"){c.lineWidth=.6;c.beginPath();c.ellipse(x,y+2,4+s.w*2.5,1.2+s.w*.6,0,0,7);c.stroke()}
+   else if(s.end==="dots")[-1,1].forEach(d=>{c.beginPath();c.arc(x+d*(2.5+s.w*2),y-1,.55+s.w*.2,0,7);c.fill()})}});
+ c.globalAlpha=1}
+const RENDER={s:drawStroke,bl:drawBlossom,rac:drawRaceme,mp:drawMaple,wl:drawWillow,cl:drawCloud,rain:drawRain,dots:drawDots,tx:drawText,seal:drawSeal};
+
+function drawPaper(c,k){
+ const r=rng(77);c.setTransform(1,0,0,1,0,0);c.fillStyle="#f4ecdc";c.fillRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,0,0);
+ for(let i=0;i<60;i++){const x=r()*W,y=r()*H,rad=40+r()*170,g=c.createRadialGradient(x,y,0,x,y,rad);const a=r()<.5?"196,168,118":"255,250,238";g.addColorStop(0,`rgba(${a},${.05+r()*.06})`);g.addColorStop(1,`rgba(${a},0)`);c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ for(let i=0;i<520;i++){const x=r()*W,y=r()*H,a=r()*6.3,l=4+r()*12;c.strokeStyle=`rgba(125,98,60,${.04+r()*.07})`;c.lineWidth=.35+r()*.6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a+.6)*l*.5,y+Math.sin(a+.6)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+ for(let i=0;i<160;i++){c.fillStyle=`rgba(110,85,50,${.06+r()*.12})`;c.beginPath();c.arc(r()*W,r()*H,.3+r()*.8,0,7);c.fill()}
+ const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,"rgba(150,118,72,0)");v.addColorStop(1,"rgba(150,118,72,.2)");c.fillStyle=v;c.fillRect(0,0,W,H);
+}
+
+class Painter{
+ constructor(sheet){this.sheet=sheet;this.paper=sheet.querySelector(".paper");this.ink=sheet.querySelector(".ink");this.log=[];this.q=[];this.cur=null;this.speed=1;this.raf=0;this.last=0;this.idle=[];
+  new ResizeObserver(()=>this.resize()).observe(sheet);this.resize()}
+ resize(){const w=this.sheet.clientWidth;if(!w||w===this.cw)return;this.cw=w;const dpr=Math.min(2,devicePixelRatio||1);
+  for(const cv of[this.paper,this.ink]){cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr)}this.k=w*dpr/W;
+  drawPaper(this.paper.getContext("2d"),this.k);this.replay()}
+ ctx(){const c=this.ink.getContext("2d");c.setTransform(this.k,0,0,this.k,0,0);return c}
+ replay(){if(!this.k)return;const c=this.ink.getContext("2d");c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.ink.width,this.ink.height);const cc=this.ctx();for(const op of this.log)if(op.t>0)RENDER[op.k](cc,op,0,op.t)}
+ add(ops){for(const op of[].concat(ops)){op.t=0;this.log.push(op);this.q.push(op)}if(reduced.matches)this.flush();else if(!this.raf){this.last=0;this.raf=requestAnimationFrame(this.tick)}}
+ tick=now=>{this.raf=0;const dt=this.last?Math.min(50,now-this.last):16;this.last=now;
+  // catch up when the brush falls behind: queued work beyond ~2 s plays faster (the poem itself keeps its pace)
+  const left=o=>o.k==="tx"||o.k==="seal"?0:(1-o.t)*(o.dur||1),rem=this.q.reduce((a,o)=>a+left(o),this.cur?left(this.cur):0);
+  let budget=dt*this.speed*Math.max(1,rem/2000);const c=this.k?this.ctx():null;
+  while(budget>0&&(this.cur||this.q.length)){if(!this.cur)this.cur=this.q.shift();const op=this.cur,dur=op.dur||1;
+   const use=Math.min(budget,(1-op.t)*dur);let nt=op.t+use/dur;if(nt>.9999)nt=1;if(c)RENDER[op.k](c,op,op.t,nt);op.t=nt;budget-=use;if(nt>=1)this.cur=null}
+  if(this.cur||this.q.length)this.raf=requestAnimationFrame(this.tick);else{this.last=0;const cb=this.idle;this.idle=[];cb.forEach(f=>f())}}
+ flush(){const c=this.k?this.ctx():null;if(this.cur){this.q.unshift(this.cur);this.cur=null}for(const op of this.q){if(c)RENDER[op.k](c,op,op.t,1);op.t=1}this.q=[];if(this.raf){cancelAnimationFrame(this.raf);this.raf=0}const cb=this.idle;this.idle=[];cb.forEach(f=>f())}
+ busy(){return!!(this.cur||this.q.length)}
+ whenIdle(f){this.busy()?this.idle.push(f):f()}
+ clear(){if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;this.log=[];this.q=[];this.cur=null;this.replay()}
+ snapshot(w=480){const cv=document.createElement("canvas");cv.width=w;cv.height=w*4/3;const c=cv.getContext("2d");c.drawImage(this.paper,0,0,cv.width,cv.height);c.drawImage(this.ink,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",.84)}
+}
+
+/* ================= tree generator ================= */
+// A living ink tree. buildTree lays out a scroll's seed skeleton (trunk, first limbs, the leader) and its
+// species profile; then every word grows a new branch out of the painted tree in the direction it was
+// swiped (newGrower / growBranch). Hidden words grow a strong branch with the big blooms at its tip.
+// Everything here draws from seeded randoms only, so a share link replays the same tree.
+const SPROF={ // zig: angular kinks · wob: wander · droop: sag toward the ground · twig: side twigs · len: reach
+ plum:{zig:.36,wob:.1,droop:0,twig:1.3,len:1},
+ wisteria:{zig:0,wob:.28,droop:.1,twig:1,len:1.05},
+ maple:{zig:.08,wob:.13,droop:0,twig:1.15,len:1.1},
+ willow:{zig:0,wob:.09,droop:.22,twig:.8,len:1.12}};
+const mkS=(r,pts,w,w1,o={})=>({k:"s",pts,w,w1,dry:o.dry??.5,wash:o.wash??.09,ink:o.ink||INK,dur:o.dur??1300,prof:o.prof,branch:o.branch,seed:r()*1e9|0});
+const mkDots=(r,pts,col)=>({k:"dots",pts,col,dur:500,seed:r()*1e9|0});
+function buildTree(seed,sp){
+ const r=rng(seed),J=n=>(r()-.5)*2*n,P0=SPROF[sp]||SPROF.plum;
+ // every scroll varies its species a little, so no two trees of a kind stand the same way
+ const prof={...P0,zig:P0.zig*(.7+r()*.6),wob:P0.wob*(.75+r()*.5),droop:P0.droop*(.8+r()*.4),twig:P0.twig*(.85+r()*.3),lean:J(1)};
+ const cx=x=>Math.max(28,Math.min(572,x)),pt=(x,y,j=7)=>[cx(x+J(j)),y+J(j)];
+ const S=(pts,w,w1,o)=>mkS(r,pts,w,w1,o),dots=(pts,col)=>mkDots(r,pts,col);
+ const near=(p,n,rad,s0,s1)=>Array.from({length:n},()=>[p[0]+J(rad),p[1]+J(rad*.5),s0+r()*(s1-s0)]);
+ const bx=172+J(22),by=768,fx=bx+58+J(14)+prof.lean*16,fy=522+J(16),F0=[fx,fy];
+ // tier 0: the trunk comes with the first word; ground, root flares and bark follow one per word
+ const t1=pt(bx+38+prof.lean*5,700),t2=pt(bx+72+prof.lean*10,615);
+ const base0=[S([[bx,by],t1,t2,F0],42,.6,{dry:.55,dur:2300})];
+ const deco0=[S([[cx(bx-150),779],pt(bx+30,774,3),[cx(bx+240),780]],9,.6,{dry:.9,ink:INK_L,dur:1300,wash:.05}),
+  S([[bx+12,by-12],[t1[0]+12,t1[1]],[t2[0]+9,t2[1]],[fx+8,fy+6]],16,.5,{dry:.85,ink:INK_L,dur:1200,wash:0}),
+  S([[bx+4,by-6],pt(bx-40,by+2,4),pt(bx-72,by+4,4)],18,.15,{dry:.6,dur:900}),
+  S([[bx+16,by-8],pt(bx+52,by,4),pt(bx+80,by+3,4)],14,.15,{dry:.6,dur:800}),
+  dots([...near(t1,3,16,1.8,3),...near(t2,2,14,1.8,3)]),
+  ...[-100,-120,135].map(dx=>S([[bx+dx,779],pt(bx+dx-6,756,4),pt(bx+dx-14,740,4)],5,.1,{dur:450,dry:.4}))];
+ // tier 1: two short limbs out of the fork; the player's words carry them on
+ const a1=pt(fx-50,fy-46),aT=pt(fx-92,fy-92,8),b1=pt(fx+58,fy-12),bT=pt(fx+112,fy-34,8);
+ const base1=[S([F0,a1,aT],20,.4,{dur:1100,branch:1}),S([[fx+4,fy],b1,bT],17,.4,{dur:1100,branch:1})];
+ const deco1=[dots([...near(a1,3,16,1.6,2.6),...near(b1,3,16,1.6,2.6)])];
+ // tier 2: the leader climbs out of the fork
+ const l1=pt(fx-12+prof.lean*10,fy-92),l2=pt(fx+4+prof.lean*18,fy-180,9);
+ const base2=[S([[fx-4,fy+4],l1,l2],24,.42,{dur:1500,dry:.6,branch:1})];
+ const deco2=[dots(near(l1,4,14,1.6,2.6))];
+ // letter boxes sit at fixed spots for each line (the longest hidden word takes the first, most prominent one);
+ // size: how big the colour cluster a hidden word opens is [flowers, spread, big]
+ const tiers=[
+  {base:base0,deco:deco0,F:[{box:[440,672,-2]},{box:[122,598,2]},{box:[300,748,3]}],size:[[4,16,0],[3,14,0],[3,12,0]]},
+  {base:base1,deco:deco1,F:[{box:[104,404,-3]},{box:[496,388,3]},{box:[300,262,-2]}],size:[[6,24,0],[6,24,0],[4,18,0]]},
+  {base:base2,deco:deco2,F:[{box:[118,150,2]},{box:[466,284,-3]},{box:[112,300,2]}],size:[[11,36,1],[7,26,1],[5,20,0]]}];
+ tiers.forEach(t=>t.F.forEach((f,i)=>f.size=t.size[i]));
+ return{sp,prof,tiers,bx,by,fork:F0,wind:-.12-r()*.16};
+}
+// the growing state of one painting: the branch points words can grow from, and what has been painted
+function newGrower(d){const tree=buildTree(d.seed,d.species);
+ return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d),lift:0,top0:null,fy:[tree.fork[1],tree.fork[1],tree.fork[1]],shift:[0,0,0],mains:[[],[],[]],
+  boxes:slotMap(d).flatMap((m,ri)=>Object.entries(m).map(([k,si])=>{const b=tree.tiers[ri].F[si].box;return[b[0],b[1],boxHW(k.length)]}))}}
+const DA=d=>-Math.PI/2+d*Math.PI/4; // 0 up, 2 right, 4 down, 6 left
+const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+const ARROWS="↑↗→↘↓↙←↖",DIRN=["up","up and right","right","down and right","down","down and left","left","up and left"];
+// remember the points along a painted branch that later words can grow from
+function regStroke(gw,op,tier,att=true){const P=catmull(op.pts,3),n=P.length;let L=0;const Ls=[0];
+ for(let i=1;i<n;i++)Ls.push(L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+ for(let s=14;s<L-4;s+=14){const i=Ls.findIndex(v=>v>=s),u=s/L,a=P[Math.max(0,i-2)],b=P[Math.min(n-1,i+2)];
+  gw.nodes.push({x:P[i][0],y:P[i][1],w:op.w*(1+(op.w1-1)*Math.pow(u,.85)),h:Math.atan2(b[1]-a[1],b[0]-a[0]),u,tier,used:0,att})}
+ const e=op.pts[op.pts.length-1];gw.tips[tier].push(e);gw.top=Math.min(gw.top,e[1])}
+// the tier's own first strokes (on its first word), then one texture stroke per word; all of them when the line closes
+function baseOps(gw,ri,all){const t=gw.tree.tiers[ri],out=[];
+ if(!gw.based[ri]){gw.based[ri]=true;if(ri){gw.shift[ri]=gw.lift;gw.fy[ri]=gw.tree.fork[1]-gw.lift}
+  t.base.forEach(o=>{o=liftOp(o,gw.shift[ri]);regStroke(gw,o,ri);out.push(o)})}
+ for(let i=0;(all||i<1)&&gw.deco[ri]<t.deco.length;i++)out.push(liftOp(t.deco[gw.deco[ri]++],gw.shift[ri]));return out}
+// a stroke moved up the paper by the height the trunk has grown (leaning with the tree)
+const liftOp=(o,L)=>L?{...o,pts:o.pts.map(([x,y,...e])=>[x+L*.12,y-L,...e])}:o;
+// extra words once a line's ink is full: the trunk climbs (lines 1 and 2) so the next lines start higher
+const LIFT_MAX=90;
+function raiseTrunk(gw,ri,letters){const r=gw.r,[fx,fy]=gw.tree.fork;if(ri>1||gw.lift>=LIFT_MAX)return null;
+ const a=[fx+gw.lift*.12,fy-gw.lift],L=Math.min(LIFT_MAX,gw.lift+6+2*letters),b=[fx+L*.12,fy-L];gw.lift=L;
+ const m=[(a[0]+b[0])/2+(r()-.5)*5,(a[1]+b[1])/2];
+ const op=mkS(r,[[a[0],a[1]+10],m,b],ri?17:20,.82,{dry:.6,dur:700});regStroke(gw,op,ri);
+ return{ops:[op,mkDots(r,[[m[0]+(r()-.5)*10,m[1],1.6+r()],[m[0]+(r()-.5)*10,m[1]+6,1.4+r()]],"#2a2420")],top:b}}
+const along=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+const polyAt=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return along(pts[i],pts[i+1],f-i)};
+const polyDir=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])};
+// the top-right corner is kept for the poem that is written onto the scroll at the end (as wide as its longest line)
+const poemLeft=d=>572-11.2*Math.max(...d.lines.map(l=>l.length))-12;
+const inPoem=(gw,x,y)=>x>gw.poemX&&y<222;
+// a root: a down swipe on the first line spreads one more root along the ground
+function growRoot(gw,dir,letters){const r=gw.r,J=n=>(r()-.5)*2*n,{bx,by}=gw.tree;
+ const side=dir===3?1:dir===5?-1:(gw.roots%2?-1:1),k=gw.roots++;
+ const s=[bx+(side>0?34:4)+J(5),by-10-J(4)],len=(40+15*letters)*(1+.12*Math.min(k,4));
+ const pts=[s];for(let i=1;i<=4;i++){const v=i/4;pts.push([clamp(s[0]+side*len*v+J(6),26,574),Math.min(787,s[1]+8+18*Math.pow(v,.7)+J(3))])}
+ const ops=[mkS(r,pts,13-Math.min(k,3),.1,{dry:.62,dur:500+len*5})];
+ for(let j=0;j<1+(letters>=5);j++){const q=polyAt(pts,.4+r()*.45);ops.push(mkS(r,[q,[q[0]+side*(10+r()*12),q[1]+5+r()*5],[q[0]+side*(20+r()*16),q[1]+8+r()*5]],4,.1,{dur:350,dry:.4}))}
+ const e=pts[pts.length-1];ops.push(mkS(r,[[e[0],e[1]],[e[0]-side*3,e[1]-14],[e[0]-side*7,e[1]-24]],4,.1,{dur:380,dry:.4}));
+ return{ops,tip:e,prev:pts[2],base:s,main:ops[0],root:true}}
+// the painted points a line may grow from: roots and trunk, then the limbs, then the upper branches
+const tierOK=(n,ri,fy0,gw)=>{const fy=gw?gw.fy[ri]:fy0;return ri===0?n.tier===0&&n.y>fy+25&&n.y<735:ri===1?n.tier===1||(n.tier===0&&n.y<fy+50):n.tier===2||(n.tier===1&&n.y<fy-20)};
+// grow a branch for one word: out of the painted point that best faces the swipe's direction, about as long as the word
+function growBranch(gw,ri,dir,letters,key){
+ const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,down=dir>=3&&dir<=5;
+ if(ri===0&&down&&!key)return growRoot(gw,dir,letters);
+ let len=(26+13*letters)*pf.len*(key?1.22:1)*(ri===0?.85:1);
+ // aiming down from the branches makes an arching branch: it leaves sideways, then bends toward the ground
+ let side=dir===3?1:dir===5?-1:0,a=DA(dir);
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy,gw));
+ const C=ri===0?[gw.tree.bx+40,690]:ri===1?[fx,gw.fy[1]-30]:[fx,gw.fy[2]-150];
+ let best=null,bs=-1e9;
+ for(const n of pool){const sd=down?(side||(n.x>=C[0]?1:-1)):0,aa=down?(sd>0?-.3:Math.PI+.3):a,vx=Math.cos(aa),vy=Math.sin(aa)+(down?.5:0);
+  const rx=n.x-C[0],ry=n.y-C[1],d=Math.hypot(rx,ry)+40,ex=n.x+vx*len,ey=n.y+vy*len;
+  let sc=(rx*vx+ry*vy)/d+n.u*.25+n.w/40+r()*.35-n.used*.3;
+  sc-=(Math.max(0,34-ex)+Math.max(0,ex-566)+Math.max(0,40-ey)+Math.max(0,ey-(ri?740:765)))/40;
+  if(inPoem(gw,ex,ey))sc-=1.6;
+  let crowd=0;for(const m of gw.nodes)if(Math.abs(m.x-ex)<34&&Math.abs(m.y-ey)<34)crowd++;sc-=crowd*.05;
+  if(sc>bs){bs=sc;best={n,sd}}}
+ const n=best?best.n:{x:fx,y:fy,w:16,h:-Math.PI/2,used:0};n.used++;
+ if(down){side=best?best.sd:1;a=side>0?-.3:Math.PI+.3;len*=.92}
+ let h=a+(n.h!==undefined&&!down?angTo(a,n.h)*.18:0),p=[n.x,n.y];const pts=[p],segs=4,step=len/segs;
+ for(let i=1;i<=segs;i++){
+  h+=J(pf.wob)+(pf.zig?(i%2?1:-1)*pf.zig*(.7+r()*.6):0);
+  if(!down)h+=angTo(h,a)*.3;
+  const dr=down?.55:pf.droop*(ri?1:.4);
+  if(dr){let d=angTo(h,Math.PI/2);if(Math.abs(d)>2.9)d=Math.cos(h)>=0?2.9:-2.9;h+=d*dr*i/segs}
+  let x=p[0]+Math.cos(h)*step,y=p[1]+Math.sin(h)*step;
+  // turn back in from the edges of the paper and away from the poem's corner
+  if(x<44||x>556||y<46||inPoem(gw,x,y)){h+=angTo(h,Math.atan2((ri?380:650)-y,300-x))*.55;x=p[0]+Math.cos(h)*step;y=p[1]+Math.sin(h)*step}
+  // a hidden word's tip keeps clear of the edges, so the big blooms opening there stay on the paper
+  const m=key&&i>=segs-1?70:28;p=[clamp(x,m,W-m),clamp(y,key?78:38,ri?748:762)];pts.push(p)}
+ const w=clamp(n.w*.6,3.2,key?15:11)*(ri===2?.88:1);
+ const main=mkS(r,pts,w,.15,{dur:450+len*7,branch:1}),ops=[main];regStroke(gw,main,ri);
+ // side twigs, more for long words: they give every branch its own shape
+ twigs(gw,ri,pts,len,w,letters,key,ops);
+ return{ops,tip:pts[segs],prev:polyAt(pts,.62),base:pts[0],main}}
+// side twigs, more for long words: they give every branch its own shape
+function twigs(gw,ri,pts,len,w,letters,key,ops){const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof;
+ const nt=Math.round((letters>=5?2:1)*pf.twig+(key?.6:0)+r()*.4);
+ for(let j=0;j<nt;j++){const u=.32+r()*.5,q=polyAt(pts,u),hl=polyDir(pts,u);let th=hl+(j%2?1:-1)*(.5+r()*.5);
+  if(Math.sin(th)>.6&&!pf.droop)th=hl-(th-hl);
+  const tl=Math.min(len,170)*(.22+r()*.22),m=[q[0]+Math.cos(th+J(.3))*tl*.55,q[1]+Math.sin(th+J(.3))*tl*.55],e=[clamp(q[0]+Math.cos(th)*tl,28,572),clamp(q[1]+Math.sin(th)*tl,38,762)];
+  if(inPoem(gw,...e))continue;
+  const tw=mkS(r,[q,m,e],Math.max(2,w*.42),.15,{dur:300+tl*6,branch:1});ops.push(tw);regStroke(gw,tw,ri,tw.w>=2.6)}
+ if(r()<.35)ops.push(mkDots(r,Array.from({length:2},()=>[pts[1][0]+J(9),pts[1][1]+J(5),1.5+r()]),"#2a2420"))}
+// a letter box's size on the sheet, and the point on its border that faces `from`, tucked a little under the box
+const boxHW=len=>8+16.5*len;
+function boxEdge([bx,by],len,from){const hw=boxHW(len),hh=17,x=clamp(bx,hw+8,W-hw-8),dx=from[0]-x,dy=from[1]-by,D=Math.hypot(dx,dy)||1;
+ const s=Math.min(hw/Math.max(1e-6,Math.abs(dx)),hh/Math.max(1e-6,Math.abs(dy))),k=clamp(s-6/D,0,1);return[x+dx*k,by+dy*k]}
+// a hidden word's branch: from the nearest sturdy branch of its line out to the word's box,
+// so finding the hidden words trains the tree toward them (frac<1 stops short, for a word never found)
+function growToward(gw,ri,box,letters,frac=1){
+ const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,key=frac>=1;
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy,gw));
+ let best=null,bs=1e9;
+ for(const n of pool){const sc=Math.hypot(n.x-box[0],(n.y-box[1])*1.1)-n.w*3+n.used*40+r()*24;if(sc<bs){bs=sc;best=n}}
+ const n=best||{x:fx,y:fy,w:16,used:0};n.used++;
+ const s=[n.x,n.y];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
+ const dist=Math.max(1,Math.hypot(e[0]-s[0],e[1]-s[1])),segs=clamp(Math.round(dist/45),3,8),nx=-(e[1]-s[1])/dist,ny=(e[0]-s[0])/dist;
+ // a gentle bow (drooping trees arch up and over), plus the species' own kinks and wander
+ let sg=r()<.5?-1:1;if(pf.droop&&Math.abs(ny)>.2)sg=ny<0?1:-1;
+ const bow=sg*Math.min(dist*(.08+r()*.1),40),pts=[s];
+ for(let i=1;i<segs;i++){const v=i/segs,off=bow*Math.sin(Math.PI*v)+((pf.zig?(i%2?1:-1)*pf.zig*30:0)+J(pf.wob*60))*Math.sin(Math.PI*v);
+  pts.push([clamp(lerp(s[0],e[0],v)+nx*off,30,570),clamp(lerp(s[1],e[1],v)+ny*off,40,770)])}
+ pts.push(e);
+ const w=clamp(n.w*.6,3.2,key?15:9)*(ri===2?.88:1),len=dist;
+ const main=mkS(r,pts,w,.15,{dur:600+dist*6,branch:1}),ops=[main];regStroke(gw,main,ri);
+ twigs(gw,ri,pts,len,w,letters,key,ops);
+ return{ops,tip:e,prev:polyAt(pts,.62),base:s,main}}
+// a small colour touch along a branch just painted
+function extraOn(gw,op,k){const r=gw.r,sp=gw.sp,out=[];
+ for(let i=0;i<k;i++){const q=polyAt(op.pts,.45+.55*r()),x=q[0]+(r()-.5)*10,y=q[1]+(r()-.5)*8,sd=r()*1e9|0;
+  if(sp==="plum")out.push({k:"bl",sp,x,y,s:r()<.4?6:9+r()*3,bud:r()<.4,rot:r()*6.3,sq:.7+r()*.3,dur:600,seed:sd});
+  else if(sp==="wisteria")out.push(r()<.5?{k:"rac",x,y,len:30+r()*25,sway:(r()-.5)*10,dur:800,seed:sd}:{k:"s",pts:[[x,y],[x+12,y-8],[x+24,y-6]],w:8,w1:.5,prof:"leaf",ink:GREEN,dry:.2,wash:0,dur:380,seed:sd});
+  else if(sp==="willow")out.push({k:"wl",x,y,len:Math.min(26+r()*30,785-y),sway:(r()-.5)*8,dur:650,seed:sd});
+  else out.push({k:"mp",x,y,s:11+r()*5,rot:(r()-.5)*1.8,cols:PAL.maple.cols,dur:520,seed:sd})}
+ return out}
+// the colour a hidden word brings, clustered around its branch tip and along the branch leading to it
+function cluster(gw,anchor,prev,[n,rad,big]){
+ const r=gw.r,sp=gw.sp,J=x=>(r()-.5)*2*x,sd=()=>r()*1e9|0,S=(...a)=>mkS(r,...a),ops=[];
+ const spots=[...Array.from({length:n},()=>[anchor[0]+J(rad),anchor[1]+J(rad*.75)]),along(prev,anchor,.35),along(prev,anchor,.68)];
+ if(sp==="plum")spots.forEach((q,i)=>{const bud=i>=n?r()<.5:r()<.22;ops.push({k:"bl",sp,x:q[0],y:q[1],s:bud?6.5+J(1.2):(big?15:12.5)+J(2.5),rot:r()*6.3,sq:r()<.3?.55+r()*.25:.85+r()*.15,bud,dur:bud?260:760,seed:sd()})});
+ else if(sp==="wisteria"){
+  for(let i=0;i<2+(n>5);i++){const a=-1.2+r()*2.4+(i%2?Math.PI:0);ops.push(S([anchor,[anchor[0]+Math.cos(a)*16,anchor[1]-6+Math.sin(a)*8],[anchor[0]+Math.cos(a)*30,anchor[1]-4+Math.sin(a)*14]],10,.5,{prof:"leaf",ink:GREEN,dry:.2,wash:0,dur:420}))}
+  const k=n>=10?4:n>=6?3:n>=4?2:1;for(let i=0;i<k;i++){const q=i===0?anchor:spots[i];ops.push({k:"rac",x:q[0],y:q[1]+2,len:Math.min((big?100:72)+J(22),785-q[1]),sway:J(12),dur:1500,seed:sd()})}
+  ops.push({k:"rac",x:spots[n][0],y:spots[n][1],len:Math.min(45+J(10),785-spots[n][1]),sway:J(8),dur:900,seed:sd()});
+ }else if(sp==="willow"){
+  const k=n>=10?6:n>=6?4:n>=4?3:2;for(let i=0;i<k;i++){const q=i===0?anchor:spots[i];ops.push({k:"wl",x:q[0],y:q[1],len:Math.min((big?120:80)+J(24),785-q[1]),sway:J(10),dur:1100,seed:sd()})}
+  [spots[n],spots[n+1]].forEach(q=>ops.push({k:"wl",x:q[0],y:q[1],len:Math.min(44+J(10),785-q[1]),sway:J(6),dur:700,seed:sd()}));
+ }else spots.forEach((q,i)=>ops.push({k:"mp",x:q[0],y:q[1],s:(i>=n?13:big?21:17)+J(3),rot:J(.9),cols:PAL.maple.cols,dur:700,seed:sd()}));
+ return ops}
+const bare=(gw,anchor)=>[mkDots(gw.r,Array.from({length:3},()=>[anchor[0]+(gw.r()-.5)*20,anchor[1]+(gw.r()-.5)*10,1.8+gw.r()*1.2]),"#2a2420")];
+// clouds are brushed into the open sky once the tree climbs high, and more while the crown grows
+function cloudOp(gw){const r=gw.r;let best=null,bs=-1e9;
+ for(let i=0;i<26;i++){const s=72+r()*62,x=s*.62+r()*(W-s*1.24),y=56+r()*240;let sc=r()*.5;
+  for(const n of gw.nodes){const d=Math.hypot(n.x-x,(n.y-y)*1.5);if(d<s*.85)sc-=(s*.85-d)/18}
+  for(const c of gw.clouds){const d=Math.hypot(c.x-x,(c.y-y)*1.6);if(d<(s+c.s)*.8)sc-=((s+c.s)*.8-d)/8}
+  if(x+s*.62>gw.poemX&&y-s*.45<226)sc-=30;
+  for(const [bx,by,hw] of gw.boxes)if(Math.abs(x-bx)<s*.62+hw&&Math.abs(y-by)<s*.45+22)sc-=6;
+  if(sc>bs){bs=sc;best={x,y,s}}}
+ const op={k:"cl",...best,dur:1800,seed:r()*1e9|0};gw.clouds.push(op);return op}
+function skyOps(gw,ri){const out=[];
+ if(!gw.clouds.length&&gw.top<300)out.push(cloudOp(gw));
+ else if(ri===2&&gw.count[2]%2===0&&gw.clouds.length<4)out.push(cloudOp(gw));
+ return out}
+// rain that stays on the scroll: a few streaks brushed in, top to bottom, with every word
+const rainOp=(gw,n)=>({k:"rain",n,slant:gw.tree.wind,dur:500+n*70,seed:gw.r()*1e9|0});
+// hidden words take box slots in order of length: the longest word gets the tier's most prominent slot
+const slotMap=d=>d.rounds.map(r=>{const order=r.keys.map((k,i)=>[k,i]).sort((a,b)=>b[0].length-a[0].length||a[1]-b[1]),m={};order.forEach(([k],si)=>m[k]=si);return m});
+/* ---- bloom stages ----
+   Flowers and leaves grow while you play. Each growth step repaints the same flower (same seed,
+   so the same petal shapes) a size larger over the old one: buds open first, then every step is
+   about a fifth bigger, up to MAXSTAGE steps (roughly three times the first size). */
+const MAXSTAGE=6;
+const isBloom=o=>o.k==="bl"||o.k==="rac"||o.k==="mp"||o.k==="wl"||(o.k==="s"&&o.prof==="leaf");
+function growOp(o){const g={...o,_p:undefined,stage:(o.stage||0)+1,dur:o.k==="rac"||o.k==="wl"?650:o.k==="s"?320:440};
+ if(o.k==="bl"){if(o.bud){g.bud=false;g.s=9+(o.seed%300)/100}else g.s=Math.min(o.s*1.22,50)}
+ else if(o.k==="rac"){g.len=Math.max(o.len,Math.min(o.len*1.16,230,785-o.y));g.fs=Math.min((o.fs||1)*1.17,2.6)}
+ else if(o.k==="wl"){g.len=Math.max(o.len,Math.min(o.len*1.15,240,785-o.y));g.fs=Math.min((o.fs||1)*1.13,2.3)}
+ else if(o.k==="mp")g.s=Math.min(o.s*1.2,58);
+ else if(o.k==="s"){const [x0,y0]=o.pts[0],k=1.18;g.pts=o.pts.map(([x,y])=>[x0+(x-x0)*k,y0+(y-y0)*k]);g.w=Math.min(o.w*1.15,22)}
+ return g}
+const growTo=(o,st)=>{while((o.stage||0)<st)o=growOp(o);return o};
+// the very big showpiece flowers that open the moment a hidden word is found
+function heroBloom(f,sp,seed){const [x,y]=f.anchor,r=rng(seed),M=MAXSTAGE;
+ if(sp==="plum")return[{k:"bl",sp,x:x-30+r()*10,y:y+18,s:36,rot:r()*6,sq:.85,bud:false,dur:700,seed:seed+1,stage:M},{k:"bl",sp,x:x+32,y:y+8-r()*12,s:40,rot:r()*6,sq:.9,bud:false,dur:700,seed:seed+2,stage:M},
+  {k:"bl",sp,x:x+2,y:y-8,s:56,rot:r()*6,sq:.94,bud:false,dur:1100,seed,stage:M}];
+ if(sp==="wisteria")return[{k:"rac",x,y:y+2,len:Math.min(220,785-y),fs:2.8,sway:(seed%20)-10,dur:1500,seed,stage:M}];
+ if(sp==="willow")return[-30,-15,0,15,30].map((dx,i)=>({k:"wl",x:x+dx,y:y+Math.abs(dx)*.25,len:Math.min(205-Math.abs(dx)*1.8,785-y),sway:dx*.35+(r()-.5)*8,fs:2.1,cat:1,dur:i===2?1300:900,seed:seed+i,stage:M}));
+ return[-.9,.9,0].map((a,i)=>({k:"mp",x:x+Math.sin(a)*30,y:y-8-Math.cos(a)*15+(i<2?15:0),s:i<2?52:70,rot:a*.8+(r()-.5)*.3,cols:PAL.maple.cols,dur:800,seed:seed+i,stage:M}))}
+// previews (menu and scroll picker) show a well-grown tree: the same engine, with a scripted set of swipes
+const PREVIEW=[[[7,4],[1,5],[3,4],[0,5],[5,3]],[[6,5],[2,6],[1,4],[7,5],[5,5]],[[0,6],[7,5],[1,5],[6,4],[2,4],[0,4]]];
+function allOps(d){const gw=newGrower(d),out=[],sm=slotMap(d);
+ for(let ri=0;ri<3;ri++){const keys=Object.keys(sm[ri]);out.push(...baseOps(gw,ri,true));
+  PREVIEW[ri].forEach(([dir,L],i)=>{const key=i%2===1?keys.shift():null;gw.count[ri]++;
+   const br=key?growToward(gw,ri,gw.tree.tiers[ri].F[sm[ri][key]].box,key.length):growBranch(gw,ri,dir,L,false);out.push(...br.ops);
+   if(key){const si=sm[ri][key],cl=cluster(gw,br.tip,br.prev,gw.tree.tiers[ri].F[si].size);
+    out.push(...cl,...cl.filter(isBloom).map(o=>growTo(o,4)),...heroBloom({anchor:br.tip},d.species,d.seed+ri*31+si*7))}
+   else if(!br.root)out.push(...extraOn(gw,br.main,2));
+   if(d.weather==="rain")out.push(rainOp(gw,5));
+   out.push(...skyOps(gw,ri))})}
+ while(gw.clouds.length<2)out.push(cloudOp(gw));
+ return out}
+
+/* ================= state ================= */
+let gallery=store.get("hh.gallery",[]);
+const todayIdx=Math.floor(Date.now()/864e5)%DAYS.length;
+let pickDay=todayIdx,G=null,sel=[],drag=false,gestureAdds=0;
+let painter=new Painter($("sheet"));const hero=new Painter($("heroSheet")),menuP=new Painter($("menuSheet"));hero.speed=1.7;menuP.speed=.8;
+
+/* ================= home ================= */
+function renderHome(){
+ $("start").textContent=inProgress()?"Continue painting":"Begin painting";
+ $("days").innerHTML=DAYS.map((d,i)=>`<button class="day" aria-pressed="${i===pickDay}" data-d="${i}"><span class="hanko">${d.kanji}</span><div><span>${i===todayIdx?"Today’s scroll":"Scroll "+(i+1)}</span><b>${d.season}</b><span>${NAMES[d.species]} · ${totalKeys(d)} hidden words</span></div></button>`).join("");
+}
+let heroFor=-1;
+function paintHero(){if(heroFor===pickDay)return;heroFor=pickDay;const d=DAYS[pickDay];hero.clear();hero.add(allOps(d).map(o=>({...o,_p:undefined})))}
+$("days").onclick=e=>{const b=e.target.closest("[data-d]");if(b){pickDay=+b.dataset.d;renderHome();paintHero()}};
+const inProgress=(i=pickDay)=>G&&!G.demo&&G.round<3&&G.day===i;
+// rec: the flowers recoloured on each line, as [position in the painting log, paint] (for share links)
+function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,round:0,found:[[],[],[]],pts:[0,0,0],hints:[{},{},{}],defs:[[],[],[]],dirs:[[],[],[]],anch:[{},{},{}],gw:newGrower(d),slot:slotMap(d),fresh:null,hung:false,blooms:[],ready:false,coloring:false,rand:rng(d.seed^0x51ed),rec:[[],[],[]],colorUndo:[]}}
+function newGame(i,isDemo){demo=null;
+ G={...freshState(i),demo:!!isDemo};document.body.classList.remove("coloring");
+ $("scrollHolder").parentNode!==$("playScrollCol")&&$("playScrollCol").prepend($("scrollHolder"));
+ $("progress").hidden=false;painter.speed=isDemo?1.6*demoSpeed:1;painter.clear();
+ document.body.classList.toggle("demo",!!isDemo);$("demoBar").hidden=!isDemo;$("demoMsg").textContent="— watch the brush solve this scroll";
+ startRound();show("play");if(isDemo)runDemo()}
+$("start").onclick=()=>inProgress()?show("play"):newGame(pickDay);
+$("previewBtn").onclick=()=>newGame(pickDay,true);
+
+/* ================= play ================= */
+const R_=()=>G.d.rounds[G.round];
+const keyFound=(ri,w)=>G.found[ri].includes(w);
+const feat=(ri,k)=>G.gw.tree.tiers[ri].F[G.slot[ri][k]];
+const keysTotal=()=>G.d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>keyFound(i,k)).length,0);
+function startRound(fresh){WX.kick();sel=[];G.order=[...R_().letters];renderWheel(fresh);renderPoem();renderBoxes();renderProgress();renderNext();$("toast").textContent="";
+ if(fresh){const b=$("banner");b.innerHTML=`Line ${G.round+1}<small>${TIERS[G.round].name}</small>`;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
+ $("rTitle").textContent=`Line ${G.round+1} of 3 — ${TIERS[G.round].name}`;const nk=R_().keys.length;$("rSub").textContent=`${NUMW[nk]} hidden word${nk>1?"s wait":" waits"} ${TIERS[G.round].where}.`;
+ $("dots").innerHTML=[0,1,2].map(i=>`<i class="${i<G.round?"done":i===G.round?"cur":""}"></i>`).join("")}
+function renderPoem(){
+ $("poem").innerHTML=G.d.lines.map((line,li)=>{const keys=G.d.rounds[li].keys;
+  return`<span class="pline ${li===G.round?"cur":""}">`+line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");
+   if(keys.includes(w)){if(keyFound(li,w))return`<span class="kw got">${tok}</span>`;if(li===G.round)return`<span class="kw todo mist" style="width:${w.length*.62}em"></span>`}
+   return`<span class="mist" style="width:${Math.max(1,w.length)*.55}em"></span>`}).join(" ")+`</span>`}).join("");
+}
+function renderBoxes(){
+ if(G.round>=3){$("boxes").innerHTML="";$("clues").hidden=true;return}
+ const narrow=$("sheet").clientWidth<330;let h="",cl="";for(let ri=0;ri<=G.round;ri++)G.d.rounds[ri].keys.forEach((k,ki)=>{const got=keyFound(ri,k);if(ri<G.round&&!got)return;
+  const [x,y,rot]=feat(ri,k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[ri][k]||[],isNew=G.fresh===k,cur=ri===G.round&&!got;
+  const clue=cur&&G.defs[ri].includes(k)?(G.d.rounds[ri].defs||{})[k]||"No clue for this word yet.":"",hasDef=!!clue&&!narrow;
+  if(clue&&narrow)cl+=`<p>${R_().keys.length>1?`<b>${ki+1}</b>`:""}${clue}</p>`;
+  h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${ri<G.round?"past":""} ${isNew?"new":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
+   (cur&&R_().keys.length>1?`<b class="num">${ki+1}</b>`:"")+
+   [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
+   (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.78?"up":""}">${clue}</span>`:"")+`</div>`});
+ $("boxes").innerHTML=h;G.fresh=null;fitDefs();
+ const cs=$("clues");if(cs.innerHTML!==cl)cs.innerHTML=cl;cs.hidden=!cl;
+}
+// a clue must never cover a letter box: try the other side, then other alignments, and keep the first that is clear
+function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("sheet").getBoundingClientRect(),placed=[];
+ for(const b of all){const d=b.querySelector(".kdef");if(!d)continue;d.style.animation="none";
+  const rs=[...all.filter(o=>o!==b).map(o=>o.getBoundingClientRect()),...placed],cl=d.className,up=d.classList.contains("up");
+  const cost=()=>{const q=d.getBoundingClientRect();let c=(q.left<sh.left-1||q.right>sh.right+1||q.top<sh.top-1||q.bottom>sh.bottom+1)?50:0;
+   for(const o of rs){const ix=Math.min(q.right,o.right)-Math.max(q.left,o.left),iy=Math.min(q.bottom,o.bottom)-Math.max(q.top,o.top);if(ix>0&&iy>0)c+=1+ix*iy/400}return c};
+  let best=[cost(),cl];
+  if(best[0]>0)search:for(const mw of["","40cqw"])for(const v of[up,!up])for(const hz of["","l","r"]){d.style.maxWidth=mw;d.className="kdef"+(v?" up":"")+(hz?" "+hz:"");const c=cost();if(c<best[0])best=[c,d.className,mw];if(!c)break search}
+  d.className=best[1];d.style.maxWidth=best[2]||"";placed.push(d.getBoundingClientRect());d.style.animation=""}}
+function renderProgress(){
+ const p=G.pts[G.round],r=R_();
+ $("barFill").style.width=clamp(p/TARGET)*100+"%";$("barPct").textContent=`${Math.min(p,TARGET)}/${TARGET}`;
+ const hid=`hidden ${r.keys.filter(k=>keyFound(G.round,k)).length}/${r.keys.length}`;
+ $("barLabel").innerHTML=G.ready?`<b>Line ${G.round+1} complete</b> · ${hid}`:`Ink · fill it to open ${G.round<2?"line "+(G.round+2):"the haiku"} · ${hid}`;
+ renderWords();
+ $("progress").classList.toggle("moving",!!G.ready);$("progress").classList.toggle("near",!G.ready&&p/TARGET>=.7);
+}
+function renderWheel(fresh){
+ const n=G.order.length,Wh=$("wheel");Wh.querySelectorAll(".tile,.center").forEach(e=>e.remove());
+ G.order.forEach((ch,i)=>{const a=i/n*2*Math.PI-Math.PI/2,b=document.createElement("div");b.className="tile";
+  if(fresh&&!reduced.matches){b.classList.add("in");b.style.setProperty("--d",i);b.addEventListener("animationend",()=>b.classList.remove("in"),{once:true})}b.dataset.i=i;b.textContent=ch;b.style.left=50+37*Math.cos(a)+"%";b.style.top=50+37*Math.sin(a)+"%";Wh.appendChild(b)});
+ const c=document.createElement("div");c.className="center";c.textContent=G.d.kanji;
+ if(fresh&&!reduced.matches){c.classList.add("in");c.addEventListener("animationend",()=>c.classList.remove("in"),{once:true})}Wh.appendChild(c);drawSel();
+}
+function drawSel(){
+ if(G&&G.coloring&&G.pots){$("trail").innerHTML="";return renderPots()}
+ const dir=sel.length>1?swipeDir(sel,G.order.length):-1;
+ document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("sel",sel.includes(+t.dataset.i)));
+ $("current").innerHTML=sel.length?sel.map(i=>G.order[i]).join("")+(dir>=0?`<span class="dir" title="Your branch grows this way">${ARROWS[dir]}</span>`:""):"&nbsp;";$("current").classList.remove("bad");
+ const Wh=$("wheel"),box=Wh.getBoundingClientRect(),pts=sel.map(i=>{const t=Wh.querySelector(`.tile[data-i="${i}"]`);return[parseFloat(t.style.left)*box.width/100,parseFloat(t.style.top)*box.height/100]});
+ $("trail").setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);
+ // and a faint ink arrow from the first letter to the last: the way the new branch will grow
+ const [a,b]=[pts[0],pts[pts.length-1]],arrow=pts.length>1?`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1a16"/></marker></defs><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d1a16" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round" opacity=".5" marker-end="url(#ah)"/>`:"";
+ $("trail").innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#c8361d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>`+arrow:"";
+}
+let toastT;function toast(m,bad){const t=$("toast");t.textContent=m;t.style.color=bad?"var(--red)":"";clearTimeout(toastT);toastT=setTimeout(()=>t.textContent="",2800)}
+/* ================= celebrations ================= */
+const PETALS={plum:["#f7a1bb","#f07fa2","#ffd3df","#e45c86","#fff0f3"],wisteria:["#c9b0f0","#b08ce8","#8e66d6","#e6dafa","#f3ecfd"],maple:PAL.maple.cols,willow:["#a8d06a","#8fc24c","#cfe59a","#5f9a3a","#f2e6a0"]};
+const FX=(()=>{const cv=document.createElement("canvas");cv.id="fx";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
+ const c=cv.getContext("2d");let P=[],raf=0,last=0,dpr=1;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();addEventListener("resize",size);
+ function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016);last=now;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,innerWidth,innerHeight);
+  P=P.filter(p=>(p.age+=dt)<p.life);
+  for(const p of P){const k=p.age/p.life;
+   if(p.ring){c.globalAlpha=(1-k)*.8;c.strokeStyle=p.col;c.lineWidth=p.w*(1-k)+.5;c.beginPath();c.arc(p.x,p.y,p.r*(1-Math.pow(1-k,3)),0,7);c.stroke();continue}
+   p.vy+=p.g*dt;p.vx*=1-p.drag*dt;p.vy*=1-p.drag*dt;p.x+=(p.vx+Math.sin(p.age*p.sw+p.ph)*p.swa)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+   c.globalAlpha=k<.1?k*10:1-Math.pow((k-.1)/.9,2);c.fillStyle=p.col;c.save();c.translate(p.x,p.y);c.rotate(p.rot);
+   if(p.dot){c.beginPath();c.arc(0,0,p.s,0,7);c.fill()}
+   else{c.scale(1,.35+.65*Math.abs(Math.sin(p.age*p.fl+p.ph)));const s=p.s;c.beginPath();c.moveTo(0,-s);c.quadraticCurveTo(s*.95,-s*.25,0,s);c.quadraticCurveTo(-s*.95,-s*.25,0,-s);c.fill();
+    c.globalAlpha*=.35;c.fillStyle="#fff";c.beginPath();c.ellipse(-s*.15,-s*.3,s*.18,s*.4,0,0,7);c.fill()}
+   c.restore()}
+  c.globalAlpha=1;raf=P.length?requestAnimationFrame(loop):(c.clearRect(0,0,innerWidth,innerHeight),0);if(!raf)last=0}
+ const add=ps=>{if(reduced.matches)return;P.push(...ps);if(!raf)raf=requestAnimationFrame(loop)};
+ const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+ const petal=(x,y,o)=>({x,y,vx:0,vy:0,g:90,drag:1.4,rot:R(0,6.3),vr:R(-5,5),s:R(3.5,6.5),col:pick(o.cols),age:0,life:R(.9,1.6),sw:R(2,4),swa:R(6,18),ph:R(0,6.3),fl:R(4,9),...o.p});
+ return{
+  // a ring of petals thrown out from (x,y)
+  burst(x,y,n,power,cols){add(Array.from({length:n},()=>{const a=R(0,6.3),v=R(40,170)*power;return petal(x,y,{cols,p:{vx:Math.cos(a)*v,vy:Math.sin(a)*v-40*power,life:R(.8,1.5)+power*.35,s:R(3.5,6.5)*(power>1?1.25:1)}})}))},
+  sparkle(x,y,n){add(Array.from({length:n},()=>{const a=R(0,6.3),v=R(60,260);return{dot:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:60,drag:2.2,rot:0,vr:0,s:R(1.2,2.6),col:pick(["#f7c94a","#ffe7a0","#fff6d8"]),age:0,life:R(.5,1.1),sw:0,swa:0,ph:0}}))},
+  ring(x,y,r,col,w,life){add([{ring:1,x,y,r,col,w,age:0,life}])},
+  // petals drifting down over a screen rectangle
+  shower(rect,n,cols){add(Array.from({length:n},()=>petal(R(rect.left,rect.right),rect.top-R(0,rect.height*.35),{cols,p:{vx:R(-20,20),vy:R(50,110),g:18,drag:.3,life:R(2.4,3.8),swa:R(15,35),s:R(4,7.5)}})))}
+ }})();
+// Falling rain while a rain scroll is played: brushed streaks drop over the painting and fade with a small ripple.
+// It lives on its own canvas above the ink, so it never becomes part of the saved painting.
+const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.className="wx";cv.setAttribute("aria-hidden","true");sheet.insertBefore(cv,$("boxes"));
+ const c=cv.getContext("2d");let P=[],raf=0,last=0,k=1;
+ const size=()=>{const dpr=Math.min(2,devicePixelRatio||1),w=sheet.clientWidth;if(!w)return;cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr);k=w*dpr/W};
+ new ResizeObserver(size).observe(sheet);size();
+ const want=()=>!!(G&&G.d.weather==="rain"&&!G.coloring&&G.round<3&&document.body.dataset.view==="play"&&!reduced.matches&&!document.hidden);
+ const R=(a,b)=>a+Math.random()*(b-a),SL=.2;
+ const drop=fresh=>({x:R(-80,W),y:fresh?R(-40,H*.8):R(-90,-20),l:R(16,34),v:R(430,640),a:R(.14,.3),w:R(.6,1.3),end:R(H*.25,H*.99)});
+ function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),on=want();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
+  if(on){let n=P.filter(p=>!p.ring).length;while(n++<24)P.push(drop(!P.length))}
+  const next=[];
+  for(const p of P){if(p.ring){p.age+=dt;if(p.age<.55)next.push(p);continue}
+   p.y+=p.v*dt;p.x+=p.v*SL*dt;if(p.y<p.end)next.push(p);else if(Math.random()<.45)next.push({ring:1,x:p.x,y:p.end,age:0,w:p.w})}
+  P=next;c.lineCap="round";c.strokeStyle="#4b535b";
+  for(const p of P){if(p.ring){const u=p.age/.55;c.globalAlpha=.32*(1-u);c.lineWidth=.7;c.beginPath();c.ellipse(p.x,p.y,2+u*9,.8+u*2.6,0,0,7);c.stroke();continue}
+   // a fine tail up top, thickening to the weight of the drop below, in three dabs of the brush
+   for(let j=0;j<3;j++){const f0=1-j/3,f1=1-(j+1)/3;c.globalAlpha=p.a*(.35+.32*j);c.lineWidth=p.w*(.45+.4*j);
+    c.beginPath();c.moveTo(p.x-p.l*SL*f0,p.y-p.l*f0);c.lineTo(p.x-p.l*SL*f1,p.y-p.l*f1);c.stroke()}}
+  c.globalAlpha=1;if(!on)P=P.filter(p=>p.ring||p.y>0);
+  raf=on||P.length?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
+ const kick=()=>{if(!raf&&want()){last=0;raf=requestAnimationFrame(loop)}};
+ document.addEventListener("visibilitychange",kick);
+ return{kick}})();
+const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
+const sheetPt=(x,y)=>{const r=$("sheet").getBoundingClientRect();return[r.left+x/W*r.width,r.top+y/H*r.height]};
+// the found word lifts off the word line, arcs to the tree and fades into it, then petals
+function celebrate(w,key,target){
+ const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{const [x,y]=target();
+  if(key){FX.burst(x,y,46,1.6,cols);FX.sparkle(x,y,22);FX.ring(x,y,90,"#c8361d",4,.8);FX.ring(x,y,140,"#f7c94a",3,1.1);
+   FX.shower($("sheet").getBoundingClientRect(),40,cols);const b=$("boxes").querySelector(`[data-k="${w}"]`);b&&(b.classList.remove("glow"),void b.offsetWidth,b.classList.add("glow"));
+   const ce=$("wheel").querySelector(".center");ce&&(ce.classList.remove("pulse"),void ce.offsetWidth,ce.classList.add("pulse"))}
+  else{FX.burst(x,y,15,.7,cols);FX.sparkle(x,y,5)}};
+ if(reduced.matches)return;
+ const from=$("current").getBoundingClientRect(),el=document.createElement("div");el.className="flyWord"+(key?" key":"");el.textContent=w;document.body.appendChild(el);
+ const r=el.getBoundingClientRect(),[tx,ty]=target(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
+ const mx=x0+(x1-x0)*.5,my=Math.min(y0,y1)-(key?130:70);
+ el.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:1},{transform:`translate(${mx}px,${my}px) scale(${key?1.4:.85})`,opacity:1,offset:.5},
+  {transform:`translate(${x1}px,${y1}px) scale(${key?.75:.3})`,opacity:0}],{duration:flyMs(key),easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>{el.remove();land()};
+}
+// paint what one found word adds to the tree (no messages or effects; a share-link replay uses this too).
+// dir is the swipe's direction (0 up … 7, clockwise): the new branch grows that way. Returns where the
+// word lands: an ordinary word at the base of its new branch (the brush then grows out from there),
+// a hidden word at the branch tip where its big blooms open.
+// the ink a line holds from the words already found (worked out from the words, so a shared replay agrees)
+const inkOf=(ri,ws)=>ws.reduce((a,w)=>a+Math.max(1,w.length-2)+(G.d.rounds[ri].keys.includes(w)?2:0),0);
+function growWord(ri,w,dir=0){const gw=G.gw,r=G.d.rounds[ri],ki=r.keys.indexOf(w),key=ki>=0,L=w.length;
+ const full=!key&&inkOf(ri,G.found[ri])>=TARGET&&gw.mains[ri].length>0;
+ G.found[ri].push(w);G.dirs[ri].push(dir);gw.count[ri]++;
+ if(full)return fillWord(ri,w);
+ const bo=baseOps(gw,ri),br=key?growToward(gw,ri,feat(ri,w).box,L):growBranch(gw,ri,dir,L,false);painter.add([...bo,...br.ops]);let landAt=br.base;
+ if(key){const fe=feat(ri,w),prior=G.blooms.slice(),fresh=cluster(gw,br.tip,br.prev,fe.size);G.anch[ri][w]=br.tip;landAt=br.tip;
+  painter.add(fresh);addBlooms(fresh);painter.add(heroBloom({anchor:br.tip},G.d.species,G.d.seed+ri*31+G.slot[ri][w]*7));bigBlooms(2,prior);growBlooms(12,prior)}
+ else{if(!br.root)gw.mains[ri].push(br.main);const ex=br.root?[]:extraOn(gw,br.main,L>=5?2:1);painter.add(ex);addBlooms(ex);growBlooms(3+2*Math.max(0,L-3))}
+ if(G.d.weather==="rain"){painter.add(rainOp(gw,2+(L>>1)+(gw.rained?0:10)));gw.rained=true}
+ painter.add(skyOps(gw,ri));
+ return{ki,landAt}}
+// a word after the line's ink is full: no new branch; the trunk climbs a little (lines 1 and 2)
+// and the line's branches fill out with leaves and flowers
+function fillWord(ri,w){const gw=G.gw,L=w.length,ops=[];let landAt=null;
+ const up=raiseTrunk(gw,ri,L);if(up){ops.push(...up.ops);landAt=up.top}
+ const m=gw.mains[ri],br=m[gw.r()*m.length|0],ex=extraOn(gw,br,L>=5?3:2);ops.push(...ex);
+ painter.add(ops);addBlooms(ex);growBlooms(2+L);
+ if(G.d.weather==="rain")painter.add(rainOp(gw,2+(L>>1)));
+ painter.add(skyOps(gw,ri));
+ const e0=ex[0];return{ki:-1,landAt:landAt||(e0.x!=null?[e0.x,e0.y]:e0.pts[0]),filled:true,lifted:!!up}}
+// the swipe's direction: from the first letter to the last on the wheel, snapped to 8 ways (0 up, 2 right, 4 down, 6 left)
+function swipeDir(idx,n){if(idx.length<2)return 0;const p=i=>{const a=i/n*2*Math.PI-Math.PI/2;return[Math.cos(a),Math.sin(a)]};
+ const [x0,y0]=p(idx[0]),[x1,y1]=p(idx[idx.length-1]);return((Math.round(Math.atan2(x1-x0,y0-y1)/(Math.PI/4))%8)+8)%8}
+// the direction a word gets when spelled on the wheel in its first letter order (old share links carry no direction)
+const wordDir=(w,letters)=>{const used=[];return swipeDir([...w.toUpperCase()].map(ch=>{const i=[...letters].findIndex((c,k)=>c===ch&&!used.includes(k));used.push(i);return i}),letters.length)};
+function submit(bot){
+ if(!G||(G.demo&&bot!==true))return;
+ const w=sel.map(i=>G.order[i]).join("").toLowerCase();if(!w||G.round>=3||G.coloring)return;
+ const r=R_(),f=G.found[G.round],ri=G.round;
+ const fail=m=>{const c=$("current");c.classList.remove("bad");void c.offsetWidth;c.classList.add("bad");toast(m,true);setTimeout(()=>{sel=[];drawSel()},380)};
+ if(w.length<3)return fail("Words need 3+ letters");
+ if(f.includes(w))return fail("Already painted");
+ if(!r.words.includes(w)&&!r.keys.includes(w))return fail("Not in this line’s letters");
+ lastWord=w;let pts=Math.max(1,w.length-2);const dir=swipeDir(sel,G.order.length),{ki,landAt,filled,lifted}=growWord(ri,w,dir);
+ if(filled&&!G.fillTold){G.fillTold=true;toast(lifted?"The ink is full: more words now grow the trunk taller and fill the branches":"The ink is full: more words now fill the branches with colour")}
+ else if(ki>=0){pts+=2;G.fresh=w;toast(`Hidden word! “${w.toUpperCase()}” blooms on the ${TIERS[ri].name.toLowerCase()}`)}
+ else if(G.found.flat().length===1&&!G.demo)toast(ri===0&&dir>=3&&dir<=5?"A root spreads: swipe down to grow roots, up or sideways for branches":`A branch grows ${DIRN[dir]}, the way you swiped ${ARROWS[dir]}`);
+ else toast(["A new stroke","The ink flows","Lovely","A quiet stroke","Well found"][f.length%5]+` +${pts}`);
+ G.pts[ri]+=pts;
+ // the line is complete once every hidden word is found or the ink bar is full; the player moves on when they choose
+ const allFound=r.keys.every(k=>keyFound(ri,k));
+ if(!G.ready&&(allFound||G.pts[ri]>=TARGET)){G.ready=true;const g=G,nb=ri<2?"Next line":"Finish";
+  const msg=allFound?`Every hidden word is found! Press ${nb} to colour your flowers.`:`The ink is full! More words now ${ri<2?"grow the trunk taller and ":""}fill the branches. Press ${nb} when you’re ready.`;
+  setTimeout(()=>{if(G===g&&G.round===ri&&!G.coloring)toast(msg)},(ki>=0?1500:300)/(G.demo?demoSpeed:1));renderNext()}
+ // a hidden word lands where its big blooms open; an ordinary word where the tree grows or flowers
+ celebrate(w,ki>=0,()=>sheetPt(...landAt));
+ sel=[];drawSel();renderPoem();renderBoxes();renderProgress();
+}
+// bloom bookkeeping: every colour op painted this game, and how far it has grown
+function addBlooms(ops){ops.forEach(o=>{if(isBloom(o))G.blooms.push(o)})}
+// grow up to n blooms one stage (the least grown first); `from` limits which blooms may grow
+// (G.rand is seeded per scroll, so a shared link replays exactly the same growth)
+function growBlooms(n,from){const pool=(from||G.blooms).filter(o=>G.blooms.includes(o)&&(o.stage||0)<MAXSTAGE).map(o=>[o,G.rand()]).sort((a,b)=>(a[0].stage||0)-(b[0].stage||0)||a[1]-b[1]).slice(0,n).map(x=>x[0]);
+ return pool.map(o=>{const g=growOp(o),i=G.blooms.indexOf(o);if(i>=0)G.blooms[i]=g;painter.add(g);return g})}
+// a hidden word makes a few existing flowers (not leaves) jump straight to their biggest size
+function bigBlooms(n,from){const pool=from.filter(o=>o.k!=="s"&&(o.stage||0)<MAXSTAGE-1).map(o=>[o,G.rand()]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0]);
+ pool.forEach(o=>{const g=growTo(o,MAXSTAGE),i=G.blooms.indexOf(o);if(i>=0)G.blooms[i]=g;painter.add(g)})}
+// finish a tier: paint the rest of its structure, and bare buds for hidden words not found
+function closeTier(ri){const gw=G.gw;painter.add(baseOps(gw,ri,true));
+ // a line left thin gets a few twigs of its own
+ for(let i=gw.count[ri];i<3;i++){const br=growBranch(gw,ri,[0,7,1][i],3,false);painter.add(br.ops)}
+ G.d.rounds[ri].keys.forEach(k=>{if(!keyFound(ri,k)){const br=growToward(gw,ri,feat(ri,k).box,k.length,.55);painter.add([...br.ops,...bare(gw,br.tip)])}});
+ if(ri===2)while(gw.clouds.length<2)painter.add(cloudOp(gw))}
+
+const human=f=>()=>{if(G&&!G.demo)f()};
+/* ================= line complete: colour the flowers ================= */
+// the letters fly onto the painting and their spots on the wheel become paint pots;
+// pick a pot, tap flowers to repaint them, then Done brings the next line's letters
+const PAINTS=[
+ {n:"Blossom pink",light:"#fff0f3",base:"#f07fa2",deep:"#c8325f",bud:"#a81d48"},
+ {n:"Peony red",light:"#ffe3dc",base:"#e0412f",deep:"#9e1b14",bud:"#7d1410"},
+ {n:"Persimmon",light:"#fff0dc",base:"#f08a1c",deep:"#b5520c",bud:"#8f3e08"},
+ {n:"Golden",light:"#fffbe0",base:"#f3c21d",deep:"#c08a0a",bud:"#946a06"},
+ {n:"Wisteria",light:"#f3ecfd",base:"#b08ce8",deep:"#5f37a8",bud:"#4b2a8a"},
+ {n:"Sky blue",light:"#eaf4ff",base:"#6aa7e8",deep:"#2a5fa8",bud:"#1f4a86"},
+ {n:"Jade",light:"#e8f7ef",base:"#4fb486",deep:"#1f7553",bud:"#175a40"},
+ {n:"Snow white",light:"#ffffff",base:"#f6f1e8",deep:"#c9bca6",bud:"#a89a82"}];
+PAINTS.forEach(p=>p.cols=[p.deep,p.base,mix(p.base,p.light,.35),mix(p.base,p.deep,.4),mix(p.base,"#ffffff",.15)]);
+const COLORABLE={bl:1,rac:1,mp:1,wl:1};
+const opCenter=o=>{if(o.k==="wl"){const [x,y]=wlAt(prep(o),.5);return[o.x+x,o.y+y]}if(o.k!=="rac")return[o.x,o.y];const fl=prep(o).fl,f=fl[fl.length>>1]||{x:0,y:0};return[o.x+f.x,o.y+f.y]};
+// the flower under a point on the painting (the topmost one), or the nearest one close by
+function bloomAt(x,y){let best=null,bd=1e9;
+ for(let i=painter.log.length-1;i>=0;i--){const o=painter.log[i];if(!COLORABLE[o.k]||!(o.t>0))continue;let d;
+  if(o.k==="rac"){d=1e9;for(const f of prep(o).fl)d=Math.min(d,Math.hypot(x-o.x-f.x,y-o.y-f.y)-f.s*.7)}
+  else if(o.k==="wl"){d=1e9;const p=prep(o);for(const l of p.lv){const [lx,ly]=wlAt(p,l.v);d=Math.min(d,Math.hypot(x-o.x-lx,y-o.y-ly-l.s*(o.fs||1))-l.s*(o.fs||1)*1.3)}}
+  else d=Math.hypot(x-o.x,y-o.y)-(o.k==="bl"?(o.bud?o.s*.55:o.s*1.05):o.s*.95);
+  if(d<=0)return o;if(d<bd){bd=d;best=o}}
+ return bd<18?best:null}
+// repaint a flower (every size it has been painted at) in a new colour
+function recolor(o,paint){const same=painter.log.filter(q=>q.k===o.k&&q.seed===o.seed);
+ G.colorUndo.push(same.map(q=>[q,q.pal,q.cols]));
+ same.forEach(q=>{if(q.k==="mp"){q.cols=paint.cols;q._p=undefined}else q.pal=paint});painter.replay()}
+function undoColor(all){if(!G||!G.colorUndo.length)return;
+ do{G.rec[G.round].pop();G.colorUndo.pop().forEach(([q,pal,cols])=>{q.pal=pal;if(q.k==="mp"&&q.cols!==cols){q.cols=cols;q._p=undefined}})}while(all&&G.colorUndo.length);painter.replay()}
+function paintAt(cx,cy){const r=$("sheet").getBoundingClientRect(),o=bloomAt((cx-r.left)/r.width*W,(cy-r.top)/r.height*H),p=G.pots[G.pot];
+ if(!o){toast("Tap right on a flower to colour it");return false}
+ recolor(o,p);G.rec[G.round].push([painter.log.indexOf(o),PAINTS.indexOf(p)]);FX.burst(cx,cy,10,.6,p.cols);FX.sparkle(cx,cy,4);return true}
+function renderNext(){const b=$("nextBtn"),show=!!(G&&G.ready&&!G.coloring&&G.round<3);b.hidden=!show;$("helpLine").hidden=show;
+ b.textContent=G&&G.round>=2?"Finish the scroll →":"Next line →";
+ $("helpLine").textContent=G&&G.coloring?"Pick a colour, then tap flowers on the painting.":"Swipe across letters, or tap them and press Enter. Typing works too.";
+ $("doneC").textContent=G&&G.round>=2?"Done · unveil the haiku":`Done · on to line ${G?G.round+2:2}`}
+function renderPots(){const p=G.pots[G.pot];$("wheel").querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",+t.dataset.i===G.pot));
+ const c=$("current");c.classList.add("paint");c.style.setProperty("--pc",p.base);c.style.setProperty("--pd",p.deep);c.innerHTML=`<i></i>${p.n}`}
+// a few flowers on the painting for the letters to land on
+function colorSpots(n){const fl=painter.log.filter(o=>COLORABLE[o.k]&&!o.bud).slice(-50).sort(()=>Math.random()-.5);
+ return Array.from({length:n},(_,i)=>fl.length?opCenter(fl[i%fl.length]):[W*(.25+Math.random()*.5),H*(.2+Math.random()*.5)])}
+function nextLine(){if(!G||!G.ready||G.coloring||G.round>=3)return;
+ const ri=G.round;sel=[];drawSel();G.coloring=true;G.colorUndo=[];closeTier(ri);
+ G.pots=G.order.map((_,i)=>PAINTS[(i+ri*3)%PAINTS.length]);G.pot=0;document.body.classList.add("coloring");
+ const tiles=[...$("wheel").querySelectorAll(".tile")],spots=colorSpots(tiles.length),gap=reduced.matches?0:110/(G.demo?demoSpeed:1);
+ tiles.forEach((t,i)=>{const p=G.pots[+t.dataset.i];t.style.setProperty("--pc",p.base);t.style.setProperty("--pd",p.deep);
+  flyLetter(t,spots[i],i*gap,p);setTimeout(()=>t.classList.add("pot"),i*gap)});
+ renderPots();renderNext();renderProgress();toast("Your letters became paint. Colour the flowers, then press Done.")}
+function flyLetter(tile,[sx,sy],delay,paint){if(reduced.matches)return;
+ const from=tile.getBoundingClientRect(),[tx,ty]=sheetPt(sx,sy),el=document.createElement("div");el.className="flyLetter";el.textContent=tile.textContent;document.body.appendChild(el);
+ const r=el.getBoundingClientRect(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
+ el.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.25)`,opacity:1,offset:.5},
+  {transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:0}],{duration:flyMs(false)*1.15,delay,easing:"cubic-bezier(.4,0,.3,1)",fill:"backwards"}).onfinish=()=>{el.remove();FX.burst(tx,ty,7,.55,paint.cols);FX.sparkle(tx,ty,3)}}
+function doneColoring(){if(!G||!G.coloring)return;G.coloring=false;G.ready=false;document.body.classList.remove("coloring");
+ const c=$("current");c.classList.remove("paint");c.style.cssText="";
+ if(G.round>=2){renderNext();unveil();return}
+ G.round++;startRound(true);toast(`Line ${G.round+1} — the ${TIERS[G.round].name.toLowerCase()}`)}
+$("nextBtn").onclick=human(nextLine);
+$("doneC").onclick=human(doneColoring);
+$("undoC").onclick=human(()=>undoColor(false));
+$("resetC").onclick=human(()=>undoColor(true));
+$("sheet").addEventListener("pointerdown",e=>{if(G&&!G.demo&&G.coloring&&$("play").classList.contains("on"))paintAt(e.clientX,e.clientY)});
+
+const Wh=$("wheel"),tileAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.classList.contains("tile")?+e.dataset.i:null};
+Wh.addEventListener("pointerdown",e=>{if(!G||G.demo)return;const i=tileAt(e.clientX,e.clientY);if(i===null)return;e.preventDefault();
+ if(G.coloring){G.pot=i;renderPots();return}drag=true;gestureAdds=0;
+ if(sel.includes(i)){if(sel[sel.length-1]===i){sel.pop();drag=false}}else{sel.push(i);gestureAdds++}drawSel()});
+Wh.addEventListener("pointermove",e=>{if(!drag)return;const i=tileAt(e.clientX,e.clientY);if(i===null)return;
+ if(!sel.includes(i)){sel.push(i);gestureAdds++;drawSel()}else if(sel.length>1&&sel[sel.length-2]===i){sel.pop();gestureAdds--;drawSel()}});
+addEventListener("pointerup",()=>{if(drag&&gestureAdds>1)submit();drag=false});
+$("enter").onclick=human(submit);
+$("del").onclick=human(()=>{sel.pop();drawSel()});
+$("shuffle").onclick=()=>{if(!G||G.demo||G.coloring)return;const l=G.order;for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}sel=[];renderWheel()};
+// Hint: reveal one correct letter, in a random empty box, of the hidden word with the fewest letters showing (always leaves one letter to find)
+$("hint").onclick=human(doHint);
+function doHint(){const r=R_(),h=G.hints[G.round],n=k=>(h[k]||[]).length,left=r.keys.filter(k=>!keyFound(G.round,k)&&n(k)<k.length-1);
+ if(!left.length)return toast("No letter hints left on this line");const fewest=Math.min(...left.map(n)),pool=left.filter(k=>n(k)===fewest),k=pool[Math.random()*pool.length|0];
+ const empty=[...k].map((_,i)=>i).filter(i=>!(h[k]||[]).includes(i));h[k]=[...(h[k]||[]),empty[Math.random()*empty.length|0]];renderBoxes();
+ const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast("A letter appears on the tree");return k}
+// Definition: show the clue for the next hidden word on this line that has no clue yet
+$("defBtn").onclick=human(doDef);
+function doDef(){const r=R_(),shown=G.defs[G.round],k=r.keys.find(k=>!keyFound(G.round,k)&&!shown.includes(k));
+ if(!k)return toast(r.keys.every(k=>keyFound(G.round,k))?"Every hidden word on this line is found":"All clues for this line are showing");
+ shown.push(k);renderClues();const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast(`Clue added for hidden word ${r.keys.indexOf(k)+1}`);return k}
+// clues are drawn on the painting by renderBoxes
+function renderClues(){if(G&&G.round<3)renderBoxes()}
+// all words made so far, one group per line; hidden words first, then the rest in the order found
+let lastWord="";
+function renderWords(){
+ const box=$("wordList"),lines=[];let total=0;
+ for(let ri=0;ri<=Math.min(G.round,2);ri++){const f=G.found[ri],keys=G.d.rounds[ri].keys;total+=f.length;
+  const ks=f.filter(w=>keys.includes(w)),os=f.filter(w=>!keys.includes(w)),chip=w=>`<span class="chip ${keys.includes(w)?"k":""} ${w===lastWord&&ri===G.round?"new":""}">${w}</span>`;
+  lines.push(`<div class="wl ${ri===G.round?"cur":""}"><b>Line ${ri+1} · ${TIERS[ri].name}</b>${f.length?ks.map(chip).join("")+os.map(chip).join(""):`<span class="none">No words yet</span>`}</div>`)}
+ box.innerHTML=lines.join("");$("wordCount").textContent=`${total} word${total===1?"":"s"}`;
+ const cur=box.querySelector(".wl.cur");if(cur)box.scrollTop=cur.offsetTop+cur.offsetHeight-box.clientHeight+8;
+}
+addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||!G||G.demo||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(G.coloring){const n=+e.key;if(n>=1&&n<=G.pots.length){G.pot=n-1;renderPots()}return}
+ if(e.key==="Enter"){e.preventDefault();submit();return}if(e.key==="Backspace"){sel.pop();drawSel();return}
+ if(/^[a-z]$/i.test(e.key)){const ch=e.key.toUpperCase(),i=G.order.findIndex((c,k)=>c===ch&&!sel.includes(k));if(i>=0){sel.push(i);drawSel()}}});
+addEventListener("resize",()=>{if(G&&$("play").classList.contains("on")){drawSel();renderBoxes()}});
+
+/* ================= preview play (demo) ================= */
+// A simple solver plays the scroll on its own: it traces words on the wheel letter by letter,
+// mixes ordinary words with the hidden ones, and shows off Hint and Definition once each.
+let demo=null;
+const SPEEDS=[.5,1,1.5,2,3];let demoSpeed=1;
+function setDemoSpeed(i){demoSpeed=SPEEDS[i];const lbl=(demoSpeed===.5?".5":demoSpeed)+"×";
+ $("speedOut").textContent=lbl;$("demoSpeed").setAttribute("aria-valuetext",lbl);if(G&&G.demo)painter.speed=1.6*demoSpeed}
+$("demoSpeed").oninput=e=>setDemoSpeed(+e.target.value);
+// everyday words the preview prefers (outside the DATA block so the word-list tools leave it alone)
+const DEMO_WORDS={
+ plum:["owl own now sow led end new sew low one slow sled lend send lose nose down news","and ask sad saw sea sand wake wand weak desk swan knew snake sneak","pig pin sin rig spin sign ring grin grip pigs"],
+ wisteria:["air pad pan pin pod rip road drip drop pair pain paid iron radio piano","hen hot net not one set she ten toe hero hose nose note nest rose shoe shot then tone stone those","ear eat sea tea pet tap late leap pale pear real seal salt star step tape trap plate"],
+ maple:["den end new sew win wise dine ride side wine wire rise winds","arc bar bow car cab cow ear raw row war crab crew bear boar race wore","dog end god leg log old one son gold done dogs song long sled"],
+ willow:["ate eat hat hen her hit net tan ten tie tin heat hint rate tear then thin earth heart train their","oar pad pod rod saw sow was word road swap wasp pros rows sword words roads","cod doe due old use code dose lose sole used close cloud could scold"]};
+function demoPlan(ri){
+ const r=G.d.rounds[ri],R=rng(G.d.seed*7+ri+Date.now()%997),pick=a=>a.splice(R()*a.length|0,1)[0];
+ const easy=((DEMO_WORDS[G.d.id]||[])[ri]||"").split(" ").filter(w=>r.words.includes(w)&&!r.keys.includes(w));
+ const pool=easy.length>=3?easy:r.words.filter(w=>!r.keys.includes(w)&&w.length<=5),ord=[];
+ for(let n=2+(R()*2|0);n&&pool.length;n--)ord.push(pick(pool));
+ const keys=[...r.keys].sort(()=>R()-.5),plan=[];
+ // ordinary words first and between the hidden words, so the tree grows before it blooms
+ plan.push({w:ord.shift()});keys.forEach((k,i)=>{if(ord.length)plan.push({w:ord.shift()});
+  plan.push({w:k,key:true,hint:ri===1&&i===0,def:ri===2&&i===0})});
+ ord.forEach(w=>plan.splice(plan.length-1,0,{w}));
+ // the ink bar must not fill before the last hidden word, or the line would move on early
+ const pts=st=>st.reduce((a,x)=>a+Math.max(1,x.w.length-2)+(x.key?2:0),0);
+ // (checked against the shortest hidden word coming last, since a hint can reorder them)
+ const lastMin=Math.min(...r.keys.map(k=>k.length))-2+2;
+ while(pts(plan)-lastMin>=TARGET){const j=plan.findIndex(x=>!x.key);if(j<0)break;plan.splice(j,1)}
+ return plan.filter(x=>x.w);
+}
+async function runDemo(){
+ const tok=demo={},alive=()=>demo===tok&&G&&G.demo,wait=ms=>new Promise(f=>setTimeout(f,ms/demoSpeed)),idle=()=>new Promise(f=>painter.whenIdle(f));
+ const say=m=>{if(alive())$("demoMsg").textContent="— "+m},R2=rng(Date.now()%9973);
+ const trace=async w=>{sel=[];drawSel();for(const ch of w.toUpperCase()){if(!alive())return false;
+  const i=G.order.findIndex((c,k)=>c===ch&&!sel.includes(k));if(i<0)return false;sel.push(i);drawSel();
+  const t=$("wheel").querySelector(`.tile[data-i="${i}"]`);t&&(t.classList.remove("tap"),void t.offsetWidth,t.classList.add("tap"));await wait(230)}return true};
+ await wait(900);
+ for(let ri=0;ri<3;ri++){
+  if(!alive())return;say(`painting line ${ri+1}, the ${TIERS[ri].name.toLowerCase()}`);
+  const plan=demoPlan(ri);
+  for(let si=0;si<plan.length;si++){const st=plan[si];
+   if(!alive()||G.round!==ri)break;
+   let k=null;
+   if(st.hint){say("asking for a hint");k=doHint();await wait(1500)}
+   if(st.def){say("reading a definition");k=doDef();await wait(2200)}
+   // spell the word that was just hinted, and swap it with the planned one
+   if(k&&k!==st.w){const j=plan.findIndex((x,n)=>n>si&&x.w===k);if(j>0)plan[j]={...plan[j],w:st.w};st.w=k}
+   if(!alive())return;say(st.key?"spotting a hidden word":"finding a word");
+   if(!await trace(st.w))continue;await wait(260);if(!alive())return;submit(true);
+   if(G&&G.ready&&si===plan.length-1)say(`line ${ri+1} complete`);
+   await idle();await wait(st.key?900:450)}
+  if(!alive())return;await wait(700);
+  if(!G.ready){G.ready=true;renderNext()}
+  say(ri<2?"pressing Next line":"pressing Finish");await wait(600);if(!alive())return;nextLine();await wait(1500);
+  // colour a few flowers with the paint pots, then press Done
+  for(let j=0;j<3;j++){if(!alive())return;G.pot=(R2()*G.pots.length)|0;renderPots();say(`colouring a flower ${G.pots[G.pot].n.toLowerCase()}`);await wait(700);
+   const fl=painter.log.filter(o=>COLORABLE[o.k]&&o.t>0&&!o.bud&&(o.s||30)>=12);const o=fl[(R2()*fl.length)|0];
+   if(o){const [cx,cy]=sheetPt(...opCenter(o));paintAt(cx,cy)}await wait(900)}
+  if(!alive())return;say("done colouring");await wait(600);doneColoring();await wait(1800)}
+ say("the haiku is unveiled");
+}
+function stopDemo(){demo=null;if(G&&G.demo){G=null;document.body.classList.remove("coloring")}document.body.classList.remove("demo");$("demoBar").hidden=true}
+$("demoStop").onclick=()=>{stopDemo();show("menu")};
+const takeOver=()=>{const i=G?G.day:pickDay;stopDemo();pickDay=i;newGame(i)};
+$("demoTake").onclick=takeOver;$("demoTake2").onclick=takeOver;
+$("demoAgain").onclick=()=>{const i=((G?G.day:pickDay)+1)%DAYS.length;pickDay=i;newGame(i,true)};
+
+/* ================= unveil ================= */
+// the haiku written onto a scroll, with the hidden words not found left in mist (unless enough were found)
+function poemOps(d,found){const n=d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>found[i].includes(k)).length,0),ok=n>=revealAt(d);
+ const lines=d.lines.map((line,li)=>{const keys=d.rounds[li].keys;
+  return{text:line,y:72+li*40,segs:line.split(/(\s+)/).map(t=>({t,ghost:!ok&&keys.includes(t.toLowerCase())&&!found[li].includes(t.toLowerCase())}))}});
+ return[{k:"tx",lines,right:572,size:21,dur:4200},{k:"seal",x:548,y:72+3*40+10,s:34,ch:d.kanji,dur:500,seed:d.seed}]}
+async function unveil(){
+ G.round=3;renderBoxes();const g=G,n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
+ try{await document.fonts.load('22px "Yuji Boku"',G.d.lines.join(" ")+G.d.kanji)}catch(e){}
+ if(G!==g)return; // a new scroll was started while the brush font loaded
+ painter.add(poemOps(G.d,G.found));
+ renderCompare();
+ $("endScrollCol").appendChild($("scrollHolder"));$("progress").hidden=true;
+ $("endSeason").textContent=`${G.d.season} · ${NAMES[G.d.species]} ${G.d.kanji}`;
+ $("endTitle").textContent=ok?"The haiku, unveiled":"The haiku, half in mist";
+ $("full").innerHTML=G.d.lines.map((line,li)=>line.split(" ").map(tok=>{const w=tok.toLowerCase();if(!G.d.rounds[li].keys.includes(w))return tok;
+  return keyFound(li,w)?`<span class="k">${tok}</span>`:`<span class="ghost" title="Hidden word you didn’t find">${tok}</span>`}).join(" ")).join("<br>");
+ const words=G.found.reduce((a,f)=>a+f.length,0);
+ $("stats").innerHTML=`<div><b>${n}/${tot}</b>hidden words</div><div><b>${words}</b>brushstrokes</div><div><b>${NAMES[G.d.species]}</b>tree</div>`;
+ $("endMsg").textContent=ok?"":`Find ${revealAt(G.d)} or more hidden words to see the whole haiku in ink. The dotted words are the ones still in mist.`;
+ $("hangBtn").disabled=false;$("hangBtn").textContent="Hang in my scrolls";$("sharePanel").hidden=true;document.body.classList.remove("sharing");
+ $("hangBtn").parentNode.hidden=G.demo;$("demoEnd").hidden=!G.demo;$("demoBar").hidden=true;
+ if(G.demo)$("endMsg").textContent="That was a preview. Your own scroll is waiting.";
+ show("end");
+}
+$("hangBtn").onclick=()=>{if(G.hung)return;$("hangBtn").disabled=true;$("endMsg").textContent="Letting the ink dry…";
+ painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),date:new Date().toLocaleDateString(),img:painter.snapshot()};
+  gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved.";$("hangBtn").disabled=false;return}
+  G.hung=true;$("hangBtn").textContent="Hung";$("endMsg").textContent="Hung in My scrolls."})};
+/* ================= share a scroll by link ================= */
+// A share link carries no picture, only the moves: which scroll, then for each line the words in the
+// order they were found (as positions in that line's word list) and each flower recoloured, as
+// [position in the painting log, paint]. The tree is seeded and its growth uses the scroll's own seeded
+// random, so replaying the moves repaints the same scroll, stroke by stroke, on the friend's screen.
+// Format: 2~<scroll id>~<name>~<line 1>~<line 2>~<line 3>, each line "w.w.w_flower.paint.flower.paint" in base 36,
+// where each word is (position in the word list)×8 + its swipe direction. Version 1 links had no direction:
+// they replay each word as if swiped on the wheel in its first letter order.
+const SHARE_BASE="https://oggamedesign.github.io/hidden-haiku/"; // where the game lives online (GitHub Pages); share links always open there. Empty = this page's own address
+const wordIndex=r=>[...r.keys,...r.words.filter(w=>!r.keys.includes(w))];
+const b36=n=>n.toString(36);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const myName=()=>($("shareName").value||"").trim();
+function encodeGift(){
+ const lines=G.d.rounds.map((r,ri)=>{const L=wordIndex(r);return G.found[ri].map((w,j)=>b36(L.indexOf(w)*8+(G.dirs[ri][j]||0))).join(".")+"_"+G.rec[ri].map(([i,p])=>b36(i)+"."+b36(p)).join(".")});
+ return["2",G.d.id,encodeURIComponent(myName()).replace(/~/g,"%7E"),...lines].join("~")}
+function decodeGift(code){try{
+ const [v,id,nm,...ls]=code.split("~"),day=DAYS.findIndex(d=>d.id===id);if((v!=="1"&&v!=="2")||day<0||ls.length!==3)return null;const d=DAYS[day];
+ const lines=ls.map((s,ri)=>{const [ws,cs]=s.split("_"),L=wordIndex(d.rounds[ri]),num=x=>parseInt(x,36);
+  const tok=(ws?ws.split("."):[]).map(num),words=tok.map(x=>L[v==="2"?x>>3:x]),dirs=tok.map((x,j)=>v==="2"?x&7:words[j]?wordDir(words[j],d.rounds[ri].letters):0),cn=(cs?cs.split("."):[]).map(num),col=[];
+  for(let i=0;i+1<cn.length;i+=2)col.push([cn[i],cn[i+1]]);
+  if(words.some(w=>!w)||new Set(words).size!==words.length||col.some(([i,p])=>!(i>=0)||!PAINTS[p]))throw 0;return{words,dirs,col}});
+ return{day,d,name:decodeURIComponent(nm||"").slice(0,24),lines,found:lines.map(l=>l.words)}}catch(e){return null}}
+const giftLink=()=>(SHARE_BASE||location.href.split("#")[0])+"#g="+encodeGift();
+function updateShare(){
+ const link=giftLink(),e=EMOJI[G.d.species],nm=myName();$("shareLink").value=link;store.set("hh.name",nm);
+ const rows=G.d.rounds.map((r,i)=>r.keys.map(k=>keyFound(i,k)?e:"▫️").join("")).join("  ");
+ const body=`I painted a Hidden Haiku scroll (${G.d.season} ${G.d.kanji}) and found ${keysTotal()}/${totalKeys(G.d)} hidden words.\n${rows}\n\nWatch my tree grow, then paint the same haiku yourself:\n${link}\n${nm?"\n"+nm:""}`;
+ $("emailLink").href=`mailto:?subject=${encodeURIComponent((nm||"A friend")+" painted you a Hidden Haiku")}&body=${encodeURIComponent(body)}`;
+ $("shareNote").textContent=location.protocol==="file:"&&!SHARE_BASE
+  ?"Note: this game is opened from a file on this computer, so the link only works here. Put the game online first and the link will work for anyone."
+  :"They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it."}
+$("shareBtn").onclick=()=>{const p=$("sharePanel");p.hidden=!p.hidden;document.body.classList.toggle("sharing",!p.hidden);if(p.hidden)return;
+ $("nativeShare").hidden=!(navigator.share&&matchMedia("(pointer:coarse)").matches);
+ if(!$("shareName").value)$("shareName").value=store.get("hh.name","");updateShare();$("shareName").focus()};
+$("shareName").oninput=updateShare;
+// phones: the system share sheet (Messages, WhatsApp, Mail...)
+$("nativeShare").onclick=async()=>{updateShare();const nm=myName();
+ try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value})}catch(e){}};
+$("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied"}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C"}
+ setTimeout(()=>$("copyLink").textContent="Copy",2200)};
+
+/* ---- receiving a scroll ---- */
+let gift=null,giftRun=null;const giftP=new Painter($("giftSheet"));giftP.speed=2.4;
+// run game code against another game state and painter (synchronously, so the player's own game is untouched)
+function withG(S,P,f){const g=G,p=painter;G=S;painter=P;try{return f()}finally{G=g;painter=p}}
+// the friend's moves as steps: per line its words, then the line closes, then its recolours
+function giftSteps(g){const out=[];
+ g.lines.forEach((l,ri)=>{out.push({line:ri});l.words.forEach((w,j)=>out.push({run:()=>{G.round=ri;growWord(ri,w,l.dirs[j])},word:true}));out.push({run:()=>closeTier(ri)});
+  l.col.forEach(([i,p],ci)=>out.push({run:()=>{const o=painter.log[i];if(o&&COLORABLE[o.k])recolor(o,PAINTS[p])},color:true,first:ci===0,ri}))});
+ return out}
+function openGift(){const m=location.hash.match(/^#g=(.+)$/);if(!m)return false;const g=decodeGift(m[1]);
+ if(!g){show("menu");toast("That scroll link looks broken or incomplete.",true);return true}gift=g;show("gift");return true}
+function renderGift(){if(!gift)return show("menu");const d=gift.d,n=d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>gift.found[i].includes(k)).length,0);
+ $("giftSeason").textContent=`${d.season} · ${NAMES[d.species]} ${d.kanji}`;
+ $("giftTitle").textContent=`${gift.name||"A friend"} painted a scroll for you`;
+ $("giftPoem").innerHTML=d.lines.map((line,li)=>`<span class="pline">`+line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");
+  return d.rounds[li].keys.includes(w)?`<span class="kw todo mist" style="width:${w.length*.62}em"></span>`:`<span class="mist" style="width:${Math.max(1,w.length)*.55}em"></span>`}).join(" ")+`</span>`).join("");
+ $("giftStats").innerHTML=`<div><b>${n}/${totalKeys(d)}</b>hidden words</div><div><b>${gift.found.flat().length}</b>brushstrokes</div><div><b>${NAMES[d.species]}</b>tree</div>`;
+ playGift()}
+// the timelapse: the friend's words are replayed one after another, then each line's colours wash in
+async function playGift(){const tok=giftRun={},alive=()=>giftRun===tok,fast=reduced.matches;
+ const wait=ms=>new Promise(f=>setTimeout(f,fast?0:ms)),idle=()=>new Promise(f=>giftP.whenIdle(f)),say=m=>{if(alive())$("giftStatus").textContent=m};
+ giftP.clear();const S=freshState(gift.day),steps=giftSteps(gift);$("giftReplay").disabled=true;await wait(500);
+ for(const st of steps){if(!alive())return;
+  if(st.line!==undefined){say(`${gift.name||"Your friend"} is painting line ${st.line+1}, the ${TIERS[st.line].name.toLowerCase()}…`);continue}
+  if(st.first){await idle();say(`…and colouring the flowers on line ${st.ri+1}`);await wait(400)}
+  withG(S,giftP,st.run);
+  await wait(st.color?230:st.word?380:200)}
+ await idle();if(!alive())return;
+ say(`That is ${gift.name?gift.name+"’s":"their"} scroll. Now paint your own.`);$("giftReplay").disabled=false}
+$("giftReplay").onclick=playGift;
+$("giftPlay").onclick=()=>{const g=gift;giftRun=null;pickDay=g.day;newGame(g.day);G.gift=g};
+// once the player finishes the same scroll, their friend's finished painting (with the poem) sits beside it
+function renderCompare(){const box=$("giftCompare");if(!G.gift||G.demo){box.hidden=true;return}const g=G.gift,nm=esc(g.name);
+ giftRun=null;giftP.clear();const S=freshState(g.day);
+ withG(S,giftP,()=>{giftSteps(g).forEach(st=>st.run&&st.run());giftP.add(poemOps(g.d,g.found))});giftP.flush();
+ const n=g.d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>g.found[i].includes(k)).length,0);
+ box.innerHTML=`<img src="${giftP.snapshot(300)}" alt="${nm||"Your friend"}’s painting of the same haiku"><div><b>${nm?nm+"’s":"Your friend’s"} scroll</b><span class="small muted">${n}/${totalKeys(g.d)} hidden words · ${g.found.flat().length} brushstrokes<span class="more">. Send yours back with Send to a friend.</span></span></div>`;
+ box.hidden=false}
+
+/* ================= gallery ================= */
+function renderGallery(){
+ $("gSub").textContent=gallery.length?`${gallery.length} scroll${gallery.length>1?"s":""} hung`:"";
+ $("gList").innerHTML=gallery.length?gallery.map(g=>`<figure class="gItem" style="margin:0"><img src="${g.img}" alt="${g.season} ${NAMES[g.species]} painting with haiku"><p>${g.lines.join(" / ")}<br><span style="opacity:.7">${g.season} ${g.kanji} · ${g.found}/${g.total||6} · ${g.date}</span></p></figure>`).join("")
+  :`<div class="card empty" style="grid-column:1/-1"><h3>No scrolls yet</h3><p class="muted">Finish a haiku and hang your painting here.</p><button class="btn red" data-go="home">Choose a scroll</button></div>`;
+}
+
+/* ================= navigation ================= */
+function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
+ $("mPlaySub").textContent=ip?`${G.d.season} · line ${G.round+1}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
+ $("mGal").textContent=gallery.length?`${gallery.length} hung`:"";
+ if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
+$("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
+$("mPreview").onclick=()=>{pickDay=todayIdx;newGame(todayIdx,true)};
+function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.dataset.view=v;
+ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
+ document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
+ if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
+ WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="play")requestAnimationFrame(drawSel);scrollTo({top:0})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;
+ show(v)});
+if(!openGift())show("menu");
+addEventListener("hashchange",openGift);
+}
+</script>
+</body>
+</html>
