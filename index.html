@@ -801,7 +801,7 @@ function buildTree(seed,sp){
 }
 // the growing state of one painting: the branch points words can grow from, and what has been painted
 function newGrower(d){const tree=buildTree(d.seed,d.species);
- return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d),
+ return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d),lift:0,top0:null,fy:[tree.fork[1],tree.fork[1],tree.fork[1]],shift:[0,0,0],mains:[[],[],[]],
   boxes:slotMap(d).flatMap((m,ri)=>Object.entries(m).map(([k,si])=>{const b=tree.tiers[ri].F[si].box;return[b[0],b[1],boxHW(k.length)]}))}}
 const DA=d=>-Math.PI/2+d*Math.PI/4; // 0 up, 2 right, 4 down, 6 left
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
@@ -814,8 +814,18 @@ function regStroke(gw,op,tier,att=true){const P=catmull(op.pts,3),n=P.length;let
  const e=op.pts[op.pts.length-1];gw.tips[tier].push(e);gw.top=Math.min(gw.top,e[1])}
 // the tier's own first strokes (on its first word), then one texture stroke per word; all of them when the line closes
 function baseOps(gw,ri,all){const t=gw.tree.tiers[ri],out=[];
- if(!gw.based[ri]){gw.based[ri]=true;t.base.forEach(o=>{regStroke(gw,o,ri);out.push(o)})}
- for(let i=0;(all||i<1)&&gw.deco[ri]<t.deco.length;i++)out.push(t.deco[gw.deco[ri]++]);return out}
+ if(!gw.based[ri]){gw.based[ri]=true;if(ri){gw.shift[ri]=gw.lift;gw.fy[ri]=gw.tree.fork[1]-gw.lift}
+  t.base.forEach(o=>{o=liftOp(o,gw.shift[ri]);regStroke(gw,o,ri);out.push(o)})}
+ for(let i=0;(all||i<1)&&gw.deco[ri]<t.deco.length;i++)out.push(liftOp(t.deco[gw.deco[ri]++],gw.shift[ri]));return out}
+// a stroke moved up the paper by the height the trunk has grown (leaning with the tree)
+const liftOp=(o,L)=>L?{...o,pts:o.pts.map(([x,y,...e])=>[x+L*.12,y-L,...e])}:o;
+// extra words once a line's ink is full: the trunk climbs (lines 1 and 2) so the next lines start higher
+const LIFT_MAX=90;
+function raiseTrunk(gw,ri,letters){const r=gw.r,[fx,fy]=gw.tree.fork;if(ri>1||gw.lift>=LIFT_MAX)return null;
+ const a=[fx+gw.lift*.12,fy-gw.lift],L=Math.min(LIFT_MAX,gw.lift+6+2*letters),b=[fx+L*.12,fy-L];gw.lift=L;
+ const m=[(a[0]+b[0])/2+(r()-.5)*5,(a[1]+b[1])/2];
+ const op=mkS(r,[[a[0],a[1]+10],m,b],ri?17:20,.82,{dry:.6,dur:700});regStroke(gw,op,ri);
+ return{ops:[op,mkDots(r,[[m[0]+(r()-.5)*10,m[1],1.6+r()],[m[0]+(r()-.5)*10,m[1]+6,1.4+r()]],"#2a2420")],top:b}}
 const along=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
 const polyAt=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return along(pts[i],pts[i+1],f-i)};
 const polyDir=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])};
@@ -832,7 +842,7 @@ function growRoot(gw,dir,letters){const r=gw.r,J=n=>(r()-.5)*2*n,{bx,by}=gw.tree
  const e=pts[pts.length-1];ops.push(mkS(r,[[e[0],e[1]],[e[0]-side*3,e[1]-14],[e[0]-side*7,e[1]-24]],4,.1,{dur:380,dry:.4}));
  return{ops,tip:e,prev:pts[2],base:s,main:ops[0],root:true}}
 // the painted points a line may grow from: roots and trunk, then the limbs, then the upper branches
-const tierOK=(n,ri,fy)=>ri===0?n.tier===0&&n.y>fy+25&&n.y<735:ri===1?n.tier===1||(n.tier===0&&n.y<fy+50):n.tier===2||(n.tier===1&&n.y<fy-20);
+const tierOK=(n,ri,fy0,gw)=>{const fy=gw?gw.fy[ri]:fy0;return ri===0?n.tier===0&&n.y>fy+25&&n.y<735:ri===1?n.tier===1||(n.tier===0&&n.y<fy+50):n.tier===2||(n.tier===1&&n.y<fy-20)};
 // grow a branch for one word: out of the painted point that best faces the swipe's direction, about as long as the word
 function growBranch(gw,ri,dir,letters,key){
  const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,down=dir>=3&&dir<=5;
@@ -840,8 +850,8 @@ function growBranch(gw,ri,dir,letters,key){
  let len=(26+13*letters)*pf.len*(key?1.22:1)*(ri===0?.85:1);
  // aiming down from the branches makes an arching branch: it leaves sideways, then bends toward the ground
  let side=dir===3?1:dir===5?-1:0,a=DA(dir);
- const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy));
- const C=ri===0?[gw.tree.bx+40,690]:ri===1?[fx,fy-30]:[fx,fy-150];
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy,gw));
+ const C=ri===0?[gw.tree.bx+40,690]:ri===1?[fx,gw.fy[1]-30]:[fx,gw.fy[2]-150];
  let best=null,bs=-1e9;
  for(const n of pool){const sd=down?(side||(n.x>=C[0]?1:-1)):0,aa=down?(sd>0?-.3:Math.PI+.3):a,vx=Math.cos(aa),vy=Math.sin(aa)+(down?.5:0);
   const rx=n.x-C[0],ry=n.y-C[1],d=Math.hypot(rx,ry)+40,ex=n.x+vx*len,ey=n.y+vy*len;
@@ -885,7 +895,7 @@ function boxEdge([bx,by],len,from){const hw=boxHW(len),hh=17,x=clamp(bx,hw+8,W-h
 // so finding the hidden words trains the tree toward them (frac<1 stops short, for a word never found)
 function growToward(gw,ri,box,letters,frac=1){
  const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,key=frac>=1;
- const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy));
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy,gw));
  let best=null,bs=1e9;
  for(const n of pool){const sc=Math.hypot(n.x-box[0],(n.y-box[1])*1.1)-n.w*3+n.used*40+r()*24;if(sc<bs){bs=sc;best=n}}
  const n=best||{x:fx,y:fy,w:16,used:0};n.used++;
@@ -1137,15 +1147,28 @@ function celebrate(w,key,target){
 // dir is the swipe's direction (0 up … 7, clockwise): the new branch grows that way. Returns where the
 // word lands: an ordinary word at the base of its new branch (the brush then grows out from there),
 // a hidden word at the branch tip where its big blooms open.
+// the ink a line holds from the words already found (worked out from the words, so a shared replay agrees)
+const inkOf=(ri,ws)=>ws.reduce((a,w)=>a+Math.max(1,w.length-2)+(G.d.rounds[ri].keys.includes(w)?2:0),0);
 function growWord(ri,w,dir=0){const gw=G.gw,r=G.d.rounds[ri],ki=r.keys.indexOf(w),key=ki>=0,L=w.length;
+ const full=!key&&inkOf(ri,G.found[ri])>=TARGET&&gw.mains[ri].length>0;
  G.found[ri].push(w);G.dirs[ri].push(dir);gw.count[ri]++;
+ if(full)return fillWord(ri,w);
  const bo=baseOps(gw,ri),br=key?growToward(gw,ri,feat(ri,w).box,L):growBranch(gw,ri,dir,L,false);painter.add([...bo,...br.ops]);let landAt=br.base;
  if(key){const fe=feat(ri,w),prior=G.blooms.slice(),fresh=cluster(gw,br.tip,br.prev,fe.size);G.anch[ri][w]=br.tip;landAt=br.tip;
   painter.add(fresh);addBlooms(fresh);painter.add(heroBloom({anchor:br.tip},G.d.species,G.d.seed+ri*31+G.slot[ri][w]*7));bigBlooms(2,prior);growBlooms(12,prior)}
- else{const ex=br.root?[]:extraOn(gw,br.main,L>=5?2:1);painter.add(ex);addBlooms(ex);growBlooms(3+2*Math.max(0,L-3))}
+ else{if(!br.root)gw.mains[ri].push(br.main);const ex=br.root?[]:extraOn(gw,br.main,L>=5?2:1);painter.add(ex);addBlooms(ex);growBlooms(3+2*Math.max(0,L-3))}
  if(G.d.weather==="rain"){painter.add(rainOp(gw,2+(L>>1)+(gw.rained?0:10)));gw.rained=true}
  painter.add(skyOps(gw,ri));
  return{ki,landAt}}
+// a word after the line's ink is full: no new branch; the trunk climbs a little (lines 1 and 2)
+// and the line's branches fill out with leaves and flowers
+function fillWord(ri,w){const gw=G.gw,L=w.length,ops=[];let landAt=null;
+ const up=raiseTrunk(gw,ri,L);if(up){ops.push(...up.ops);landAt=up.top}
+ const m=gw.mains[ri],br=m[gw.r()*m.length|0],ex=extraOn(gw,br,L>=5?3:2);ops.push(...ex);
+ painter.add(ops);addBlooms(ex);growBlooms(2+L);
+ if(G.d.weather==="rain")painter.add(rainOp(gw,2+(L>>1)));
+ painter.add(skyOps(gw,ri));
+ const e0=ex[0];return{ki:-1,landAt:landAt||(e0.x!=null?[e0.x,e0.y]:e0.pts[0]),filled:true,lifted:!!up}}
 // the swipe's direction: from the first letter to the last on the wheel, snapped to 8 ways (0 up, 2 right, 4 down, 6 left)
 function swipeDir(idx,n){if(idx.length<2)return 0;const p=i=>{const a=i/n*2*Math.PI-Math.PI/2;return[Math.cos(a),Math.sin(a)]};
  const [x0,y0]=p(idx[0]),[x1,y1]=p(idx[idx.length-1]);return((Math.round(Math.atan2(x1-x0,y0-y1)/(Math.PI/4))%8)+8)%8}
@@ -1159,15 +1182,16 @@ function submit(bot){
  if(w.length<3)return fail("Words need 3+ letters");
  if(f.includes(w))return fail("Already painted");
  if(!r.words.includes(w)&&!r.keys.includes(w))return fail("Not in this line’s letters");
- lastWord=w;let pts=Math.max(1,w.length-2);const dir=swipeDir(sel,G.order.length),{ki,landAt}=growWord(ri,w,dir);
- if(ki>=0){pts+=2;G.fresh=w;toast(`Hidden word! “${w.toUpperCase()}” blooms on the ${TIERS[ri].name.toLowerCase()}`)}
+ lastWord=w;let pts=Math.max(1,w.length-2);const dir=swipeDir(sel,G.order.length),{ki,landAt,filled,lifted}=growWord(ri,w,dir);
+ if(filled&&!G.fillTold){G.fillTold=true;toast(lifted?"The ink is full: more words now grow the trunk taller and fill the branches":"The ink is full: more words now fill the branches with colour")}
+ else if(ki>=0){pts+=2;G.fresh=w;toast(`Hidden word! “${w.toUpperCase()}” blooms on the ${TIERS[ri].name.toLowerCase()}`)}
  else if(G.found.flat().length===1&&!G.demo)toast(ri===0&&dir>=3&&dir<=5?"A root spreads: swipe down to grow roots, up or sideways for branches":`A branch grows ${DIRN[dir]}, the way you swiped ${ARROWS[dir]}`);
  else toast(["A new stroke","The ink flows","Lovely","A quiet stroke","Well found"][f.length%5]+` +${pts}`);
  G.pts[ri]+=pts;
  // the line is complete once every hidden word is found or the ink bar is full; the player moves on when they choose
  const allFound=r.keys.every(k=>keyFound(ri,k));
  if(!G.ready&&(allFound||G.pts[ri]>=TARGET)){G.ready=true;const g=G,nb=ri<2?"Next line":"Finish";
-  const msg=allFound?`Every hidden word is found! Press ${nb} to colour your flowers.`:`The ink is full! Keep hunting, or press ${nb}.`;
+  const msg=allFound?`Every hidden word is found! Press ${nb} to colour your flowers.`:`The ink is full! More words now ${ri<2?"grow the trunk taller and ":""}fill the branches. Press ${nb} when you’re ready.`;
   setTimeout(()=>{if(G===g&&G.round===ri&&!G.coloring)toast(msg)},(ki>=0?1500:300)/(G.demo?demoSpeed:1));renderNext()}
  // a hidden word lands where its big blooms open; an ordinary word where the tree grows or flowers
  celebrate(w,ki>=0,()=>sheetPt(...landAt));
