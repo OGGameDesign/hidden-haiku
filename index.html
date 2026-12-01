@@ -56,7 +56,6 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .sheet{position:relative;aspect-ratio:3/4;container-type:inline-size;background:#f4ecdc;box-shadow:0 0 0 2px #c9b48a}
 .sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .boxes{position:absolute;inset:0;pointer-events:none}
-.boxes .leads{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .current .dir{display:inline-block;margin-left:.3em;font-size:.8em;opacity:.55;letter-spacing:0}
 .kbox{position:absolute;display:flex;gap:2px;transform:translate(-50%,-50%) rotate(var(--r,0deg));--t:clamp(12px,5.2cqw,31px);transition:opacity .4s}
 .kbox i{width:var(--t);height:var(--t);display:grid;place-items:center;font:400 calc(var(--t)*.72)/1 "Yuji Boku",serif;font-style:normal;color:var(--ink);text-transform:uppercase;background:#fbf6eadd;border:1.5px dashed var(--red);border-radius:2px;box-shadow:0 1px 2px #0002}
@@ -80,6 +79,10 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .kdef{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;max-width:40cqw;font:500 clamp(10px,2.45cqw,13px)/1.32 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fbf6eaf0;border:1px solid #c8361d70;border-left:3px solid var(--red);border-radius:3px;padding:3px 7px;box-shadow:0 1px 3px #0002;text-align:left;animation:inkIn .5s both}
 .kdef.l{left:0;transform:none}.kdef.r{left:auto;right:0;transform:none}
 .kdef.up{top:auto;bottom:calc(100% + 5px)}
+/* on a small painting the clues are listed under it instead, so they never cover the boxes */
+.clues{display:grid;gap:4px;margin-top:7px}
+.clues p{margin:0;font:500 13px/1.35 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fbf6eaf0;border:1px solid #c8361d70;border-left:3px solid var(--red);border-radius:3px;padding:4px 8px;animation:inkIn .5s both}
+.clues b{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-right:6px;border-radius:50%;background:var(--red);color:#fbefe0;font-size:.82em}
 .kbox{z-index:2}.kbox.hasdef{z-index:1}
 @keyframes ping{50%{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1.12)}}
 
@@ -454,6 +457,7 @@ body.coloring .sheet{cursor:crosshair}
       <div class="progress" id="progress">
         <div class="barRow"><span id="barLabel">Ink for this line</span><span id="barPct">0/12</span></div>
         <div class="bar"><i id="barFill"></i></div>
+        <div class="clues" id="clues" hidden></div>
       </div>
     </div>
   </div>
@@ -789,15 +793,16 @@ function buildTree(seed,sp){
  // letter boxes sit at fixed spots for each line (the longest hidden word takes the first, most prominent one);
  // size: how big the colour cluster a hidden word opens is [flowers, spread, big]
  const tiers=[
-  {base:base0,deco:deco0,F:[{box:[452,706,-2]},{box:[452,656,2]},{box:[92,640,3]}],size:[[4,16,0],[3,14,0],[3,12,0]]},
-  {base:base1,deco:deco1,F:[{box:[94,404,-3]},{box:[506,378,3]},{box:[506,326,-2]}],size:[[6,24,0],[6,24,0],[4,18,0]]},
-  {base:base2,deco:deco2,F:[{box:[250,58,2]},{box:[92,178,-3]},{box:[478,262,2]}],size:[[11,36,1],[7,26,1],[5,20,0]]}];
+  {base:base0,deco:deco0,F:[{box:[440,672,-2]},{box:[122,598,2]},{box:[300,748,3]}],size:[[4,16,0],[3,14,0],[3,12,0]]},
+  {base:base1,deco:deco1,F:[{box:[104,404,-3]},{box:[496,388,3]},{box:[300,262,-2]}],size:[[6,24,0],[6,24,0],[4,18,0]]},
+  {base:base2,deco:deco2,F:[{box:[118,150,2]},{box:[466,284,-3]},{box:[112,300,2]}],size:[[11,36,1],[7,26,1],[5,20,0]]}];
  tiers.forEach(t=>t.F.forEach((f,i)=>f.size=t.size[i]));
  return{sp,prof,tiers,bx,by,fork:F0,wind:-.12-r()*.16};
 }
 // the growing state of one painting: the branch points words can grow from, and what has been painted
 function newGrower(d){const tree=buildTree(d.seed,d.species);
- return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d)}}
+ return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d),
+  boxes:slotMap(d).flatMap((m,ri)=>Object.entries(m).map(([k,si])=>{const b=tree.tiers[ri].F[si].box;return[b[0],b[1],boxHW(k.length)]}))}}
 const DA=d=>-Math.PI/2+d*Math.PI/4; // 0 up, 2 right, 4 down, 6 left
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 const ARROWS="↑↗→↘↓↙←↖",DIRN=["up","up and right","right","down and right","down","down and left","left","up and left"];
@@ -826,6 +831,8 @@ function growRoot(gw,dir,letters){const r=gw.r,J=n=>(r()-.5)*2*n,{bx,by}=gw.tree
  for(let j=0;j<1+(letters>=5);j++){const q=polyAt(pts,.4+r()*.45);ops.push(mkS(r,[q,[q[0]+side*(10+r()*12),q[1]+5+r()*5],[q[0]+side*(20+r()*16),q[1]+8+r()*5]],4,.1,{dur:350,dry:.4}))}
  const e=pts[pts.length-1];ops.push(mkS(r,[[e[0],e[1]],[e[0]-side*3,e[1]-14],[e[0]-side*7,e[1]-24]],4,.1,{dur:380,dry:.4}));
  return{ops,tip:e,prev:pts[2],base:s,main:ops[0],root:true}}
+// the painted points a line may grow from: roots and trunk, then the limbs, then the upper branches
+const tierOK=(n,ri,fy)=>ri===0?n.tier===0&&n.y>fy+25&&n.y<735:ri===1?n.tier===1||(n.tier===0&&n.y<fy+50):n.tier===2||(n.tier===1&&n.y<fy-20);
 // grow a branch for one word: out of the painted point that best faces the swipe's direction, about as long as the word
 function growBranch(gw,ri,dir,letters,key){
  const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,down=dir>=3&&dir<=5;
@@ -833,7 +840,7 @@ function growBranch(gw,ri,dir,letters,key){
  let len=(26+13*letters)*pf.len*(key?1.22:1)*(ri===0?.85:1);
  // aiming down from the branches makes an arching branch: it leaves sideways, then bends toward the ground
  let side=dir===3?1:dir===5?-1:0,a=DA(dir);
- const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&(ri===0?n.tier===0&&n.y>fy+25&&n.y<735:ri===1?n.tier===1||(n.tier===0&&n.y<fy+50):n.tier===2||(n.tier===1&&n.y<fy-20)));
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy));
  const C=ri===0?[gw.tree.bx+40,690]:ri===1?[fx,fy-30]:[fx,fy-150];
  let best=null,bs=-1e9;
  for(const n of pool){const sd=down?(side||(n.x>=C[0]?1:-1)):0,aa=down?(sd>0?-.3:Math.PI+.3):a,vx=Math.cos(aa),vy=Math.sin(aa)+(down?.5:0);
@@ -859,14 +866,41 @@ function growBranch(gw,ri,dir,letters,key){
  const w=clamp(n.w*.6,3.2,key?15:11)*(ri===2?.88:1);
  const main=mkS(r,pts,w,.15,{dur:450+len*7,branch:1}),ops=[main];regStroke(gw,main,ri);
  // side twigs, more for long words: they give every branch its own shape
+ twigs(gw,ri,pts,len,w,letters,key,ops);
+ return{ops,tip:pts[segs],prev:polyAt(pts,.62),base:pts[0],main}}
+// side twigs, more for long words: they give every branch its own shape
+function twigs(gw,ri,pts,len,w,letters,key,ops){const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof;
  const nt=Math.round((letters>=5?2:1)*pf.twig+(key?.6:0)+r()*.4);
  for(let j=0;j<nt;j++){const u=.32+r()*.5,q=polyAt(pts,u),hl=polyDir(pts,u);let th=hl+(j%2?1:-1)*(.5+r()*.5);
   if(Math.sin(th)>.6&&!pf.droop)th=hl-(th-hl);
-  const tl=len*(.22+r()*.22),m=[q[0]+Math.cos(th+J(.3))*tl*.55,q[1]+Math.sin(th+J(.3))*tl*.55],e=[clamp(q[0]+Math.cos(th)*tl,28,572),clamp(q[1]+Math.sin(th)*tl,38,762)];
+  const tl=Math.min(len,170)*(.22+r()*.22),m=[q[0]+Math.cos(th+J(.3))*tl*.55,q[1]+Math.sin(th+J(.3))*tl*.55],e=[clamp(q[0]+Math.cos(th)*tl,28,572),clamp(q[1]+Math.sin(th)*tl,38,762)];
   if(inPoem(gw,...e))continue;
   const tw=mkS(r,[q,m,e],Math.max(2,w*.42),.15,{dur:300+tl*6,branch:1});ops.push(tw);regStroke(gw,tw,ri,tw.w>=2.6)}
- if(r()<.35)ops.push(mkDots(r,Array.from({length:2},()=>[pts[1][0]+J(9),pts[1][1]+J(5),1.5+r()]),"#2a2420"));
- return{ops,tip:pts[segs],prev:polyAt(pts,.62),base:pts[0],main}}
+ if(r()<.35)ops.push(mkDots(r,Array.from({length:2},()=>[pts[1][0]+J(9),pts[1][1]+J(5),1.5+r()]),"#2a2420"))}
+// a letter box's size on the sheet, and the point on its border that faces `from`, tucked a little under the box
+const boxHW=len=>8+16.5*len;
+function boxEdge([bx,by],len,from){const hw=boxHW(len),hh=17,x=clamp(bx,hw+8,W-hw-8),dx=from[0]-x,dy=from[1]-by,D=Math.hypot(dx,dy)||1;
+ const s=Math.min(hw/Math.max(1e-6,Math.abs(dx)),hh/Math.max(1e-6,Math.abs(dy))),k=clamp(s-6/D,0,1);return[x+dx*k,by+dy*k]}
+// a hidden word's branch: from the nearest sturdy branch of its line out to the word's box,
+// so finding the hidden words trains the tree toward them (frac<1 stops short, for a word never found)
+function growToward(gw,ri,box,letters,frac=1){
+ const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,key=frac>=1;
+ const pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy));
+ let best=null,bs=1e9;
+ for(const n of pool){const sc=Math.hypot(n.x-box[0],(n.y-box[1])*1.1)-n.w*3+n.used*40+r()*24;if(sc<bs){bs=sc;best=n}}
+ const n=best||{x:fx,y:fy,w:16,used:0};n.used++;
+ const s=[n.x,n.y];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
+ const dist=Math.max(1,Math.hypot(e[0]-s[0],e[1]-s[1])),segs=clamp(Math.round(dist/45),3,8),nx=-(e[1]-s[1])/dist,ny=(e[0]-s[0])/dist;
+ // a gentle bow (drooping trees arch up and over), plus the species' own kinks and wander
+ let sg=r()<.5?-1:1;if(pf.droop&&Math.abs(ny)>.2)sg=ny<0?1:-1;
+ const bow=sg*Math.min(dist*(.08+r()*.1),40),pts=[s];
+ for(let i=1;i<segs;i++){const v=i/segs,off=bow*Math.sin(Math.PI*v)+((pf.zig?(i%2?1:-1)*pf.zig*30:0)+J(pf.wob*60))*Math.sin(Math.PI*v);
+  pts.push([clamp(lerp(s[0],e[0],v)+nx*off,30,570),clamp(lerp(s[1],e[1],v)+ny*off,40,770)])}
+ pts.push(e);
+ const w=clamp(n.w*.6,3.2,key?15:9)*(ri===2?.88:1),len=dist;
+ const main=mkS(r,pts,w,.15,{dur:600+dist*6,branch:1}),ops=[main];regStroke(gw,main,ri);
+ twigs(gw,ri,pts,len,w,letters,key,ops);
+ return{ops,tip:e,prev:polyAt(pts,.62),base:s,main}}
 // a small colour touch along a branch just painted
 function extraOn(gw,op,k){const r=gw.r,sp=gw.sp,out=[];
  for(let i=0;i<k;i++){const q=polyAt(op.pts,.45+.55*r()),x=q[0]+(r()-.5)*10,y=q[1]+(r()-.5)*8,sd=r()*1e9|0;
@@ -895,7 +929,8 @@ function cloudOp(gw){const r=gw.r;let best=null,bs=-1e9;
  for(let i=0;i<26;i++){const s=72+r()*62,x=s*.62+r()*(W-s*1.24),y=56+r()*240;let sc=r()*.5;
   for(const n of gw.nodes){const d=Math.hypot(n.x-x,(n.y-y)*1.5);if(d<s*.85)sc-=(s*.85-d)/18}
   for(const c of gw.clouds){const d=Math.hypot(c.x-x,(c.y-y)*1.6);if(d<(s+c.s)*.8)sc-=((s+c.s)*.8-d)/8}
-  if(x+s*.62>gw.poemX&&y-s*.45<226)sc-=8;
+  if(x+s*.62>gw.poemX&&y-s*.45<226)sc-=30;
+  for(const [bx,by,hw] of gw.boxes)if(Math.abs(x-bx)<s*.62+hw&&Math.abs(y-by)<s*.45+22)sc-=6;
   if(sc>bs){bs=sc;best={x,y,s}}}
  const op={k:"cl",...best,dur:1800,seed:r()*1e9|0};gw.clouds.push(op);return op}
 function skyOps(gw,ri){const out=[];
@@ -932,7 +967,7 @@ const PREVIEW=[[[7,4],[1,5],[3,4],[0,5],[5,3]],[[6,5],[2,6],[1,4],[7,5],[5,5]],[
 function allOps(d){const gw=newGrower(d),out=[],sm=slotMap(d);
  for(let ri=0;ri<3;ri++){const keys=Object.keys(sm[ri]);out.push(...baseOps(gw,ri,true));
   PREVIEW[ri].forEach(([dir,L],i)=>{const key=i%2===1?keys.shift():null;gw.count[ri]++;
-   const br=growBranch(gw,ri,dir,key?key.length:L,!!key);out.push(...br.ops);
+   const br=key?growToward(gw,ri,gw.tree.tiers[ri].F[sm[ri][key]].box,key.length):growBranch(gw,ri,dir,L,false);out.push(...br.ops);
    if(key){const si=sm[ri][key],cl=cluster(gw,br.tip,br.prev,gw.tree.tiers[ri].F[si].size);
     out.push(...cl,...cl.filter(isBloom).map(o=>growTo(o,4)),...heroBloom({anchor:br.tip},d.species,d.seed+ri*31+si*7))}
    else if(!br.root)out.push(...extraOn(gw,br.main,2));
@@ -983,18 +1018,27 @@ function renderPoem(){
    return`<span class="mist" style="width:${Math.max(1,w.length)*.55}em"></span>`}).join(" ")+`</span>`}).join("");
 }
 function renderBoxes(){
- if(G.round>=3){$("boxes").innerHTML="";return}
- let h="";for(let ri=0;ri<=G.round;ri++)G.d.rounds[ri].keys.forEach((k,ki)=>{const got=keyFound(ri,k);if(ri<G.round&&!got)return;
+ if(G.round>=3){$("boxes").innerHTML="";$("clues").hidden=true;return}
+ const narrow=$("sheet").clientWidth<330;let h="",cl="";for(let ri=0;ri<=G.round;ri++)G.d.rounds[ri].keys.forEach((k,ki)=>{const got=keyFound(ri,k);if(ri<G.round&&!got)return;
   const [x,y,rot]=feat(ri,k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[ri][k]||[],isNew=G.fresh===k,cur=ri===G.round&&!got;
-  const hasDef=cur&&G.defs[ri].includes(k);
+  const clue=cur&&G.defs[ri].includes(k)?(G.d.rounds[ri].defs||{})[k]||"No clue for this word yet.":"",hasDef=!!clue&&!narrow;
+  if(clue&&narrow)cl+=`<p>${R_().keys.length>1?`<b>${ki+1}</b>`:""}${clue}</p>`;
   h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${ri<G.round?"past":""} ${isNew?"new":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
    (cur&&R_().keys.length>1?`<b class="num">${ki+1}</b>`:"")+
    [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
-   (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*($("sheet").clientWidth<330?.6:.93)?"up":""}">${(G.d.rounds[ri].defs||{})[k]||"No clue for this word yet."}</span>`:"")+`</div>`});
- let lead="";for(let ri=0;ri<=Math.min(G.round,2);ri++)for(const k in G.anch[ri]){const [x,y]=feat(ri,k).box,[ax,ay]=G.anch[ri][k],d=Math.hypot(ax-x,ay-y);if(d<40)continue;
-  const sx=x+(ax-x)*22/d,sy=y+(ay-y)*22/d,ex=ax-(ax-x)*26/d,ey=ay-(ay-y)*26/d;lead+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)}Q${((sx+ex)/2+(ey-sy)*.12).toFixed(1)},${((sy+ey)/2-(ex-sx)*.12).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}"/>`}
- $("boxes").innerHTML=(lead?`<svg class="leads" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#c8361d" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round" opacity=".45" vector-effect="non-scaling-stroke">${lead}</g></svg>`:"")+h;G.fresh=null;
+   (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.78?"up":""}">${clue}</span>`:"")+`</div>`});
+ $("boxes").innerHTML=h;G.fresh=null;fitDefs();
+ const cs=$("clues");if(cs.innerHTML!==cl)cs.innerHTML=cl;cs.hidden=!cl;
 }
+// a clue must never cover a letter box: try the other side, then other alignments, and keep the first that is clear
+function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("sheet").getBoundingClientRect(),placed=[];
+ for(const b of all){const d=b.querySelector(".kdef");if(!d)continue;d.style.animation="none";
+  const rs=[...all.filter(o=>o!==b).map(o=>o.getBoundingClientRect()),...placed],cl=d.className,up=d.classList.contains("up");
+  const cost=()=>{const q=d.getBoundingClientRect();let c=(q.left<sh.left-1||q.right>sh.right+1||q.top<sh.top-1||q.bottom>sh.bottom+1)?50:0;
+   for(const o of rs){const ix=Math.min(q.right,o.right)-Math.max(q.left,o.left),iy=Math.min(q.bottom,o.bottom)-Math.max(q.top,o.top);if(ix>0&&iy>0)c+=1+ix*iy/400}return c};
+  let best=[cost(),cl];
+  if(best[0]>0)search:for(const mw of["","40cqw"])for(const v of[up,!up])for(const hz of["","l","r"]){d.style.maxWidth=mw;d.className="kdef"+(v?" up":"")+(hz?" "+hz:"");const c=cost();if(c<best[0])best=[c,d.className,mw];if(!c)break search}
+  d.className=best[1];d.style.maxWidth=best[2]||"";placed.push(d.getBoundingClientRect());d.style.animation=""}}
 function renderProgress(){
  const p=G.pts[G.round],r=R_();
  $("barFill").style.width=clamp(p/TARGET)*100+"%";$("barPct").textContent=`${Math.min(p,TARGET)}/${TARGET}`;
@@ -1095,7 +1139,7 @@ function celebrate(w,key,target){
 // a hidden word at the branch tip where its big blooms open.
 function growWord(ri,w,dir=0){const gw=G.gw,r=G.d.rounds[ri],ki=r.keys.indexOf(w),key=ki>=0,L=w.length;
  G.found[ri].push(w);G.dirs[ri].push(dir);gw.count[ri]++;
- const br=growBranch(gw,ri,dir,L,key);painter.add([...baseOps(gw,ri),...br.ops]);let landAt=br.base;
+ const bo=baseOps(gw,ri),br=key?growToward(gw,ri,feat(ri,w).box,L):growBranch(gw,ri,dir,L,false);painter.add([...bo,...br.ops]);let landAt=br.base;
  if(key){const fe=feat(ri,w),prior=G.blooms.slice(),fresh=cluster(gw,br.tip,br.prev,fe.size);G.anch[ri][w]=br.tip;landAt=br.tip;
   painter.add(fresh);addBlooms(fresh);painter.add(heroBloom({anchor:br.tip},G.d.species,G.d.seed+ri*31+G.slot[ri][w]*7));bigBlooms(2,prior);growBlooms(12,prior)}
  else{const ex=br.root?[]:extraOn(gw,br.main,L>=5?2:1);painter.add(ex);addBlooms(ex);growBlooms(3+2*Math.max(0,L-3))}
@@ -1142,7 +1186,7 @@ function bigBlooms(n,from){const pool=from.filter(o=>o.k!=="s"&&(o.stage||0)<MAX
 function closeTier(ri){const gw=G.gw;painter.add(baseOps(gw,ri,true));
  // a line left thin gets a few twigs of its own
  for(let i=gw.count[ri];i<3;i++){const br=growBranch(gw,ri,[0,7,1][i],3,false);painter.add(br.ops)}
- G.d.rounds[ri].keys.forEach(k=>{if(!keyFound(ri,k)){const t=gw.tips[ri],a=t.length?t[gw.r()*t.length|0]:gw.tree.fork;painter.add(bare(gw,a))}});
+ G.d.rounds[ri].keys.forEach(k=>{if(!keyFound(ri,k)){const br=growToward(gw,ri,feat(ri,k).box,k.length,.55);painter.add([...br.ops,...bare(gw,br.tip)])}});
  if(ri===2)while(gw.clouds.length<2)painter.add(cloudOp(gw))}
 
 const human=f=>()=>{if(G&&!G.demo)f()};
@@ -1246,7 +1290,7 @@ addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||!G||G.dem
  if(G.coloring){const n=+e.key;if(n>=1&&n<=G.pots.length){G.pot=n-1;renderPots()}return}
  if(e.key==="Enter"){e.preventDefault();submit();return}if(e.key==="Backspace"){sel.pop();drawSel();return}
  if(/^[a-z]$/i.test(e.key)){const ch=e.key.toUpperCase(),i=G.order.findIndex((c,k)=>c===ch&&!sel.includes(k));if(i>=0){sel.push(i);drawSel()}}});
-addEventListener("resize",()=>{if(G&&$("play").classList.contains("on"))drawSel()});
+addEventListener("resize",()=>{if(G&&$("play").classList.contains("on")){drawSel();renderBoxes()}});
 
 /* ================= preview play (demo) ================= */
 // A simple solver plays the scroll on its own: it traces words on the wheel letter by letter,
@@ -1323,8 +1367,9 @@ function poemOps(d,found){const n=d.rounds.reduce((a,r,i)=>a+r.keys.filter(k=>fo
   return{text:line,y:72+li*40,segs:line.split(/(\s+)/).map(t=>({t,ghost:!ok&&keys.includes(t.toLowerCase())&&!found[li].includes(t.toLowerCase())}))}});
  return[{k:"tx",lines,right:572,size:21,dur:4200},{k:"seal",x:548,y:72+3*40+10,s:34,ch:d.kanji,dur:500,seed:d.seed}]}
 async function unveil(){
- G.round=3;renderBoxes();const n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
+ G.round=3;renderBoxes();const g=G,n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
  try{await document.fonts.load('22px "Yuji Boku"',G.d.lines.join(" ")+G.d.kanji)}catch(e){}
+ if(G!==g)return; // a new scroll was started while the brush font loaded
  painter.add(poemOps(G.d,G.found));
  renderCompare();
  $("endScrollCol").appendChild($("scrollHolder"));$("progress").hidden=true;
