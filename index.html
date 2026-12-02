@@ -166,6 +166,19 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .full .ghost{color:#a49a89;border-bottom:1.5px dotted #a49a89}
 .stats{display:flex;gap:22px;flex-wrap:wrap;margin:8px 0}
 .stats div{font-weight:700;font-size:14px;color:var(--mute)}.stats b{display:block;font:700 28px "Shippori Mincho",serif;color:var(--ink)}
+.stats .score b{color:var(--red2)}
+/* score breakdown: a ledger of rows that ink in one by one */
+.tally{display:grid;gap:1px;margin:4px 0 10px;max-width:420px;font-size:14px}
+.tally .tr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:2px 0;border-bottom:1px dotted var(--line);animation:tallyIn .45s both}
+.tally .tr span{font-weight:700;color:var(--ink2)}
+.tally .tr i{font-style:normal;color:var(--mute);font-size:13px}
+.tally .tr b{font:700 15px "Shippori Mincho",serif;color:var(--ink);text-align:right;min-width:3.5em}
+.tally .tr.zero span,.tally .tr.zero b{color:#a49a89;font-weight:500}
+.tally .tr.time span::before{content:"⏳ "}
+.tally .tr.total{border-bottom:0;border-top:1.5px solid var(--ink2);margin-top:3px;padding-top:4px}
+.tally .tr.total b{font-size:18px;color:var(--red2)}
+@keyframes tallyIn{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.tally .tr{animation:none}}
 /* sharing: the send panel on the end screen, the received-scroll view, and the side-by-side on the end screen */
 .sharePanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fffaf0;display:grid;gap:8px}
 .sharePanel label{font-weight:700;font-size:13px;color:var(--mute)}
@@ -337,6 +350,11 @@ body.coloring .sheet{cursor:crosshair}
  #shareLink{display:none}
  #sharePanel .shareLink{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
  body.sharing #stats{display:none}
+ #tally{order:5;margin:0 auto;width:100%;max-width:360px;font-size:12px;grid-template-columns:1fr 1fr;column-gap:14px;text-align:left}
+ #tally .tr{gap:6px;padding:0}#tally .tr i{display:none}#tally .tr b{font-size:13px;min-width:0}
+ #tally .tr.total{grid-column:1/-1;margin-top:1px;padding-top:1px}#tally .tr.total i,#tally .tr.time i{display:inline;font-size:11px}
+ #stats div:last-child{display:none}
+ body.sharing #tally{display:none}
  #giftCompare .more{display:none}
  #endMsg{font-size:12px;line-height:1.35}
  #giftCompare{order:8;margin:0;padding:6px 8px;text-align:left}
@@ -486,6 +504,7 @@ body.coloring .sheet{cursor:crosshair}
       <h2 style="font-size:clamp(28px,3.6vw,40px)" id="endTitle">The haiku</h2>
       <div class="full" id="full"></div>
       <div class="stats" id="stats"></div>
+      <div class="tally" id="tally" aria-label="Score breakdown"></div>
       <div class="row">
         <button class="btn red" id="hangBtn">Hang in my scrolls</button>
         <button class="btn ghost" id="shareBtn">Send to a friend <span aria-hidden="true">🎁</span></button>
@@ -999,7 +1018,7 @@ const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i;
 // one wheel a day: the words found in order and their swipe directions; growth decides which part of the tree is
 // growing (stage 0 roots, 1 branches, 2 crown); brush: paint visits banked; rec: the flowers recoloured, as
 // [words found so far, position in the painting log, paint] (for share links)
-function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},defs:[],anch:{},seen:[],gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[]}}
+function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},defs:[],anch:{},seen:[],gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[],ms:0,t:0}}
 function newGame(i,isDemo){demo=null;
  G={...freshState(i),demo:!!isDemo};document.body.classList.remove("coloring");
  $("scrollHolder").parentNode!==$("playScrollCol")&&$("playScrollCol").prepend($("scrollHolder"));
@@ -1018,6 +1037,29 @@ const shownKeys=()=>{const un=G.d.keys.filter(k=>!keyFound(k)).slice(0,2);return
 // Hint and Definition are earned: one hint for every 5 words, one definition for every 10
 const hintsLeft=()=>Math.floor(G.found.length/5)-G.hintsUsed,defsEarned=()=>Math.floor(G.found.length/10)-G.defsUsed,defsLeft=()=>defsEarned()+(G.demo?0:bank());
 const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN;
+/* ---- score ----
+   Words: 10 for a 3-letter word, +5 for each letter more. Hidden words: 50 each, +500 for finding them all.
+   +150 for using no Hints, +150 for using no Definitions (saved ones count too).
+   Time bonus: 300 if the scroll is finished within 3 minutes, falling to 0 at 15. The clock is never shown
+   during play (no stress); it only runs while the player is on the words, so painting, a hidden tab or the menu pause it. */
+const SC={hidden:50,all:500,noHint:150,noDef:150,time:300,fast:180,slow:900};
+const wordPts=w=>10+5*(w.length-3);
+function clock(){if(!G||G.demo)return;const now=performance.now(),on=!G.over&&!G.coloring&&!document.hidden&&document.body.dataset.view==="play";
+ if(on&&!G.t)G.t=now;else if(!on&&G.t){G.ms+=now-G.t;G.t=0}}
+document.addEventListener("visibilitychange",clock);
+const playSecs=()=>Math.round((G.ms+(G.t?performance.now()-G.t:0))/1000);
+const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,"0")}`;
+const timePts=s=>Math.round(SC.time*clamp((SC.slow-s)/(SC.slow-SC.fast))/5)*5;
+function scoreRows(){const d=G.d,ord=G.found.filter(w=>!d.keys.includes(w)),n=keysTotal(),tot=d.keys.length,h=G.hintsUsed,df=G.defs.length,rows=[
+  ["Words",`${ord.length} found`,ord.reduce((a,w)=>a+wordPts(w),0)],
+  ["Hidden words",`${n} of ${tot}`,n*SC.hidden],
+  ["Every hidden word",n===tot?"the whole haiku":`${tot-n} still in mist`,n===tot?SC.all:0],
+  ["No hints",h?`${h} used`:"unaided",h?0:SC.noHint],
+  ["No definitions",df?`${df} used`:"unaided",df?0:SC.noDef]];
+ if(!G.demo){const s=playSecs();rows.push(["Time",mmss(s),timePts(s),"time"])}
+ return rows}
+const scoreTotal=rows=>rows.reduce((a,r)=>a+r[2],0);
+const fmt=n=>n.toLocaleString("en-US");
 function startGame(fresh){WX.kick();sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
  if(fresh)bannerOut(TIERS[0].name);
  if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Definition${bank()>1?"s":""} saved from sharing`)},900)}
@@ -1271,7 +1313,7 @@ function colorSpots(n){const fl=painter.log.filter(o=>COLORABLE[o.k]&&!o.bud).sl
 // the paint brush: one visit for each hidden word found. The letters fly onto the painting and their spots on the
 // wheel become paint pots; Done brings the letters back
 function startPaint(){if(!G||G.over||G.coloring||G.brush<=0)return;
- sel=[];drawSel();G.coloring=true;G.colorUndo=[];const v=G.visits++;
+ sel=[];drawSel();G.coloring=true;clock();G.colorUndo=[];const v=G.visits++;
  G.pots=G.order.map((_,i)=>PAINTS[(i+v*3)%PAINTS.length]);G.pot=0;document.body.classList.add("coloring");
  const tiles=[...$("wheel").querySelectorAll(".tile")],spots=colorSpots(tiles.length),gap=reduced.matches?0:110/(G.demo?demoSpeed:1);
  tiles.forEach((t,i)=>{const p=G.pots[+t.dataset.i];t.style.setProperty("--pc",p.base);t.style.setProperty("--pd",p.deep);
@@ -1282,7 +1324,7 @@ function flyLetter(tile,[sx,sy],delay,paint){if(reduced.matches)return;
  const r=el.getBoundingClientRect(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
  el.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.25)`,opacity:1,offset:.5},
   {transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:0}],{duration:flyMs(false)*1.15,delay,easing:"cubic-bezier(.4,0,.3,1)",fill:"backwards"}).onfinish=()=>{el.remove();FX.burst(tx,ty,7,.55,paint.cols);FX.sparkle(tx,ty,3)}}
-function doneColoring(){if(!G||!G.coloring)return;G.coloring=false;G.brush=Math.max(0,G.brush-1);document.body.classList.remove("coloring");
+function doneColoring(){if(!G||!G.coloring)return;G.coloring=false;clock();G.brush=Math.max(0,G.brush-1);document.body.classList.remove("coloring");
  const c=$("current");c.classList.remove("paint");c.style.cssText="";
  renderWheel();renderNext();renderTools();toast(G.brush?`Back to the words · ${G.brush} more paint visit${G.brush>1?"s":""} saved`:"Back to the words")}
 function finish(){if(!G||G.over||G.coloring||!canFinish())return;closeAll();unveil()}
@@ -1392,7 +1434,7 @@ function poemOps(d,found){const n=d.keys.filter(k=>found.includes(k)).length,ok=
  const lines=d.lines.map((line,li)=>({text:line,y:72+li*40,segs:line.split(/(\s+)/).map(t=>{const w=t.toLowerCase().replace(/[^a-z]/g,"");return{t,ghost:!ok&&d.keys.includes(w)&&!found.includes(w)}})}));
  return[{k:"tx",lines,right:572,size:21,dur:4200},{k:"seal",x:548,y:72+3*40+10,s:34,ch:d.kanji,dur:500,seed:d.seed}]}
 async function unveil(){
- G.over=true;renderBoxes();renderTools();const g=G,n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
+ G.over=true;clock();renderBoxes();renderTools();const g=G,n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
  try{await document.fonts.load('22px "Yuji Boku"',G.d.lines.join(" ")+G.d.kanji)}catch(e){}
  if(G!==g)return; // a new scroll was started while the brush font loaded
  painter.add(poemOps(G.d,G.found));
@@ -1403,7 +1445,9 @@ async function unveil(){
  $("full").innerHTML=G.d.lines.map(line=>line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");if(!G.d.keys.includes(w))return tok;
   return keyFound(w)?`<span class="k">${tok}</span>`:`<span class="ghost" title="Hidden word you didn’t find">${tok}</span>`}).join(" ")).join("<br>");
  const words=G.found.length;
- $("stats").innerHTML=`<div><b>${n}/${tot}</b>hidden words</div><div><b>${words}</b>brushstrokes</div><div><b>${NAMES[G.d.species]}</b>tree</div>`;
+ const rows=scoreRows(),total=scoreTotal(rows);G.score=total;
+ $("stats").innerHTML=`<div class="score"><b id="scoreNum">${fmt(total)}</b>score</div><div><b>${n}/${tot}</b>hidden words</div><div><b>${words}</b>brushstrokes</div><div><b>${NAMES[G.d.species]}</b>tree</div>`;
+ renderTally(rows,total);
  $("endMsg").textContent=ok?"":`Find ${revealAt(G.d)} or more hidden words to see the whole haiku in ink. The dotted words are the ones still in mist.`;
  $("hangBtn").disabled=false;$("hangBtn").textContent="Hang in my scrolls";$("sharePanel").hidden=true;document.body.classList.remove("sharing");
  $("hangBtn").parentNode.hidden=G.demo;$("demoEnd").hidden=!G.demo;$("demoBar").hidden=true;
@@ -1411,7 +1455,7 @@ async function unveil(){
  show("end");
 }
 $("hangBtn").onclick=()=>{if(G.hung)return;$("hangBtn").disabled=true;$("endMsg").textContent="Letting the ink dry…";
- painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),date:new Date().toLocaleDateString(),img:painter.snapshot()};
+ painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot()};
   gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved.";$("hangBtn").disabled=false;return}
   G.hung=true;$("hangBtn").textContent="Hung";$("endMsg").textContent="Hung in My scrolls."})};
 /* ================= share a scroll by link ================= */
@@ -1440,7 +1484,7 @@ const giftLink=()=>(SHARE_BASE||location.href.split("#")[0])+"#g="+encodeGift();
 function updateShare(){
  const link=giftLink(),e=EMOJI[G.d.species],nm=myName();$("shareLink").value=link;store.set("hh.name",nm);
  const rows=G.d.keys.map(k=>keyFound(k)?e:"▫️").join("");
- const body=`I painted a Hidden Haiku scroll (${G.d.season} ${G.d.kanji}) and found ${keysTotal()}/${totalKeys(G.d)} hidden words.\n${rows}\n\nWatch my tree grow, then paint the same haiku yourself:\n${link}\n${nm?"\n"+nm:""}`;
+ const body=`I painted a Hidden Haiku scroll (${G.d.season} ${G.d.kanji}) and found ${keysTotal()}/${totalKeys(G.d)} hidden words (${fmt(G.score||0)} points).\n${rows}\n\nWatch my tree grow, then paint the same haiku yourself:\n${link}\n${nm?"\n"+nm:""}`;
  $("emailLink").href=`mailto:?subject=${encodeURIComponent((nm||"A friend")+" painted you a Hidden Haiku")}&body=${encodeURIComponent(body)}`;
  $("shareNote").textContent=location.protocol==="file:"&&!SHARE_BASE
   ?"Note: this game is opened from a file on this computer, so the link only works here. Put the game online first and the link will work for anyone."
@@ -1464,6 +1508,15 @@ function shareReward(){if(!G||G.demo||G.shared)return;G.shared=true;store.set("h
 const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 $("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied";shareReward()}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C";shareReward()}
  setTimeout(()=>$("copyLink").textContent="Copy",2200)};
+
+/* ---- the score tally on the end screen: rows ink in one by one, the time last, and the total counts up ---- */
+function renderTally(rows,total){const best=store.get("hh.best",{}),prev=best[G.d.id]||0,isBest=!G.demo&&total>prev;
+ if(isBest){best[G.d.id]=total;store.set("hh.best",best)}
+ const step=reduced.matches?0:.22;
+ $("tally").innerHTML=rows.map((r,i)=>`<div class="tr${r[2]?"":" zero"}${r[3]?" "+r[3]:""}" style="animation-delay:${(i*step).toFixed(2)}s"><span>${r[0]}</span><i>${r[1]}</i><b>${r[2]?"+"+fmt(r[2]):"0"}</b></div>`).join("")
+  +`<div class="tr total" style="animation-delay:${(rows.length*step).toFixed(2)}s"><span>Total</span><i>${G.demo?"preview, untimed":isBest&&prev?`new best! (was ${fmt(prev)})`:isBest?"your first on this scroll":`best ${fmt(prev)}`}</i><b>${fmt(total)}</b></div>`;
+ const el=$("scoreNum"),dur=reduced.matches?0:rows.length*step*1000+400,t0=performance.now(),g=G;
+ if(!dur)return;const tick=now=>{if(G!==g||!el.isConnected)return;const p=clamp((now-t0)/dur);el.textContent=fmt(Math.round(total*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 
 /* ---- receiving a scroll ---- */
 let gift=null,giftRun=null;const giftP=new Painter($("giftSheet"));giftP.speed=2.4;
@@ -1514,7 +1567,7 @@ function renderCompare(){const box=$("giftCompare");if(!G.gift||G.demo){box.hidd
 /* ================= gallery ================= */
 function renderGallery(){
  $("gSub").textContent=gallery.length?`${gallery.length} scroll${gallery.length>1?"s":""} hung`:"";
- $("gList").innerHTML=gallery.length?gallery.map(g=>`<figure class="gItem" style="margin:0"><img src="${g.img}" alt="${g.season} ${NAMES[g.species]} painting with haiku"><p>${g.lines.join(" / ")}<br><span style="opacity:.7">${g.season} ${g.kanji} · ${g.found}/${g.total||6} · ${g.date}</span></p></figure>`).join("")
+ $("gList").innerHTML=gallery.length?gallery.map(g=>`<figure class="gItem" style="margin:0"><img src="${g.img}" alt="${g.season} ${NAMES[g.species]} painting with haiku"><p>${g.lines.join(" / ")}<br><span style="opacity:.7">${g.season} ${g.kanji} · ${g.found}/${g.total||6}${g.score?" · "+fmt(g.score)+" pts":""} · ${g.date}</span></p></figure>`).join("")
   :`<div class="card empty" style="grid-column:1/-1"><h3>No scrolls yet</h3><p class="muted">Finish a haiku and hang your painting here.</p><button class="btn red" data-go="home">Choose a scroll</button></div>`;
 }
 
@@ -1530,7 +1583,7 @@ function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.da
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
  if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
- WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="play")requestAnimationFrame(drawSel);scrollTo({top:0})}
+ WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;
  show(v)});
 if(!openGift())show("menu");
