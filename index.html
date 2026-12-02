@@ -200,6 +200,31 @@ body.sharing #giftCompare,body.sharing #endMsg{display:none}
 .gItem img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .gItem p{margin:8px 2px 0;color:#efe6d3;font-size:13px;line-height:1.4}
 .empty{padding:30px;text-align:center}
+.gItem .gPlant{margin-top:6px;min-height:30px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;color:#efe6d3;box-shadow:inset 0 0 0 1px #efe6d388}
+.gItem .gPlanted{display:inline-block;margin-top:6px;font-size:12px;opacity:.75}
+/* garden */
+.gModes{display:flex;gap:4px;flex-wrap:wrap}
+.gModes .pill{min-height:38px}
+.gStage{width:min(100%,max(560px,calc((100vh - 300px)*1200/680)));margin:0 auto}
+.gWrap{position:relative;width:100%;aspect-ratio:1200/680;border-radius:4px;box-shadow:0 10px 26px #2a201526,0 0 0 1px var(--line);background:#f4ecdc}
+#gCanvas{display:block;width:100%;height:100%;border-radius:4px;touch-action:manipulation;cursor:pointer}
+.gWrap.arrange #gCanvas,.gWrap.paint #gCanvas{cursor:crosshair}
+.gTray{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;min-height:58px}
+.gTabs{display:flex;gap:2px;margin-right:6px}.gTabs .pill{min-height:34px;padding:0 12px;font-size:14px}
+.gPick{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:1px;min-width:72px;height:58px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fffaf0;font-size:11px;line-height:1.1;color:var(--ink2)}
+.gPick img{height:38px;max-width:64px;object-fit:contain}
+.gPick[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.gPot{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffffffa0,transparent 52%),var(--pc);border:2px solid var(--pd)}
+.gPot[aria-pressed=true]{box-shadow:0 0 0 3px #fffaf0,0 0 0 5px var(--pd)}
+.gTray .btn{min-height:36px;padding:0 14px;font-size:14px}
+.gMsg{margin:4px 0 0;min-height:1.5em}
+.gCard{position:absolute;right:10px;top:10px;width:min(236px,44%);max-height:calc(100% - 20px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;box-shadow:0 10px 24px #2a201533}
+.gCard img{display:block;width:100%;border-radius:3px;box-shadow:0 3px 10px #2a201522}
+.gCard h3{font-size:19px;margin:8px 0 2px}.gCard p{margin:4px 0;font-size:13px}
+.gCard .gPoem{font:700 15px/1.45 "Shippori Mincho",serif;color:var(--ink)}
+.gClose{position:absolute;right:4px;top:2px;width:32px;height:32px;font-size:22px;line-height:1;color:var(--ink2)}
+.gPop{position:absolute;transform:translate(-50%,-100%);display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 8px 18px #2a201533;z-index:2}
+.gPop .btn{min-height:34px;padding:0 12px;font-size:14px}
 /* main menu */
 .menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:36px;align-items:center;min-height:calc(100vh - 150px);padding-bottom:20px}
 .kicker{font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red2);font-size:13px}
@@ -411,7 +436,7 @@ body.coloring .sheet{cursor:crosshair}
     <button class="btn red" id="demoTake">Play it myself</button>
     <button class="btn ghost" id="demoStop">Stop preview</button>
   </div>
-  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button></nav>
+  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button></nav>
 </header>
 <main>
 <section class="view on" id="menu">
@@ -425,6 +450,7 @@ body.coloring .sheet{cursor:crosshair}
         <button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
         <button class="btn ghost big" data-go="gallery">My scrolls<small id="mGal"></small></button>
+        <button class="btn ghost big" data-go="garden">My garden<small id="mGar"></small></button>
       </div>
       <details class="how">
         <summary>How to play</summary>
@@ -548,6 +574,19 @@ body.coloring .sheet{cursor:crosshair}
 <section class="view" id="gallery">
   <div class="gHead"><div><h2>My scrolls</h2><p class="muted" id="gSub" style="margin:4px 0 0"></p></div></div>
   <div class="gallery" id="gList"></div>
+</section>
+
+<section class="view" id="garden">
+  <div class="gHead"><div><h2>My garden</h2><p class="muted" id="gaSub" style="margin:4px 0 0"></p></div>
+    <div class="gModes" role="tablist" aria-label="Garden mode"><button class="pill" data-gmode="view">Stroll</button><button class="pill" data-gmode="arrange">Arrange</button><button class="pill" data-gmode="paint">Paint</button></div></div>
+  <div class="gStage">
+    <div class="gWrap" id="gWrap"><canvas id="gCanvas" aria-label="Your garden: a painted hillside of plots with the trees from your scrolls"></canvas>
+      <div class="gCard" id="gCard" hidden></div>
+      <div class="gPop" id="gPop" hidden><button class="btn" id="gMove">Move</button><button class="btn ghost" id="gRemove">Remove</button></div>
+    </div>
+    <div class="gTray" id="gTray"></div>
+    <p class="gMsg small muted" id="gMsg" aria-live="polite"></p>
+  </div>
 </section>
 </main>
 
@@ -740,11 +779,11 @@ function drawRain(c,op,t0,t1){
  c.globalAlpha=1}
 const RENDER={s:drawStroke,bl:drawBlossom,rac:drawRaceme,mp:drawMaple,wl:drawWillow,cl:drawCloud,rain:drawRain,dots:drawDots,tx:drawText,seal:drawSeal};
 
-function drawPaper(c,k){
- const r=rng(77);c.setTransform(1,0,0,1,0,0);c.fillStyle="#f4ecdc";c.fillRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,0,0);
- for(let i=0;i<60;i++){const x=r()*W,y=r()*H,rad=40+r()*170,g=c.createRadialGradient(x,y,0,x,y,rad);const a=r()<.5?"196,168,118":"255,250,238";g.addColorStop(0,`rgba(${a},${.05+r()*.06})`);g.addColorStop(1,`rgba(${a},0)`);c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
- for(let i=0;i<520;i++){const x=r()*W,y=r()*H,a=r()*6.3,l=4+r()*12;c.strokeStyle=`rgba(125,98,60,${.04+r()*.07})`;c.lineWidth=.35+r()*.6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a+.6)*l*.5,y+Math.sin(a+.6)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
- for(let i=0;i<160;i++){c.fillStyle=`rgba(110,85,50,${.06+r()*.12})`;c.beginPath();c.arc(r()*W,r()*H,.3+r()*.8,0,7);c.fill()}
+function drawPaper(c,k,W=600,H=800){
+ const r=rng(77),A=W*H/480000;c.setTransform(1,0,0,1,0,0);c.fillStyle="#f4ecdc";c.fillRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,0,0);
+ for(let i=0;i<60*A;i++){const x=r()*W,y=r()*H,rad=40+r()*170,g=c.createRadialGradient(x,y,0,x,y,rad);const a=r()<.5?"196,168,118":"255,250,238";g.addColorStop(0,`rgba(${a},${.05+r()*.06})`);g.addColorStop(1,`rgba(${a},0)`);c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ for(let i=0;i<520*A;i++){const x=r()*W,y=r()*H,a=r()*6.3,l=4+r()*12;c.strokeStyle=`rgba(125,98,60,${.04+r()*.07})`;c.lineWidth=.35+r()*.6;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a+.6)*l*.5,y+Math.sin(a+.6)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+ for(let i=0;i<160*A;i++){c.fillStyle=`rgba(110,85,50,${.06+r()*.12})`;c.beginPath();c.arc(r()*W,r()*H,.3+r()*.8,0,7);c.fill()}
  const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,"rgba(150,118,72,0)");v.addColorStop(1,"rgba(150,118,72,.2)");c.fillStyle=v;c.fillRect(0,0,W,H);
 }
 
@@ -1455,7 +1494,7 @@ async function unveil(){
  show("end");
 }
 $("hangBtn").onclick=()=>{if(G.hung)return;$("hangBtn").disabled=true;$("endMsg").textContent="Letting the ink dry…";
- painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot()};
+ painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot(),moves:{words:[...G.found],dirs:[...G.dirs],rec:G.rec.map(a=>[...a])}};
   gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved.";$("hangBtn").disabled=false;return}
   G.hung=true;$("hangBtn").textContent="Hung";$("endMsg").textContent="Hung in My scrolls."})};
 /* ================= share a scroll by link ================= */
@@ -1565,17 +1604,274 @@ function renderCompare(){const box=$("giftCompare");if(!G.gift||G.demo){box.hidd
  box.hidden=false}
 
 /* ================= gallery ================= */
-function renderGallery(){
+function renderGallery(){const planted=plantedIds();
  $("gSub").textContent=gallery.length?`${gallery.length} scroll${gallery.length>1?"s":""} hung`:"";
- $("gList").innerHTML=gallery.length?gallery.map(g=>`<figure class="gItem" style="margin:0"><img src="${g.img}" alt="${g.season} ${NAMES[g.species]} painting with haiku"><p>${g.lines.join(" / ")}<br><span style="opacity:.7">${g.season} ${g.kanji} · ${g.found}/${g.total||6}${g.score?" · "+fmt(g.score)+" pts":""} · ${g.date}</span></p></figure>`).join("")
+ $("gList").innerHTML=gallery.length?gallery.map(g=>`<figure class="gItem" style="margin:0"><img src="${g.img}" alt="${g.season} ${NAMES[g.species]} painting with haiku"><p>${g.lines.join(" / ")}<br><span style="opacity:.7">${g.season} ${g.kanji} · ${g.found}/${g.total||6}${g.score?" · "+fmt(g.score)+" pts":""} · ${g.date}</span><br>${planted.has(g.id)?`<span class="gPlanted">Growing in your garden</span>`:`<button class="gPlant" data-plant="${g.id}">Plant in my garden</button>`}</p></figure>`).join("")
   :`<div class="card empty" style="grid-column:1/-1"><h3>No scrolls yet</h3><p class="muted">Finish a haiku and hang your painting here.</p><button class="btn red" data-go="home">Choose a scroll</button></div>`;
 }
 
+/* ================= my garden ================= */
+// An isometric, ink-painted hillside of 6×6 plots. Every hung scroll's tree is grown again here from its saved
+// moves (the same replay a share link uses, so it is the same tree) and stands upright on its plot. Ponds, stone
+// paths, bridges, lanterns and rocks are placed by hand, and the sky, hills, ground, water and stones can be recoloured.
+// Saved in localStorage as hh.garden: {v:1, cells:{"r,c":{t:"tree",id}|{t:"pond"|"path"|"bridge"|"lantern"|"rock"}}, colors:{part:paint index}}
+const GW=1200,GH=680,GN=6,OX=600,OY=232,TW=74,TH=34,GDY=30;
+const cellXY=(r,c)=>[OX+(c-r)*TW,OY+(c+r+1)*TH];
+const cellAtXY=(x,y)=>{const u=(x-OX)/TW,v=(y-OY)/TH,c=Math.floor((v+u)/2),r=Math.floor((v-u)/2);return r>=0&&r<GN&&c>=0&&c<GN?[r,c]:null};
+const gKey=(r,c)=>r+","+c,hk=(r,c,s=0)=>Math.imul(r*131+c*17+s*7919+1,2654435761)>>>0;
+let garden=store.get("hh.garden",null);if(!garden||garden.v!==1)garden={v:1,cells:{},colors:{}};
+const saveGarden=()=>store.set("hh.garden",garden);
+const DECOR=[["pond","Pond"],["path","Stone path"],["bridge","Bridge"],["lantern","Lantern"],["rock","Rock"]];
+const SCENE={sky:null,hills:"#8b8f8a",ground:"#b5b48e",water:"#8ea5aa",stone:"#8c877d"};
+const PART_N={sky:"sky",hills:"hills",ground:"ground",water:"water",stone:"stones"};
+function sceneCol(part){const p=PAINTS[garden.colors[part]];if(!p)return SCENE[part];
+ return part==="sky"?p.base:part==="hills"?mix(p.deep,"#6b6a66",.35):part==="ground"?mix(p.base,"#b5b48e",.45):part==="water"?mix(p.base,"#8ea5aa",.3):mix(p.deep,"#8c877d",.45)}
+const cellAt=(r,c)=>garden.cells[gKey(r,c)];
+const cellT=(r,c)=>(cellAt(r,c)||{}).t;
+const isWater=(r,c)=>{const t=cellT(r,c);return t==="pond"||t==="bridge"};
+const isWalk=(r,c)=>{const t=cellT(r,c);return t==="path"||t==="bridge"};
+const NB=[[-1,0],[1,0],[0,-1],[0,1]];
+const plantedIds=()=>new Set(Object.values(garden.cells).filter(x=>x.t==="tree").map(x=>x.id));
+const entryById=id=>gallery.find(g=>g.id===id);
+const depthA=(r,c)=>.78+.22*(r+c)/(2*GN-2); // back rows sit further into the mist
+
+/* ---- trees: grown again off screen from the saved moves ---- */
+const TREE_K=.6,treeCache=new Map(),thumbCache=new Map(),G_SKIP={tx:1,seal:1,rain:1,cl:1};
+function treeLog(e){const di=DAYS.findIndex(d=>d.id===e.day);if(di<0)return null;const d=DAYS[di],t=buildTree(d.seed,d.species);
+ // scrolls hung before the garden existed kept no moves: they grow the scroll's preview tree instead
+ if(!e.moves||!e.moves.words)return{ops:allOps(d),anchor:[t.bx,t.by]};
+ const S=freshState(di),P={log:[],add(o){for(const x of[].concat(o)){x.t=1;this.log.push(x)}},replay(){},flush(){},whenIdle:f=>f(),busy:()=>false},m=e.moves;
+ withG(S,P,()=>giftSteps({words:m.words,dirs:m.dirs||[],col:m.rec||[]}).forEach(s=>s.run()));
+ return{ops:P.log,anchor:[S.gw.tree.bx,S.gw.tree.by]}}
+function treeBitmap(e){if(treeCache.has(e.id))return treeCache.get(e.id);let res=null;
+ try{const t=treeLog(e);if(t){const cv=document.createElement("canvas");cv.width=W*TREE_K;cv.height=H*TREE_K;const c=cv.getContext("2d",{willReadFrequently:true});
+  c.setTransform(TREE_K,0,0,TREE_K,0,0);for(const o of t.ops)if(!G_SKIP[o.k]&&RENDER[o.k])RENDER[o.k](c,o,0,1);
+  c.setTransform(1,0,0,1,0,0);const w=cv.width,h=cv.height,{data}=c.getImageData(0,0,w,h);let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1>=0){const out=document.createElement("canvas");out.width=x1-x0+1;out.height=y1-y0+1;out.getContext("2d",{willReadFrequently:true}).drawImage(cv,-x0,-y0);
+   res={cv:out,ax:t.anchor[0]*TREE_K-x0,ay:t.anchor[1]*TREE_K-y0}}}}catch(err){console.warn("garden: couldn't grow a tree",err)}
+ treeCache.set(e.id,res);return res}
+const treeThumb=e=>{if(!thumbCache.has(e.id)){const b=treeBitmap(e);thumbCache.set(e.id,b?b.cv.toDataURL():"")}return thumbCache.get(e.id)};
+const tScale=(r,c)=>.3+.07*(r+c)/(2*GN-2);
+function treeRect(r,c,b){const [x,y]=cellXY(r,c),f=tScale(r,c)/TREE_K;return{x:x-b.ax*f,y:y+4-b.ay*f,w:b.cv.width*f,h:b.cv.height*f,f}}
+
+/* ---- the painted scene ---- */
+const GCLOUDS=[{k:"cl",x:250,y:96,s:120,seed:4411},{k:"cl",x:760,y:66,s:92,seed:9137}];
+const GHILLS=(()=>{const r=rng(3301),ridge=(y0,amp,step,ph)=>{const pts=[];
+  for(let x=-40;x<=GW+40;x+=step){const h=Math.max(0,Math.sin(x/170+ph))*amp+Math.max(0,Math.sin(x/63+ph*2))*amp*.3+(1+Math.sin(x/47+ph*3))*7+r()*8;pts.push([x,y0-h])}return pts};
+ return[{pts:ridge(250,100,34,1.1),a:.5,w:3.4},{pts:ridge(292,72,30,2.7),a:.9,w:5}]})();
+const ridgeAt=(pts,x)=>{for(let i=1;i<pts.length;i++)if(pts[i][0]>=x){const a=pts[i-1],b=pts[i];return lerp(a[1],b[1],(x-a[0])/(b[0]-a[0]))}return pts[pts.length-1][1]};
+const ridgeY=x=>Math.min(...GHILLS.map(h=>ridgeAt(h.pts,x)));
+const GT=[OX,OY],GR=[OX+GN*TW,OY+GN*TH],GB=[OX,OY+2*GN*TH],GL=[OX-GN*TW,OY+GN*TH];
+const frontY=x=>x<OX?lerp(GL[1],GB[1],(x-GL[0])/(OX-GL[0])):lerp(GB[1],GR[1],(x-OX)/(GR[0]-OX));
+const strokeAll=(c,ops)=>ops.forEach(o=>drawStroke(c,o,0,1));
+function gSky(c){const col=sceneCol("sky");
+ if(col){const g=c.createLinearGradient(0,0,0,340);g.addColorStop(0,mix(col,"#ffffff",.3)+"80");g.addColorStop(1,col+"00");c.fillStyle=g;c.fillRect(0,0,GW,340)}
+ // a pale vermilion sun, like a seal pressed into the sky, and two brushed clouds
+ const sg=c.createRadialGradient(990,96,0,990,96,42);sg.addColorStop(0,"rgba(212,84,52,.5)");sg.addColorStop(.82,"rgba(212,84,52,.4)");sg.addColorStop(1,"rgba(212,84,52,0)");
+ c.fillStyle=sg;c.beginPath();c.arc(990,96,42,0,7);c.fill();
+ GCLOUDS.forEach(o=>drawCloud(c,o,0,1))}
+function gHills(c){const col=sceneCol("hills"),r=rng(812);
+ GHILLS.forEach(h=>{const top=Math.min(...h.pts.map(p=>p[1]));c.beginPath();c.moveTo(...h.pts[0]);h.pts.forEach(p=>c.lineTo(...p));c.lineTo(GW+40,470);c.lineTo(-40,470);c.closePath();
+  const g=c.createLinearGradient(0,top,0,470);g.addColorStop(0,col+Math.round(110*h.a).toString(16).padStart(2,"0"));g.addColorStop(.55,col+"22");g.addColorStop(1,col+"00");c.fillStyle=g;c.fill();
+  c.globalAlpha=h.a;strokeAll(c,[mkS(r,h.pts,h.w,.5,{dry:.72,wash:.05,ink:INK_L})]);
+  // a few texture strokes down the slopes, the way ink mountains are shaded
+  for(let i=0;i<14;i++){const x=40+r()*(GW-80),y=ridgeAt(h.pts,x)+4,l=14+r()*26,s=r()<.5?-1:1;
+   strokeAll(c,[mkS(r,[[x,y],[x+s*l*.3,y+l*.6],[x+s*l*.45,y+l]],1.8+r(),.3,{dry:.82,wash:0,ink:INK_L})])}
+  c.globalAlpha=1});
+ // mist gathers at the foot of the hills
+ const m=c.createLinearGradient(0,250,0,420);m.addColorStop(0,"rgba(244,236,220,0)");m.addColorStop(.55,"rgba(244,236,220,.82)");m.addColorStop(1,"rgba(244,236,220,.4)");c.fillStyle=m;c.fillRect(0,250,GW,170)}
+function gTerrace(c){const col=sceneCol("ground"),r=rng(5150),dia=()=>{c.beginPath();c.moveTo(...GT);c.lineTo(...GR);c.lineTo(...GB);c.lineTo(...GL);c.closePath()};
+ // the two earth faces under the front edges
+ const face=(a,b,al)=>{c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(b[0],b[1]+GDY);c.lineTo(a[0],a[1]+GDY);c.closePath();
+  const g=c.createLinearGradient(0,GL[1],0,GB[1]+GDY);g.addColorStop(0,mix(col,"#4a4238",.5));g.addColorStop(1,mix(col,"#4a4238",.25));c.globalAlpha=al;c.fillStyle=g;c.fill();c.globalAlpha=1};
+ face(GL,GB,.55);face(GB,GR,.4);
+ for(let i=0;i<34;i++){const x=GL[0]+8+r()*(GR[0]-GL[0]-16),y=frontY(x)+2,l=GDY*(.4+r()*.55);strokeAll(c,[mkS(r,[[x,y],[x+(r()-.5)*3,y+l*.5],[x+(r()-.5)*4,y+l]],1.6+r()*2,.3,{dry:.78,wash:0,ink:INK_L})])}
+ // the ground: a wash, mottled
+ dia();c.globalAlpha=.5;c.fillStyle=col;c.fill();c.globalAlpha=1;
+ c.save();dia();c.clip();for(let i=0;i<46;i++){const x=GL[0]+r()*(GR[0]-GL[0]),y=GT[1]+r()*(GB[1]-GT[1]),rad=30+r()*70,g=c.createRadialGradient(x,y,0,x,y,rad),tone=r()<.5?mix(col,"#ffffff",.35):mix(col,"#3f4a2c",.35);
+  g.addColorStop(0,tone+"30");g.addColorStop(1,tone+"00");c.fillStyle=g;c.beginPath();c.ellipse(x,y,rad,rad*.5,0,0,7);c.fill()}c.restore();
+ // brushed edges: strong in front, pale at the back
+ strokeAll(c,[mkS(r,[GT,along(GT,GL,.5),GL],2.2,.7,{dry:.86,wash:0,ink:INK_L}),mkS(r,[GT,along(GT,GR,.5),GR],2.2,.7,{dry:.86,wash:0,ink:INK_L}),
+  mkS(r,[GL,along(GL,GB,.5),GB],4.6,.7,{dry:.55,wash:.05}),mkS(r,[GB,along(GB,GR,.5),GR],4.2,.6,{dry:.58,wash:.05}),
+  ...[[GL,GB],[GB,GR]].map(([a,b])=>{const A=[a[0],a[1]+GDY],B=[b[0],b[1]+GDY];return mkS(r,[A,along(A,B,.5),B],2.2,.6,{dry:.9,wash:0,ink:INK_L})})]);
+ // grass tufts on the open plots
+ for(let rr=0;rr<GN;rr++)for(let cc=0;cc<GN;cc++){if(cellAt(rr,cc))continue;const q=rng(hk(rr,cc,3)),[x,y]=cellXY(rr,cc);
+  for(let j=0;j<2;j++){const tx=x+(q()-.5)*TW*.9,ty=y+(q()-.5)*TH*.7,ink=[mix(col,"#2c3a22",.6)];
+   [-1,0,1].forEach(s=>drawStroke(c,mkS(q,[[tx,ty],[tx+s*3,ty-5],[tx+s*6,ty-8-q()*3]],1.5,.2,{dry:.3,wash:0,ink}),0,1))}}}
+function gStone(c,x,y,rx,ry,col,rot){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=.95;c.fillStyle=mix(col,"#ffffff",.12);c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.fill();
+ c.globalAlpha=.6;c.strokeStyle=mix(col,"#1d1a16",.55);c.lineWidth=1.3;c.beginPath();c.ellipse(0,0,rx,ry,0,.15,Math.PI-.15);c.stroke();
+ c.globalAlpha=.35;c.fillStyle="#ffffff";c.beginPath();c.ellipse(-rx*.25,-ry*.3,rx*.35,ry*.28,0,0,7);c.fill();c.restore();c.globalAlpha=1}
+function gWater(c,blobs){const col=sceneCol("water"),shape=s=>{c.beginPath();blobs.forEach(([x,y])=>{c.moveTo(x+TW*.8*s,y);c.ellipse(x,y,TW*.8*s,TH*.8*s,0,0,7)})};
+ shape(1.1);c.globalAlpha=.5;c.fillStyle=mix(sceneCol("stone"),sceneCol("ground"),.5);c.fill();
+ shape(1);c.globalAlpha=.85;c.fillStyle=col;c.fill();
+ shape(.66);c.globalAlpha=.22;c.fillStyle=mix(col,"#ffffff",.65);c.fill();c.globalAlpha=1;
+ const r=rng(blobs.length*97+7);c.strokeStyle=mix(col,"#ffffff",.55);c.lineCap="round";
+ blobs.forEach(([x,y])=>{for(let j=0;j<2;j++){const px=x+(r()-.5)*TW*.8,py=y+(r()-.5)*TH*.6,s=6+r()*8;c.globalAlpha=.6;c.lineWidth=1.1;c.beginPath();c.ellipse(px,py,s,s*.35,0,Math.PI*1.1,Math.PI*1.9);c.stroke()}});c.globalAlpha=1}
+function gPonds(c){const blobs=[];
+ for(let r=0;r<GN;r++)for(let k=0;k<GN;k++){if(!isWater(r,k))continue;const p=cellXY(r,k);blobs.push(p);
+  if(isWater(r+1,k))blobs.push(along(p,cellXY(r+1,k),.5));if(isWater(r,k+1))blobs.push(along(p,cellXY(r,k+1),.5));
+  if(isWater(r+1,k)&&isWater(r,k+1)&&isWater(r+1,k+1))blobs.push(along(p,cellXY(r+1,k+1),.5))}
+ if(blobs.length)gWater(c,blobs)}
+function gPath(c,r0,c0){const [x,y]=cellXY(r0,c0),r=rng(hk(r0,c0,1)),col=sceneCol("stone"),pts=[[x,y]];
+ NB.forEach(([a,b])=>{if(isWalk(r0+a,c0+b))pts.push(along([x,y],cellXY(r0+a,c0+b),.37))});
+ if(pts.length===1)pts.push([x-22,y+7],[x+21,y-6]);
+ pts.sort((a,b)=>a[1]-b[1]).forEach(([px,py])=>gStone(c,px+(r()-.5)*5,py+(r()-.5)*3,9+r()*4,5+r()*1.6,col,(r()-.5)*.4))}
+function gLantern(c,x,y){const col=sceneCol("stone"),dk=mix(col,"#1d1a16",.55),lt=mix(col,"#ffffff",.15);
+ c.fillStyle="rgba(70,58,40,.16)";c.beginPath();c.ellipse(x+4,y+1,17,5,0,0,7);c.fill();
+ const poly=(pts,fill)=>{c.beginPath();c.moveTo(...pts[0]);pts.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=dk;c.lineWidth=1;c.stroke()};
+ poly([[x-13,y],[x+13,y],[x+11,y-7],[x-11,y-7]],lt);
+ poly([[x-4,y-7],[x+4,y-7],[x+4,y-28],[x-4,y-28]],col);
+ poly([[x-12,y-28],[x+12,y-28],[x+10,y-33],[x-10,y-33]],lt);
+ poly([[x-9,y-33],[x+9,y-33],[x+9,y-49],[x-9,y-49]],col);
+ const g=c.createRadialGradient(x,y-41,0,x,y-41,22);g.addColorStop(0,"rgba(247,201,106,.55)");g.addColorStop(1,"rgba(247,201,106,0)");c.fillStyle=g;c.beginPath();c.arc(x,y-41,22,0,7);c.fill();
+ c.fillStyle="#f3c96a";c.fillRect(x-4,y-45,8,8);
+ c.beginPath();c.moveTo(x-21,y-47);c.quadraticCurveTo(x-12,y-50,x-6,y-59);c.lineTo(x+6,y-59);c.quadraticCurveTo(x+12,y-50,x+21,y-47);c.quadraticCurveTo(x,y-51,x-21,y-47);c.fillStyle=dk;c.fill();
+ c.beginPath();c.arc(x,y-62,3.2,0,7);c.fill()}
+function gRock(c,x,y,seed){const r=rng(seed),col=sceneCol("stone"),dk=mix(col,"#1d1a16",.55);
+ c.fillStyle="rgba(70,58,40,.16)";c.beginPath();c.ellipse(x+3,y+1,26,7,0,0,7);c.fill();
+ [[-9,0,17,23],[12,2,11,13]].forEach(([ox,oy,rx,ry])=>{const cx=x+ox,cy=y+oy,pts=[];
+  for(let i=0;i<9;i++){const a=Math.PI*(1+i/8),k=.82+r()*.3;pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k*(i===0||i===8?.15:1)])}
+  c.beginPath();c.moveTo(...pts[0]);pts.forEach(p=>c.lineTo(...p));c.closePath();
+  const g=c.createLinearGradient(cx-rx,cy-ry,cx+rx,cy);g.addColorStop(0,mix(col,"#ffffff",.2));g.addColorStop(1,mix(col,"#2a241c",.3));c.fillStyle=g;c.fill();
+  strokeAll(c,[mkS(r,pts,2.2,.6,{dry:.6,wash:0,ink:[dk]}),mkS(r,[[cx-rx*.3,cy-ry*.75],[cx-rx*.1,cy-ry*.4],[cx-rx*.25,cy-ry*.1]],1.4,.2,{dry:.7,wash:0,ink:[dk]})])})}
+// a lacquered arch bridge across the water; it runs along the stone path when one meets it
+function gBridgeAt(c,x,y,ax){const pp=ax[0]>0?[-TW,TH]:[TW,TH],k=.66,A=[x-ax[0]*k,y-ax[1]*k],B=[x+ax[0]*k,y+ax[1]*k],L=28,
+  at=(o,t,up=0)=>{const C=[x+o[0],y+o[1]-L*2],a=[A[0]+o[0],A[1]+o[1]],b=[B[0]+o[0],B[1]+o[1]],u=1-t;return[u*u*a[0]+2*u*t*C[0]+t*t*b[0],u*u*a[1]+2*u*t*C[1]+t*t*b[1]-up]},
+  off=s=>[pp[0]*.13*s,pp[1]*.13*s],curve=(o,up)=>{c.beginPath();for(let i=0;i<=16;i++){const p=at(o,i/16,up);i?c.lineTo(...p):c.moveTo(...p)}c.stroke()};
+ c.lineCap="round";
+ const rail=s=>{c.strokeStyle="#b23a26";c.lineWidth=2;for(let i=0;i<=4;i++){const a=at(off(s),i/4),b=at(off(s),i/4,13);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}c.lineWidth=2.6;curve(off(s),13)};
+ c.globalAlpha=.9;rail(-1);
+ c.strokeStyle="#7b5235";c.lineWidth=2.4;for(let s=-1;s<=1.001;s+=.25)curve(off(s),0);
+ c.strokeStyle="#4a3020";c.lineWidth=1.2;curve(off(1.05),0);c.globalAlpha=1;rail(1)}
+function gBridge(c,r0,c0){const [x,y]=cellXY(r0,c0),pR=cellT(r0-1,c0)==="path"||cellT(r0+1,c0)==="path",pC=cellT(r0,c0-1)==="path"||cellT(r0,c0+1)==="path";
+ // along the path if one meets it; otherwise straight across the pond's narrow way
+ const alongR=pR&&!pC?true:pC?false:(isWater(r0,c0-1)||isWater(r0,c0+1))&&!(isWater(r0-1,c0)||isWater(r0+1,c0));
+ gBridgeAt(c,x,y,alongR?[-TW,TH]:[TW,TH])}
+function gScene(c){gSky(c);gHills(c);gTerrace(c);gPonds(c);
+ const cells=[];for(let r=0;r<GN;r++)for(let k=0;k<GN;k++){const it=cellAt(r,k);if(it)cells.push([r,k,it])}
+ cells.sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[1]-b[1]);
+ cells.forEach(([r,k,it])=>{if(it.t==="path")gPath(c,r,k)});
+ GV.trees=[];
+ cells.forEach(([r,k,it])=>{const [x,y]=cellXY(r,k);c.globalAlpha=depthA(r,k);
+  if(it.t==="tree"){const e=entryById(it.id),b=e&&treeBitmap(e);if(b){const R=treeRect(r,k,b);c.fillStyle="rgba(70,58,40,.15)";c.beginPath();c.ellipse(x+6,y+5,36,10,0,0,7);c.fill();
+   c.imageSmoothingQuality="high";c.drawImage(b.cv,R.x,R.y,R.w,R.h);GV.trees.push({r,k,e,b,R})}}
+  else if(it.t==="lantern")gLantern(c,x,y+6);
+  else if(it.t==="rock")gRock(c,x,y+6,hk(r,k,2));
+  else if(it.t==="bridge")gBridge(c,r,k);
+  c.globalAlpha=1})}
+
+/* ---- view state, drawing and taps ---- */
+const GV={mode:"view",tab:"trees",tool:null,held:null,pot:0,hover:null,dirty:true,k:1,trees:[],pop:null,cache:document.createElement("canvas")};
+const gCv=$("gCanvas");
+function gSize(){const w=gCv.clientWidth;if(!w)return false;const dpr=Math.min(2,devicePixelRatio||1),pw=Math.round(w*dpr);
+ if(gCv.width!==pw){gCv.width=GV.cache.width=pw;gCv.height=GV.cache.height=Math.round(pw*GH/GW);GV.k=pw/GW;GV.dirty=true}return true}
+const dia=(c,r,k,s=1)=>{const [x,y]=cellXY(r,k);c.beginPath();c.moveTo(x,y-TH*s);c.lineTo(x+TW*s,y);c.lineTo(x,y+TH*s);c.lineTo(x-TW*s,y);c.closePath()};
+function gDraw(){if(!gSize())return;
+ if(GV.dirty){const c=GV.cache.getContext("2d");drawPaper(c,GV.k,GW,GH);c.setTransform(GV.k,0,0,GV.k,0,0);gScene(c);GV.dirty=false}
+ const c=gCv.getContext("2d");c.setTransform(1,0,0,1,0,0);c.drawImage(GV.cache,0,0);c.setTransform(GV.k,0,0,GV.k,0,0);
+ if(GV.mode==="arrange"){c.setLineDash([4,5]);c.strokeStyle="rgba(60,50,35,.3)";c.lineWidth=1;for(let r=0;r<GN;r++)for(let k=0;k<GN;k++){dia(c,r,k,.96);c.stroke()}c.setLineDash([]);
+  const h=GV.hover;if(h){const ok=GV.tool?canPlace(GV.tool,...h):!!cellAt(...h);dia(c,...h,.96);c.fillStyle=ok?"rgba(61,154,106,.28)":GV.tool?"rgba(200,54,29,.2)":"rgba(60,50,35,.08)";c.fill();
+   if(ok&&GV.tool&&GV.tool.t==="tree"){const e=entryById(GV.tool.id),b=e&&treeBitmap(e);if(b){const R=treeRect(...h,b);c.globalAlpha=.55;c.drawImage(b.cv,R.x,R.y,R.w,R.h);c.globalAlpha=1}}}}
+}
+const canPlace=(tool,r,k)=>{const x=cellAt(r,k);return tool.t==="bridge"?!!x&&x.t==="pond":!x};
+// a point on the canvas, in garden coordinates
+const gPt=e=>{const b=gCv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*GW,(e.clientY-b.top)/b.height*GH]};
+const gClient=(x,y)=>{const b=gCv.getBoundingClientRect();return[b.left+x/GW*b.width,b.top+y/GH*b.height]};
+// the tree whose ink is under a point (the front one first)
+function treeAt(x,y){for(let i=GV.trees.length-1;i>=0;i--){const t=GV.trees[i],R=t.R;if(x<R.x||y<R.y||x>R.x+R.w||y>R.y+R.h)continue;
+  const px=Math.floor((x-R.x)/R.f),py=Math.floor((y-R.y)/R.f);
+  for(const [dx,dy] of[[0,0],[-4,0],[4,0],[0,-4],[0,4]]){const a=t.b.cv.getContext("2d",{willReadFrequently:true}).getImageData(clamp(px+dx,0,t.b.cv.width-1),clamp(py+dy,0,t.b.cv.height-1),1,1).data[3];if(a>20)return t}}
+ return null}
+function gPart(x,y){const t=treeAt(x,y);if(t)return"tree";const cl=cellAtXY(x,y);
+ if(cl){const it=cellAt(...cl);return!it?"ground":it.t==="pond"||it.t==="bridge"?"water":it.t==="tree"?"ground":"stone"}
+ if(x>GL[0]&&x<GR[0]&&y>=frontY(x)-2&&y<=frontY(x)+GDY)return"ground";
+ if(y<ridgeY(x))return"sky";return y<440?"hills":null}
+let gMsgT;function gMsg(m){$("gMsg").textContent=m;clearTimeout(gMsgT);if(m)gMsgT=setTimeout(()=>gHint(),3200)}
+function gHint(){const n=plantedIds().size,left=gallery.filter(g=>!plantedIds().has(g.id)).length;
+ $("gMsg").textContent=GV.mode==="paint"?"Pick a colour, then tap the sky, hills, ground, water or stones.":
+  GV.mode==="arrange"?(GV.held?"Tap a plot to move it there. Esc or Cancel puts it back.":GV.tool?(GV.tool.t==="tree"?"Tap an open plot to plant this tree.":GV.tool.t==="bridge"?"Tap a pond plot to set the bridge across it.":`Tap open plots to place the ${DECOR.find(d=>d[0]===GV.tool.t)[1].toLowerCase()}.`):"Pick a tree or a decoration below, or tap something in the garden to move or remove it."):
+  !gallery.length?"Hang a finished scroll to plant your first tree.":n?"Tap a tree to see the scroll it grew from.":left?"Open Arrange to plant your trees.":""}
+function gBurst(x,y,cols,n=14){if(!reduced.matches)FX.burst(...gClient(x,y),n,.7,cols)}
+function gPlace(r,k){const tool=GV.tool;if(!canPlace(tool,r,k)){gMsg(tool.t==="bridge"?"A bridge goes on a pond plot.":"That plot is taken. Tap an open one.");return}
+ garden.cells[gKey(r,k)]=tool.t==="tree"?{t:"tree",id:tool.id}:{t:tool.t};saveGarden();
+ const [x,y]=cellXY(r,k);
+ if(tool.t==="tree"){const e=entryById(tool.id);gBurst(x,y-40,PETALS[e&&e.species]||PETALS.plum,22);GV.tool=null;GV.held=null;GV.dirty=true;gDraw();renderTray();return gMsg("Planted. Tap it in Stroll to see its scroll.")}
+ else if(GV.held){GV.tool=null;GV.held=null;gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8)}
+ else gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8);
+ GV.dirty=true;gDraw();renderTray()}
+function gCancel(){if(GV.held){garden.cells[GV.held.from]=GV.held.item;saveGarden();GV.dirty=true}GV.held=null;GV.tool=null;hidePop();gDraw();renderTray();gHint()}
+function hidePop(){$("gPop").hidden=true;GV.pop=null}
+function showPop(r,k){const [x,y]=cellXY(r,k),it=cellAt(r,k),p=$("gPop"),tr=it.t==="tree"&&GV.trees.find(t=>t.r===r&&t.k===k);
+ const top=tr?tr.R.y+6:y-(it.t==="lantern"?66:it.t==="bridge"?40:it.t==="rock"?30:14);
+ p.style.left=(x/GW*100)+"%";p.style.top=(Math.max(46,top)/GH*100)+"%";$("gRemove").textContent=it.t==="bridge"?"Remove bridge":it.t==="tree"?"Unplant":"Remove";p.hidden=false;GV.pop=[r,k]}
+$("gMove").onclick=()=>{if(!GV.pop)return;const key=gKey(...GV.pop),it=garden.cells[key];hidePop();if(!it)return;
+ // a bridge leaves its pond behind
+ GV.held={item:it,from:key};if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];GV.tool=it.t==="tree"?{t:"tree",id:it.id}:{t:it.t};
+ if(it.t==="bridge")GV.held.item={t:"bridge"};GV.dirty=true;gDraw();renderTray();gHint()};
+$("gRemove").onclick=()=>{if(!GV.pop)return;const key=gKey(...GV.pop),it=garden.cells[key];hidePop();if(!it)return;
+ if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];saveGarden();GV.dirty=true;gDraw();renderTray();
+ gMsg(it.t==="tree"?"The tree is back in your tray, ready to plant again.":"")};
+function gShowCard(e){const card=$("gCard");
+ card.innerHTML=`<button class="gClose" aria-label="Close">×</button><img src="${e.img}" alt="${esc(e.season)} ${esc(NAMES[e.species]||"")} painting"><h3>${esc(e.season)} ${esc(e.kanji)}</h3>
+  <p class="muted">${esc(NAMES[e.species]||"")} · ${e.found}/${e.total||6} hidden words${e.score?" · "+fmt(e.score)+" pts":""}<br>${esc(e.date)}</p><p class="gPoem">${e.lines.map(esc).join("<br>")}</p>`;
+ card.hidden=false;card.querySelector(".gClose").onclick=()=>{card.hidden=true}}
+gCv.addEventListener("click",ev=>{const [x,y]=gPt(ev);
+ if(GV.mode==="view"){const t=treeAt(x,y);if(t){gShowCard(t.e);gBurst(x,y,PETALS[t.e.species]||PETALS.plum,8)}else $("gCard").hidden=true;return}
+ if(GV.mode==="paint"){const part=gPart(x,y);
+  if(part==="tree")return gMsg("A tree keeps the colours it was painted with on its scroll.");
+  if(!part)return gMsg("Tap the sky, hills, ground, water or stones.");
+  const p=PAINTS[GV.pot];garden.colors[part]=GV.pot;saveGarden();GV.dirty=true;gDraw();gBurst(x,y,p.cols,12);gMsg(`The ${PART_N[part]} are now ${p.n.toLowerCase()}.`.replace("The sky are","The sky is").replace("The ground are","The ground is").replace("The water are","The water is"));return}
+ // arrange
+ const t=GV.tool?null:treeAt(x,y),cl=t?[t.r,t.k]:cellAtXY(x,y);
+ if(!cl){hidePop();return}
+ if(GV.tool)return gPlace(...cl);
+ if(cellAt(...cl)){GV.pop&&GV.pop[0]===cl[0]&&GV.pop[1]===cl[1]?hidePop():showPop(...cl)}else{hidePop();gMsg("Pick a tree or a decoration below first.")}});
+gCv.addEventListener("pointermove",ev=>{if(GV.mode!=="arrange")return;const [x,y]=gPt(ev),t=GV.tool?null:treeAt(x,y),h=t?[t.r,t.k]:cellAtXY(x,y);
+ if(String(h)!==String(GV.hover)){GV.hover=h;gDraw()}});
+gCv.addEventListener("pointerleave",()=>{if(GV.hover){GV.hover=null;gDraw()}});
+addEventListener("keydown",e=>{if(e.key!=="Escape"||document.body.dataset.view!=="garden")return;$("gCard").hidden=true;if(GV.tool||GV.held||GV.pop)gCancel()});
+new ResizeObserver(()=>{if(document.body.dataset.view==="garden")gDraw()}).observe($("gWrap"));
+
+/* ---- the tray under the garden ---- */
+const decorIcon=(()=>{const cache={};return t=>{const key=t+JSON.stringify(garden.colors);if(cache[key])return cache[key];
+ const cv=document.createElement("canvas");cv.width=160;cv.height=100;const c=cv.getContext("2d");
+ if(t==="pond")gWater(c,[[80,58]]);else if(t==="path")[[52,66],[80,56],[108,46]].forEach(([x,y],i)=>gStone(c,x,y,11,6,sceneCol("stone"),i*.2-.2));
+ else if(t==="bridge"){gWater(c,[[80,64]]);gBridgeAt(c,80,64,[TW*.9,TH*.9])}else if(t==="lantern"){c.translate(80,92);c.scale(1.2,1.2);gLantern(c,0,0)}else gRock(c,80,86,77);
+ return cache[key]=cv.toDataURL()}})();
+function renderTray(){const tr=$("gTray");GV.hover=null;
+ $("gWrap").classList.toggle("arrange",GV.mode==="arrange");$("gWrap").classList.toggle("paint",GV.mode==="paint");
+ document.querySelectorAll("[data-gmode]").forEach(b=>b.setAttribute("aria-current",b.dataset.gmode===GV.mode));
+ const cancel=GV.tool||GV.held?`<button class="btn ghost" id="gCancel">Cancel</button>`:"";
+ if(GV.mode==="view"){tr.innerHTML=!gallery.length?`<button class="btn red" data-go="home">Choose a scroll</button>`:"";}
+ else if(GV.mode==="paint"){tr.innerHTML=PAINTS.map((p,i)=>`<button class="gPot" data-pot="${i}" style="--pc:${p.base};--pd:${p.deep}" aria-pressed="${i===GV.pot}" aria-label="${p.n}" title="${p.n}"></button>`).join("")+`<button class="btn ghost" id="gReset">Reset colours</button>`}
+ else{const planted=plantedIds(),free=gallery.filter(g=>!planted.has(g.id)&&!(GV.held&&GV.held.item.id===g.id)),tabs=`<div class="gTabs" role="tablist"><button class="pill" data-gtab="trees" aria-current="${GV.tab==="trees"}">Trees${free.length?" · "+free.length:""}</button><button class="pill" data-gtab="decor" aria-current="${GV.tab==="decor"}">Decor</button></div>`;
+  let items;
+  if(GV.tab==="trees")items=free.length?free.map(g=>{const src=treeThumb(g);if(!src)return"";return`<button class="gPick" data-tree="${g.id}" aria-pressed="${!!(GV.tool&&GV.tool.id===g.id)}" title="${esc(g.lines.join(" / "))}"><img src="${src}" alt="">${esc(g.season)}</button>`}).join("")
+   :`<span class="small muted">${gallery.length?"Every tree is planted. Finish another scroll to grow a new one.":"Hang a finished scroll and its tree will wait here."}</span>`;
+  else items=DECOR.map(([t,n])=>`<button class="gPick" data-decor="${t}" aria-pressed="${!!(GV.tool&&GV.tool.t===t&&!GV.held)}"><img src="${decorIcon(t)}" alt="">${n}</button>`).join("");
+  tr.innerHTML=(GV.held?"":tabs+items)+cancel}
+ const sub=plantedIds().size;$("gaSub").textContent=gallery.length?`${sub} of ${gallery.length} tree${gallery.length>1?"s":""} planted`:"";
+ gHint()}
+$("gTray").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="gCancel")return gCancel();
+ if(b.id==="gReset"){garden.colors={};saveGarden();GV.dirty=true;gDraw();return gMsg("Back to ink.")}
+ if(b.dataset.pot){GV.pot=+b.dataset.pot;renderTray();return}
+ if(b.dataset.gtab){GV.tab=b.dataset.gtab;GV.tool=null;renderTray();return}
+ if(b.dataset.tree){const id=+b.dataset.tree;GV.tool=GV.tool&&GV.tool.id===id?null:{t:"tree",id};hidePop();renderTray();return}
+ if(b.dataset.decor){const t=b.dataset.decor;GV.tool=GV.tool&&GV.tool.t===t?null:{t};hidePop();renderTray()}});
+document.querySelectorAll("[data-gmode]").forEach(b=>b.onclick=()=>gMode(b.dataset.gmode));
+function gMode(m){if(GV.held)gCancel();GV.mode=m;GV.tool=null;hidePop();$("gCard").hidden=true;renderTray();gDraw()}
+function renderGarden(){GV.dirty=true;$("gCard").hidden=true;hidePop();renderTray();requestAnimationFrame(gDraw)}
+function gLeave(){if(GV.held)gCancel();GV.tool=null;hidePop()}
+function plantFromGallery(id){show("garden");GV.mode="arrange";GV.tab="trees";GV.tool={t:"tree",id};renderTray();gDraw()}
+
+$("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]");if(b)plantFromGallery(+b.dataset.plant)});
 /* ================= navigation ================= */
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
  $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
- $("mGal").textContent=gallery.length?`${gallery.length} hung`:"";
+ $("mGal").textContent=gallery.length?`${gallery.length} hung`:"";$("mGar").textContent=plantedIds().size?`${plantedIds().size} planted`:"";
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
 $("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
 $("mPreview").onclick=()=>{pickDay=todayIdx;newGame(todayIdx,true)};
@@ -1583,7 +1879,7 @@ function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.da
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
  if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
- WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0})}
+ WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="garden")renderGarden();else gLeave();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;
  show(v)});
 if(!openGift())show("menu");
