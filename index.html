@@ -25,6 +25,7 @@ h1,h2,h3{font-family:"Shippori Mincho",Georgia,serif;font-weight:700;margin:0;li
 .nav{display:flex;gap:6px}
 .pill{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;color:var(--ink2);border:1px solid transparent}
 .pill[aria-current=true]{border-color:var(--ink);color:var(--ink)}
+.sndBtn{padding:0 12px;color:var(--mute);font-weight:500}.sndBtn[aria-pressed=false]{opacity:.6;text-decoration:line-through}
 main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 0 #fff8 inset,0 8px 22px #5a46280f;padding:18px 20px}
@@ -436,7 +437,7 @@ body.coloring .sheet{cursor:crosshair}
     <button class="btn red" id="demoTake">Play it myself</button>
     <button class="btn ghost" id="demoStop">Stop preview</button>
   </div>
-  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button></nav>
+  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button><button class="pill sndBtn" id="sndBtn" aria-label="Sound" aria-pressed="true">♪ <span>On</span></button></nav>
 </header>
 <main>
 <section class="view on" id="menu">
@@ -1190,6 +1191,42 @@ const FX=(()=>{const cv=document.createElement("canvas");cv.id="fx";cv.setAttrib
  }})();
 // Falling rain while a rain scroll is played: brushed streaks drop over the painting and fade with a small ripple.
 // It lives on its own canvas above the ink, so it never becomes part of the saved painting.
+/* ================= sound ================= */
+// The Zen music loops quietly on every screen; rain joins it on a rainy scroll (while playing it, on its end screen,
+// and while a friend's rainy scroll replays). Browsers block sound until the first tap or key, so it starts then.
+// It fades out when the tab is hidden, and the header button turns it all off (remembered in hh.sound).
+// Music loops gaplessly; the rain loop crossfades into itself so its seam can't be heard.
+const SND=(()=>{const TR={music:{src:"music/ZenMusic.mp3",vol:.3,xf:0},rain:{src:"music/RainSFX.mp3",vol:.5,xf:2.5}};
+ const st={music:{},rain:{}};let ac=null,master=null,on=store.get("hh.sound",true),started=false,susT=0;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ function want(k){if(!on||document.hidden)return false;if(k==="music")return true;const v=document.body.dataset.view;
+  try{return!!((G&&G.d.weather==="rain"&&(v==="play"||v==="end"))||(v==="gift"&&gift&&gift.d.weather==="rain"))}catch(e){return false}}
+ function run(k){const s=st[k];if(s.running)return;s.running=true;
+  if(s.el)return;
+  if(!TR[k].xf){const src=ac.createBufferSource();src.buffer=s.buf;src.loop=true;src.connect(s.gain);src.start();return}
+  const xf=TR[k].xf,d=s.buf.duration;let t=ac.currentTime+.05;
+  const sched=()=>{while(t<ac.currentTime+5){const src=ac.createBufferSource(),g=ac.createGain();src.buffer=s.buf;src.connect(g);g.connect(s.gain);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+xf);g.gain.setValueAtTime(1,t+d-xf);g.gain.linearRampToValueAtTime(0,t+d);src.start(t);src.stop(t+d+.05);t+=d-xf}};
+  sched();setInterval(()=>{if(ac.state==="running")sched()},1000)}
+ function load(k){const s=st[k];if(s.loading)return;s.loading=true;
+  if(AC){s.gain=ac.createGain();s.gain.gain.value=0;s.gain.connect(master)}
+  const fallback=()=>{// pages opened from a file can't fetch: a plain looping <audio> instead
+   const a=new Audio(TR[k].src);a.loop=true;a.volume=0;s.el=a;if(s.gain){s.gain.disconnect();s.gain=null}update()};
+  if(!AC||location.protocol==="file:")return fallback();
+  fetch(TR[k].src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(buf=>{s.buf=buf;run(k)}).catch(fallback)}
+ function fade(k,to,sec){const s=st[k];
+  if(s.gain){const g=s.gain.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+sec)}
+  if(s.el){const a=s.el;cancelAnimationFrame(s.raf);if(document.hidden&&!to){a.pause();return}if(to&&a.paused)a.play().catch(()=>{});
+   const v0=a.volume,t0=performance.now(),step=now=>{const u=clamp((now-t0)/(sec*1000));a.volume=v0+(to-v0)*u;if(u<1)s.raf=requestAnimationFrame(step);else if(!to)a.pause()};s.raf=requestAnimationFrame(step)}}
+ function update(){if(!started)return;let any=false;
+  for(const k in TR){const w=want(k);any=any||w;if(w)load(k);if(st[k].gain||st[k].el)fade(k,w?TR[k].vol:0,w?1.6:.8)}
+  clearTimeout(susT);if(ac){if(any&&ac.state==="suspended")ac.resume();if(!any)susT=setTimeout(()=>{if(ac.state==="running")ac.suspend()},1000)}}
+ function start(){if(started)return;started=true;if(AC){ac=new AC();master=ac.createGain();master.connect(ac.destination)}update()}
+ function render(){const b=$("sndBtn");b.setAttribute("aria-pressed",on);b.title=on?"Sound on: tap to mute":"Sound off: tap to play music";b.querySelector("span").textContent=on?"On":"Off"}
+ $("sndBtn").onclick=()=>{on=!on;store.set("hh.sound",on);render();start();update()};
+ ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,start,{once:true,capture:true}));
+ document.addEventListener("visibilitychange",update);render();
+ return{update}})();
 const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.className="wx";cv.setAttribute("aria-hidden","true");sheet.insertBefore(cv,$("boxes"));
  const c=cv.getContext("2d");let P=[],raf=0,last=0,k=1;
  const size=()=>{const dpr=Math.min(2,devicePixelRatio||1),w=sheet.clientWidth;if(!w)return;cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr);k=w*dpr/W};
@@ -1209,7 +1246,7 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
     c.beginPath();c.moveTo(p.x-p.l*SL*f0,p.y-p.l*f0);c.lineTo(p.x-p.l*SL*f1,p.y-p.l*f1);c.stroke()}}
   c.globalAlpha=1;if(!on)P=P.filter(p=>p.ring||p.y>0);
   raf=on||P.length?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
- const kick=()=>{if(!raf&&want()){last=0;raf=requestAnimationFrame(loop)}};
+ const kick=()=>{SND.update();if(!raf&&want()){last=0;raf=requestAnimationFrame(loop)}};
  document.addEventListener("visibilitychange",kick);
  return{kick}})();
 const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
