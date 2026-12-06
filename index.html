@@ -61,6 +61,8 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .shareReward.got{background:#e8f7ef;border-left-color:#3d9a6a}
 .day b{display:block;font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.15}
 .day span{font-size:13px;color:var(--mute);font-weight:700}
+/* eight scrolls: four compact columns on wide screens, so the picker still fits a laptop screen without scrolling */
+@media(min-width:900px){.days{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}.day{padding:8px 9px;gap:8px}.day .hanko{font-size:24px}.day.locked .hanko{font-size:18px}.day b{font-size:15px}.day span{display:block;font-size:12px;line-height:1.25}}
 .heroScroll{max-width:400px;margin:auto;width:100%}
 .note{font-size:13px;color:var(--mute);margin-top:22px}
 
@@ -140,6 +142,9 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .current{min-height:48px;font:700 28px/48px "Shippori Mincho",serif;letter-spacing:.14em;text-transform:uppercase}
 .current.bad{animation:shake .35s;color:var(--red)}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* thunder: the whole play screen trembles for a moment after a lightning flash */
+#play.thunder{animation:thunder .9s cubic-bezier(.3,.6,.4,1)}
+@keyframes thunder{8%{transform:translate(-4px,2px)}16%{transform:translate(5px,-2px)}26%{transform:translate(-4px,-1px)}38%{transform:translate(3px,2px)}52%{transform:translate(-2px,0)}68%{transform:translate(1px,-1px)}}
 .wheel{position:relative;width:min(280px,76vw);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .wheel::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px solid var(--line);background:radial-gradient(#fffaf0,#f1e8d5)}
 .wheel>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
@@ -290,7 +295,7 @@ body.coloring .sheet{cursor:crosshair}
  .poemCard,.wheelCard{min-height:0;overflow:hidden}
  .poemCard{display:flex;flex-direction:column}
  .poem{font-size:clamp(15px,1.35vw,19px)}
- .wordList{flex:1;height:auto;min-height:56px}
+ .wordPanel{flex:1;min-height:0}
  .wheelCard{justify-content:center;gap:6px}
  .wheel{width:min(100%,calc(100dvh - 410px),340px)}
  .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:340px}
@@ -302,8 +307,7 @@ body.coloring .sheet{cursor:crosshair}
 @media(max-width:860px){
  .play{grid-template-columns:minmax(0,1fr);grid-template-areas:"poem" "scroll" "wheel"}
  .scrollHolder{width:min(100%,calc(46vh * .75 + 32px))}
- .legend{display:none}
- .wordList{height:108px}
+ .wordPanel{max-height:260px}
  .hero,.end,.menu{grid-template-columns:minmax(0,1fr)}
  .menu{min-height:0;gap:18px}
  .heroScroll{max-width:300px}
@@ -316,13 +320,11 @@ body.coloring .sheet{cursor:crosshair}
  body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
  body[data-view=play] main{padding:0 12px 8px}
  .play{--pw:clamp(140px,min(calc((100dvh - 380px) * .75),calc(100vw - 210px)),520px);grid-template-columns:var(--pw) minmax(0,1fr);
-  grid-template-areas:"head head" "poem poem" "scroll cur" "scroll wheel" "scroll toast" "ctl ctl" "next next" "words words";
-  grid-template-rows:auto auto auto auto auto auto auto minmax(0,1fr);height:calc(100dvh - 66px);gap:6px 10px;align-items:center}
- .poemCard,.wheelCard{display:contents}
- .roundHead{grid-area:head;margin:0}
- .roundHead h2{font-size:17px}.roundHead .sub{display:none}
- .poem{grid-area:poem;font-size:14px;line-height:1.75;padding:4px 8px}
- .legend,.wordsHead,.wordList{display:none}
+  grid-template-areas:"poem poem" "scroll cur" "scroll wheel" "scroll toast" "ctl ctl" "next next" "words words";
+  grid-template-rows:auto auto auto auto auto auto minmax(0,1fr);height:calc(100dvh - 66px);gap:6px 10px;align-items:center}
+ .poemCard,.wheelCard,.wordPanel{display:contents}
+ .wordPanel .poem{grid-area:poem;font-size:14px;line-height:1.75;padding:4px 8px;background:#fffaf0;border:1px solid var(--line);border-radius:6px}
+ .wordsHead,.wordList{display:none}
  .play .scrollCol{grid-area:scroll;gap:6px;align-self:start}
  .play .scrollHolder,.play .progress{width:100%}
  .play .scroll{padding:8px 8px 9px}
@@ -395,7 +397,7 @@ body.coloring .sheet{cursor:crosshair}
 }
 /* taller phones: the spare space at the bottom shows the words found so far */
 @media(max-width:860px) and (min-height:700px){
- .play .wordList{display:block;grid-area:words;height:auto;min-height:0;align-self:stretch;margin-top:4px}
+ .play .wordList{display:block;grid-area:words;height:auto;min-height:0;align-self:stretch;margin-top:4px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:#fffaf0;padding:6px 8px}
 }
 /* short phones: only the current line of the poem shows */
 @media(max-width:860px) and (max-height:620px){
@@ -421,6 +423,34 @@ body.coloring .sheet{cursor:crosshair}
  #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 }
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
+.tutLink{margin:10px 0 0;font-size:15px;color:var(--ink2)}.tutLink button{font-weight:700;color:var(--red2);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+/* play: the poem and the words made share one scrolling panel */
+.wordPanel{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
+.wordPanel .poem{background:none;border:0;border-radius:0;padding:0}
+.wordPanel .wordsHead{margin:10px 0 6px;height:auto;line-height:1.3;border-top:1px dashed var(--line);padding-top:8px}
+.wordPanel .wordList{height:auto;overflow:visible;border:0;background:none;padding:0}
+/* the scroll's name floats over the painting at the start, then drifts up and away */
+.intro{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center;opacity:0}
+.intro .hanko{font-size:46px}
+.intro b{font:400 clamp(34px,4.4vw,52px)/1.1 "Yuji Boku",serif;color:var(--ink);text-shadow:0 0 18px #fffaf0,0 0 6px #fffaf0}
+.intro span{font:700 14px/1.3 "Zen Kaku Gothic New",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-shadow:0 0 8px #fffaf0}
+.intro.on{animation:introFloat 3.4s ease both}
+@keyframes introFloat{0%{opacity:0;transform:translateY(14px)}16%,64%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-46px)}}
+@media(prefers-reduced-motion:reduce){.intro.on{animation:none!important;opacity:0}}
+.menuPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menuPair .btn{padding:6px 16px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.2}.menuPair .btn small{margin:0;padding:0}
+/* tutorial: a lit ring around the part being explained (the rest of the page dims) and a coach bubble beside it */
+.coachRing{position:fixed;z-index:70;pointer-events:none;border-radius:12px;box-shadow:0 0 0 3px #e9b44c,0 0 0 9999px #1b1a1757;transition:left .35s,top .35s,width .35s,height .35s,box-shadow .35s}
+.coachRing.light{box-shadow:0 0 0 3px #e9b44c,0 0 0 9999px #1b1a1726}
+.coachRing.none{box-shadow:0 0 0 9999px #1b1a1766}
+.coachBox{position:fixed;z-index:71;width:min(340px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:8px;padding:14px 16px 12px;box-shadow:0 14px 34px #2a201540;transition:left .35s,top .35s,opacity .2s}
+.coachBox h3{font-size:19px;margin:0 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.coachBox h3 small{font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mute);white-space:nowrap}
+.coachBox p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}.coachBox p b{color:var(--ink)}
+.coachBox .todo{margin-top:8px;font-weight:700;color:var(--red2);font-size:14px}
+.coachBox .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.coachBox .btn{min-height:38px;padding:0 14px}
+.coachBox .skip{font-size:13px;color:var(--mute);text-decoration:underline;min-height:32px}
+.coachRing.gone,.coachBox.gone{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -448,7 +478,7 @@ body.coloring .sheet{cursor:crosshair}
       <p class="tagline">Find the words. Paint the tree. Unveil the poem.</p>
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
-        <button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button>
+        <div class="menuPair"><button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button><button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button></div>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
         <button class="btn ghost big" data-go="gallery">My scrolls<small id="mGal"></small></button>
         <button class="btn ghost big" data-go="garden">My garden<small id="mGar"></small></button>
@@ -459,6 +489,7 @@ body.coloring .sheet{cursor:crosshair}
         <p>Every word grows a new branch, and the way you swipe is the way it grows: from the first letter to the last, up, sideways or down. Swiping down while the roots are growing spreads them along the ground. The letter boxes on the tree are words of the poem: find one and a branch grows out to it and bursts into bloom.</p>
         <p>Words fill the ink bar, and the tree climbs from its roots to its branches and crown. Every 5 words earn a Hint (a letter) and every 10 a Definition (a clue); each hidden word earns the paint brush, to colour your flowers. Find enough hidden words and the haiku is written onto your scroll.</p>
       </details>
+      <p class="tutLink">New here? <button id="mTut2">Take the guided tutorial →</button></p>
     </div>
     <div class="heroScroll"><div class="scroll"><div class="sheet" id="menuSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
   </div>
@@ -483,11 +514,11 @@ body.coloring .sheet{cursor:crosshair}
 <section class="view" id="play">
   <div class="play">
     <div class="card poemCard">
-      <div class="roundHead"><div><h2 id="rTitle"></h2><div class="sub" id="rSub"></div></div><div class="dots" id="dots"></div></div>
-      <div class="poem" id="poem" aria-label="Hidden haiku"></div>
-      <p class="legend">Misty words are still hidden. Red dashes mark the words in the boxes on the tree.</p>
-      <div class="wordsHead"><h3>Your words</h3><span id="wordCount"></span></div>
-      <div class="wordList" id="wordList" aria-label="Words you have made"></div>
+      <div class="wordPanel" id="wordPanel">
+        <div class="poem" id="poem" aria-label="Hidden haiku"></div>
+        <div class="wordsHead"><span id="wordCount"></span></div>
+        <div class="wordList" id="wordList" aria-label="Words you have made"></div>
+      </div>
     </div>
     <div class="card wheelCard">
       <div class="current" id="current" aria-live="polite">&nbsp;</div>
@@ -507,13 +538,13 @@ body.coloring .sheet{cursor:crosshair}
         <button class="btn red" id="doneC">Done</button>
       </div>
       <div class="nextSlot">
-        <p class="small muted" id="helpLine">Swipe across letters, or tap them and press Enter. Typing works too.</p>
+        <p class="small muted" id="helpLine"></p>
         <button class="btn red" id="nextBtn" hidden>Finish the scroll →</button>
       </div>
     </div>
     <div class="scrollCol" id="playScrollCol">
       <div class="scrollHolder" id="scrollHolder">
-        <div class="scroll" id="scroll"><div class="sheet" id="sheet"><canvas class="paper"></canvas><canvas class="ink"></canvas><div class="boxes" id="boxes"></div></div></div>
+        <div class="scroll" id="scroll"><div class="sheet" id="sheet"><canvas class="paper"></canvas><canvas class="ink"></canvas><div class="boxes" id="boxes"></div><div class="intro" id="intro" aria-live="polite"></div></div></div>
       </div>
       <div class="progress" id="progress">
         <div class="barRow"><span id="barLabel">Ink</span><span id="barPct">0/6</span></div>
@@ -591,16 +622,22 @@ body.coloring .sheet{cursor:crosshair}
 </section>
 </main>
 
+<div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
+<div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
+ <div class="row"><button class="skip" id="coachSkip">Leave tutorial</button><button class="btn red" id="coachNext">Next</button></div></div>
 <script>
 {
 /* ================= content ================= */
 /*DATA*/
 const DAYS=[
- {"id":"plum","season":"Early Spring","kanji":"梅","species":"plum","seed":1187,"lines":["old snow on the plum","a lone bird sings down the lane","new blossoms come slow"],"letters":"DELNOSW","keys":["old","snow","lone","down","new","slow"],"defs":{"old":"Having lived or existed for a long time; not young or new.","snow":"Soft white flakes of frozen water that fall from the winter sky.","lone":"On its own; the only one there.","down":"Toward a lower place; from above to below.","new":"Just made, begun or seen for the first time.","slow":"Not quick; taking a long time."},words:["del","den","dew","doe","dol","don","dos","dow","eld","els","end","ens","eon","led","low","new","nod","nos","now","ode","ods","oes","old","ole","one","ons","ose","owe","owl","own","sel","sen","sew","sod","sol","son","sow","wed","wen","woe","won","wos","dels","dens","dews","does","dole","dols","done","dons","dose","down","dows","elds","ends","enol","enow","eons","lend","leno","lens","lewd","lode","lone","lose","lowe","lown","lows","news","node","nods","noel","noes","nose","nows","odes","olds","oles","ones","owed","owes","owls","owns","owse","send","sewn","sled","slew","sloe","slow","sned","snow","sold","sole","sone","sown","weds","weld","wend","wens","woes","wold","wons","doles","dowel","downs","dowse","endow","enols","enows","lends","lenos","loden","lodes","lowed","lowes","lowse","nodes","noels","nosed","olden","owned","owsen","soled","sonde","sowed","welds","wends","wolds","dowels","endows","lodens","slowed","snowed"]},
- {"id":"wisteria","season":"Early Summer","kanji":"藤","species":"wisteria","seed":4421,"lines":["a heron at rest","purple tassels sway on stone","others drift to shore"],"letters":"EHNORST","keys":["heron","rest","stone","others","shore"],"defs":{"heron":"A tall wading bird with long legs, a long neck and a spear-like bill.","rest":"To lie still and be at ease; to stop moving or working.","stone":"A small, hard piece of rock.","others":"The rest of them; different ones from those already named.","shore":"The land along the edge of a sea or lake."},words:["ens","eon","ern","ers","eth","hen","her","hes","het","hoe","hon","hot","net","noh","nor","nos","not","nth","oes","ohs","one","ons","ore","ors","ort","ose","res","ret","rho","roe","rot","sen","ser","set","she","son","sot","ten","the","tho","toe","ton","tor","eons","erns","eros","erst","eths","hens","hent","hern","hero","hers","hest","hets","hoer","hoes","hone","hons","horn","hose","host","hots","nest","nets","noes","nose","nosh","note","ones","ores","orts","rent","resh","rest","rets","rhos","roes","rose","rote","rots","sent","shoe","shot","snot","sone","sore","sorn","sort","soth","tens","tern","then","thro","toes","tone","tons","tore","torn","tors","tosh","ethos","hents","herns","heron","heros","hoers","honer","hones","horns","horse","horst","hosen","nerts","north","noter","notes","onset","other","rents","roset","rotes","senor","seton","shent","shoer","shone","shore","shorn","short","shote","snore","snort","steno","stern","stone","store","tenor","terns","thens","thorn","those","throe","toner","tones","tores","torse","trone","ethnos","herons","honers","honest","hornet","horste","nestor","norths","nosher","noters","nother","others","reshot","senhor","stoner","tenors","tensor","thorns","throes","throne","toners","trones","hornets","shorten","thrones"]},
+ {"id":"plum","season":"Early Spring","kanji":"梅","species":"plum","seed":1187,"weather":"pollen","lines":["old snow on the plum","a lone bird sings down the lane","new blossoms come slow"],"letters":"DELNOSW","keys":["old","snow","lone","down","new","slow"],"defs":{"old":"Having lived or existed for a long time; not young or new.","snow":"Soft white flakes of frozen water that fall from the winter sky.","lone":"On its own; the only one there.","down":"Toward a lower place; from above to below.","new":"Just made, begun or seen for the first time.","slow":"Not quick; taking a long time."},words:["del","den","dew","doe","dol","don","dos","dow","eld","els","end","ens","eon","led","low","new","nod","nos","now","ode","ods","oes","old","ole","one","ons","ose","owe","owl","own","sel","sen","sew","sod","sol","son","sow","wed","wen","woe","won","wos","dels","dens","dews","does","dole","dols","done","dons","dose","down","dows","elds","ends","enol","enow","eons","lend","leno","lens","lewd","lode","lone","lose","lowe","lown","lows","news","node","nods","noel","noes","nose","nows","odes","olds","oles","ones","owed","owes","owls","owns","owse","send","sewn","sled","slew","sloe","slow","sned","snow","sold","sole","sone","sown","weds","weld","wend","wens","woes","wold","wons","doles","dowel","downs","dowse","endow","enols","enows","lends","lenos","loden","lodes","lowed","lowes","lowse","nodes","noels","nosed","olden","owned","owsen","soled","sonde","sowed","welds","wends","wolds","dowels","endows","lodens","slowed","snowed"]},
+ {"id":"wisteria","season":"Early Summer","kanji":"藤","species":"wisteria","seed":4421,"weather":"pollen","lines":["a heron at rest","purple tassels sway on stone","others drift to shore"],"letters":"EHNORST","keys":["heron","rest","stone","others","shore"],"defs":{"heron":"A tall wading bird with long legs, a long neck and a spear-like bill.","rest":"To lie still and be at ease; to stop moving or working.","stone":"A small, hard piece of rock.","others":"The rest of them; different ones from those already named.","shore":"The land along the edge of a sea or lake."},words:["ens","eon","ern","ers","eth","hen","her","hes","het","hoe","hon","hot","net","noh","nor","nos","not","nth","oes","ohs","one","ons","ore","ors","ort","ose","res","ret","rho","roe","rot","sen","ser","set","she","son","sot","ten","the","tho","toe","ton","tor","eons","erns","eros","erst","eths","hens","hent","hern","hero","hers","hest","hets","hoer","hoes","hone","hons","horn","hose","host","hots","nest","nets","noes","nose","nosh","note","ones","ores","orts","rent","resh","rest","rets","rhos","roes","rose","rote","rots","sent","shoe","shot","snot","sone","sore","sorn","sort","soth","tens","tern","then","thro","toes","tone","tons","tore","torn","tors","tosh","ethos","hents","herns","heron","heros","hoers","honer","hones","horns","horse","horst","hosen","nerts","north","noter","notes","onset","other","rents","roset","rotes","senor","seton","shent","shoer","shone","shore","shorn","short","shote","snore","snort","steno","stern","stone","store","tenor","terns","thens","thorn","those","throe","toner","tones","tores","torse","trone","ethnos","herons","honers","honest","hornet","horste","nestor","norths","nosher","noters","nother","others","reshot","senhor","stoner","tenors","tensor","thorns","throes","throne","toners","trones","hornets","shorten","thrones"]},
  {"id":"maple","season":"Late Autumn","kanji":"楓","species":"maple","seed":9073,"lines":["the glen turns golden","one long song of geese is gone","maple leaves, all done"],"letters":"DEGLNOS","keys":["glen","golden","long","song","gone","done"],"defs":{"glen":"A narrow, quiet valley among hills.","golden":"Shining with the deep yellow colour of gold.","long":"Lasting a great while, or reaching far from end to end.","song":"A short piece of music with words, to be sung.","gone":"Departed; no longer here.","done":"Finished; complete."},words:["del","den","doe","dog","dol","don","dos","ego","eld","els","end","eng","ens","eon","ged","gel","gen","god","led","leg","log","nod","nog","nos","ode","ods","oes","old","ole","one","ons","ose","seg","sel","sen","sod","sol","son","dels","dens","does","doge","dogs","dole","dols","done","dong","dons","dose","egos","elds","ends","engs","enol","eons","geds","geld","gels","gens","gled","glen","gods","goes","gold","gone","legs","lend","leno","lens","lode","loge","logs","lone","long","lose","node","nods","noel","noes","nogs","nose","odes","ogle","olds","oles","ones","sego","send","sled","sloe","slog","sned","snog","sold","sole","sone","song","doges","doles","dongs","enols","gelds","gleds","glens","golds","lends","lenos","loden","lodes","lodge","loges","longe","longs","nodes","noels","nosed","ogled","ogles","olden","segno","soled","sonde","golden","lodens","lodges","longed","longes"]},
  {"id":"willow","season":"Rainy Season","kanji":"雨","species":"willow","seed":6203,"weather":"rain","lines":["rain on the old road","each drop and drip from the leaves","drain into the pond"],"letters":"ADINOPR","keys":["rain","road","drop","drip","drain","pond"],"defs":{"rain":"Water falling in drops from the clouds.","road":"A wide way for travelling from place to place.","drop":"A tiny round bead of liquid, like a single bit of rain.","drip":"To fall in small drops, one after another.","drain":"To flow away, or to let water run off.","pond":"A small, still body of water, smaller than a lake."},words:["ado","aid","ain","air","and","ani","dap","din","dip","don","dor","ion","nap","nip","nod","nor","oar","ora","pad","pan","par","pia","pin","pod","poi","pro","rad","ran","rap","ria","rid","rin","rip","rod","airn","apod","arid","darn","dona","dopa","dorp","drip","drop","inro","iron","naoi","nard","nipa","nodi","noir","nori","orad","padi","paid","pain","pair","pard","pian","pina","pion","pirn","pond","prao","proa","prod","raid","rain","rand","rani","rind","road","roan","adorn","apron","aroid","danio","dinar","drain","nadir","noria","orpin","padri","pardi","piano","podia","poind","prion","radio","radon","ranid","rapid","inroad","ordain","pardon","padroni","poniard"]},
- {"id":"winter","season":"Deep Winter","kanji":"雪","species":"plum","seed":7741,"bonus":true,"lines":["white winter morning","a wren on the thin plum twig","then a first blossom"],"letters":"EHINRTW","keys":["white","winter","wren","thin","then"],"defs":{"white":"The colour of fresh snow or milk.","winter":"The coldest season of the year, between autumn and spring.","wren":"A tiny brown songbird with a short tail that often points up.","thin":"Narrow and slender; not thick.","then":"After that; next in time."},words:["ern","eth","hen","her","het","hew","hie","hin","hit","ire","net","new","nit","nth","rei","ret","rin","ten","tew","the","tie","tin","wen","wet","win","wit","heir","hent","hern","hewn","hint","hire","newt","nite","rein","rent","rite","tern","then","thew","thin","thir","tier","tine","tire","twin","weir","went","wert","when","whet","whin","whir","whit","wine","wire","wite","with","wren","writ","inert","inter","ither","niter","nitre","rewin","thein","their","thine","threw","trine","twier","twine","whine","white","withe","write","hinter","twiner","whiner","whiten","whiter","winter","wither","writhe","writhen"]}
+ {"id":"persimmon","season":"First Frost","kanji":"柿","species":"persimmon","seed":5309,"lines":["frost on the forest","short days, persimmons turn soft","others feed the crows"],"letters":"EFHORST","keys":["frost","forest","short","soft","others"],"defs":{"frost":"A thin white coat of ice crystals that forms on cold, still nights.","forest":"A large area thick with trees.","short":"Not long; lasting only a little while.","soft":"Not hard or firm; giving way gently when pressed.","others":"The rest of them; different ones from those already named."},words:["efs","eft","ers","eth","feh","fer","fet","foe","foh","for","fro","her","hes","het","hoe","hot","oes","oft","ohs","ore","ors","ort","ose","ref","res","ret","rho","roe","rot","ser","set","she","sot","the","tho","toe","tor","efts","eros","erst","eths","fehs","fets","foes","fore","fort","fret","froe","heft","hero","hers","hest","hets","hoer","hoes","hose","host","hots","ores","orts","refs","reft","resh","rest","rets","rhos","roes","rose","rote","rots","serf","shoe","shot","soft","sore","sort","soth","thro","toes","tore","tors","tosh","tref","ethos","fetor","fores","forte","forth","forts","fresh","frets","froes","frosh","frost","froth","hefts","heros","hoers","horse","horst","ofter","other","roset","rotes","shoer","shore","short","shote","store","those","throe","tores","torse","fetors","forest","fortes","foster","froths","horste","others","reshot","softer","throes"]},
+ {"id":"camellia","season":"Late Winter","kanji":"椿","species":"camellia","seed":2687,"weather":"snow","lines":["red in the old snow","a camellia, held low,","then lets go, still whole"],"letters":"DEHLORW","keys":["red","old","held","low","whole"],"defs":{"red":"The colour of blood or ripe cherries.","old":"Having lived or existed for a long time; not young or new.","held":"Kept or carried, as in a hand.","low":"Close to the ground; not high.","whole":"In one piece; not broken or missing any part."},words:["del","dew","doe","dol","dor","dow","edh","eld","her","hew","hod","hoe","how","led","low","ode","old","ole","ore","owe","owl","red","rho","rod","roe","row","wed","who","woe","dhow","doer","dole","dore","drew","held","helo","herd","herl","hero","hoed","hoer","hold","hole","howe","howl","lehr","lewd","lode","lord","lore","lowe","ohed","orle","owed","redo","rode","role","weld","wold","word","wore","dhole","dowel","dower","holed","horde","lowed","lower","older","rowed","rowel","whole","whorl","world","holder","howled","howler","weldor","whorled"]},
+ {"id":"palm","season":"High Summer","kanji":"椰","species":"palm","seed":8123,"weather":"pollen","lines":["the last light is pale","one palm leans out past the reef","salt wind in its fronds"],"letters":"AELMPST","keys":["last","pale","palm","past","salt"],"defs":{"last":"Coming at the very end, after all the others.","pale":"Light in colour, with little brightness or depth.","palm":"A tall tree with no branches and a crown of large leaves at the top.","past":"Going beyond; by and on the far side of.","salt":"The white grains of the sea that give food a sharp taste."},words:["ale","alp","als","alt","amp","ape","apt","asp","ate","eat","elm","els","ems","eta","lam","lap","las","lat","lea","let","mae","map","mas","mat","mel","met","pal","pam","pas","pat","pea","pes","pet","sae","sal","sap","sat","sea","sel","set","spa","tae","tam","tap","tas","tea","tel","ales","alme","alms","alps","alts","amps","apes","apse","ates","east","eats","elms","etas","lame","lamp","lams","laps","lase","last","late","lats","leap","leas","lept","lest","lets","maes","male","malt","maps","mast","mate","mats","meal","meat","mels","melt","mesa","meta","pale","palm","pals","pams","pase","past","pate","pats","peal","peas","peat","pelt","pest","pets","plat","plea","sale","salp","salt","same","samp","sate","seal","seam","seat","sept","seta","slam","slap","slat","spae","spat","stem","step","tael","tale","tame","tamp","tams","tape","taps","teal","team","teas","tela","tels","temp","tepa","almes","ample","lames","lamps","lapse","leaps","leapt","least","lepta","males","malts","maple","mates","meals","meats","melts","metal","pales","palet","palms","paste","pates","peals","peats","pelts","petal","plasm","plate","plats","pleas","pleat","psalm","salep","satem","sepal","septa","setal","slate","slept","smalt","smelt","spale","spate","spelt","splat","stale","stamp","steal","steam","stela","taels","tales","tames","tamps","tapes","teals","teams","temps","tepal","tepas","tesla","lamest","maples","metals","palest","palets","pastel","petals","plates","pleats","samlet","sample","septal","staple","tepals","amplest"]},
+ {"id":"winter","season":"Deep Winter","kanji":"雪","species":"plum","seed":7741,"weather":"snow","bonus":true,"lines":["white winter morning","a wren on the thin plum twig","then a first blossom"],"letters":"EHINRTW","keys":["white","winter","wren","thin","then"],"defs":{"white":"The colour of fresh snow or milk.","winter":"The coldest season of the year, between autumn and spring.","wren":"A tiny brown songbird with a short tail that often points up.","thin":"Narrow and slender; not thick.","then":"After that; next in time."},words:["ern","eth","hen","her","het","hew","hie","hin","hit","ire","net","new","nit","nth","rei","ret","rin","ten","tew","the","tie","tin","wen","wet","win","wit","heir","hent","hern","hewn","hint","hire","newt","nite","rein","rent","rite","tern","then","thew","thin","thir","tier","tine","tire","twin","weir","went","wert","when","whet","whin","whir","whit","wine","wire","wite","with","wren","writ","inert","inter","ither","niter","nitre","rewin","thein","their","thine","threw","trine","twier","twine","whine","white","withe","write","hinter","twiner","whiner","whiten","whiter","winter","wither","writhe","writhen"]}
 ];
 /*END*/
 const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then the Finish button; the full haiku is unveiled once two thirds of the hidden words are found
@@ -608,13 +645,18 @@ const TIERS=[{name:"Roots"},{name:"Branches"},{name:"Crown"}];
 const NUMW=["No","One","Two","Three","Four","Five","Six"];
 const totalKeys=d=>d.keys.length;
 const revealAt=d=>Math.ceil(totalKeys(d)*REVEAL_SHARE);
-const EMOJI={plum:"🌸",wisteria:"🪻",maple:"🍁",willow:"🌿"};
-const NAMES={plum:"Plum",wisteria:"Wisteria",maple:"Maple",willow:"Willow"};
+const EMOJI={plum:"🌸",wisteria:"🪻",maple:"🍁",willow:"🌿",persimmon:"🍊",camellia:"🌺",palm:"🌴"};
+const NAMES={plum:"Plum",wisteria:"Wisteria",maple:"Maple",willow:"Willow",persimmon:"Persimmon",camellia:"Camellia",palm:"Palm"};
 const PAL={
  plum:{light:"#fff0f3",base:"#f07fa2",deep:"#c8325f",bud:"#a81d48"},
  wisteria:{light:"#f3ecfd",base:"#b08ce8",deep:"#5f37a8",bud:"#4b2a8a"},
  maple:{cols:["#d7322a","#e8551f","#f08a1c","#f3b21d","#b81d2a"]},
- willow:{light:"#eef6d4",base:"#8fc24c",deep:"#3e7a2a",bud:"#2f5e1f"}};
+ willow:{light:"#eef6d4",base:"#8fc24c",deep:"#3e7a2a",bud:"#2f5e1f"},
+ persimmon:{light:"#ffe6b8",base:"#f3922a",deep:"#c4521a",bud:"#8a3a10"},
+ camellia:{light:"#ffd9dc",base:"#dd2a3c",deep:"#97101f",bud:"#5e0c16"},
+ palm:{light:"#dcefb4",base:"#6fa83e",deep:"#2f6a2a",bud:"#244f20"},
+ date:{light:"#ffe2a6",base:"#e39a2d",deep:"#a3561b",bud:"#6e3510"}};
+const LEAF_D=["#21452a","#2c5a33","#1a3a22","#3a6b3c"],AUTUMN=["#d9731f","#c4521a","#e8a03a","#a8431a"];
 const INK=["#141210","#1d1a16","#26221d","#322d26","#433d34"], INK_L=["#5f594f","#726b60","#878074"], GREEN=["#3d7a37","#56963f","#2c5e2a","#6f9f45"];
 
 /* ================= helpers ================= */
@@ -670,6 +712,15 @@ function prep(op){
   const by=Math.max(...lobes.map(l=>l.y+l.r*.55)),L=op.s*1.12,cu=r()<.5?-1:1,ex=cu*L/2;
   const base=[[-cu*L/2,by+J(1.5)],[-cu*L/6,by+1.5],[cu*L/6,by+J(1.5)],[ex,by],[ex+cu*8,by-5],[ex+cu*3,by-11],[ex-cu*3,by-7]];
   p={lobes,base:sub(base,4.2,.3,.78,.05)};
+ }else if(op.k==="fu"){
+  // a round fruit: a few dry rim strokes around a soft colour body, and a four-leaf calyx on persimmons
+  p={rim:Array.from({length:3},()=>({a:r()*6.3,l:2+r()*2.2,w:.6+r()*.7})),cal:[0,1,2,3].map(i=>i*1.571+.4+J(.25)),hl:J(.3)};
+ }else if(op.k==="fr"){
+  // a palm frond: leaflets along both sides of the rib, long in the middle and short at the ends
+  const P=catmull(op.pts,3),n=P.length,L=[0];for(let i=1;i<n;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const tot=L[n-1]||1,m=Math.max(6,Math.round(tot/(5.5*Math.sqrt(op.fs||1)))),lf=[];
+  for(let j=0;j<m;j++){const v=(j+.5)/m;for(const sd of[-1,1])lf.push({v,sd,a:sd*(.55+r()*.35)+J(.08),l:(10+26*Math.sin(Math.PI*Math.pow(v,.8)))*(.8+r()*.35),c:r()})}
+  p={P,L,tot,lf};
  }else if(op.k==="rain"){
   p={st:Array.from({length:op.n},()=>{const y=24+r()*700,l=26+r()*50;return{x:20+r()*560,y,l,w:.55+r()*.85,a:.2+r()*.28,end:y+l>738?"pool":r()<.4?"dots":""}})};
  }else if(op.k==="dots"){
@@ -699,6 +750,7 @@ function drawStroke(c,op,t0,t1){
 // elements drawn when their threshold falls in (t0,t1]
 const due=(th,t0,t1)=>th>t0&&th<=t1;
 function drawBlossom(c,op,t0,t1){
+ if(op.sp==="camellia")return drawCamellia(c,op,t0,t1);
  const p=prep(op),pal=op.pal||PAL[op.sp];c.save();c.translate(op.x,op.y);c.rotate(op.rot);c.scale(1,op.sq);
  if(op.bud){if(due(1,t0,t1)){const g=c.createRadialGradient(-op.s*.15,-op.s*.2,0,0,0,op.s*.55);g.addColorStop(0,pal.base);g.addColorStop(1,pal.bud);c.fillStyle=g;c.globalAlpha=.95;c.beginPath();c.ellipse(0,0,op.s*.45,op.s*.52,0,0,7);c.fill();c.globalAlpha=.8;c.fillStyle="#2b2219";c.beginPath();c.ellipse(-op.s*.2,op.s*.42,op.s*.16,op.s*.1,.5,0,7);c.ellipse(op.s*.2,op.s*.42,op.s*.16,op.s*.1,-.5,0,7);c.fill()}c.restore();c.globalAlpha=1;return}
  const s=op.s;const g=c.createRadialGradient(0,0,0,0,0,s*1.1);g.addColorStop(0,pal.light);g.addColorStop(.42,pal.light);g.addColorStop(.75,pal.base);g.addColorStop(1,pal.deep);
@@ -747,6 +799,40 @@ function drawSeal(c,op,t0,t1){
  c.restore();c.globalAlpha=1;c.textAlign="start";
 }
 const wlAt=(p,v)=>polyAt(p.pts,v);
+// a round fruit (persimmons, dates): brushed from its stem down, then the colour, the ink rim and the calyx
+function drawFruit(c,op,t0,t1){
+ const p=prep(op),pal=op.pal||PAL[op.sp]||PAL.persimmon,s=op.s,sq=op.sq||1;c.save();c.translate(op.x,op.y);
+ if(due(.12,t0,t1)&&op.stem){c.globalAlpha=.85;c.strokeStyle="#3b2a1c";c.lineWidth=Math.max(.8,s*.09);c.lineCap="round";c.beginPath();c.moveTo(op.stem[0],op.stem[1]);c.quadraticCurveTo(op.stem[0]*.4,op.stem[1]*.3-s*.2,0,-s*.85*sq);c.stroke()}
+ if(due(.55,t0,t1)){const g=c.createRadialGradient(-s*.32,-s*.38*sq,s*.05,0,0,s*1.05);g.addColorStop(0,pal.light);g.addColorStop(.35,pal.base);g.addColorStop(1,pal.deep);
+  c.globalAlpha=.95;c.fillStyle=g;c.beginPath();c.ellipse(0,0,s,s*sq,p.hl,0,7);c.fill();
+  c.globalAlpha=.4;c.fillStyle="#fff8ea";c.beginPath();c.ellipse(-s*.38,-s*.4*sq,s*.2,s*.11,-.6,0,7);c.fill()}
+ if(due(.8,t0,t1)){c.strokeStyle=pal.bud;c.lineCap="round";p.rim.forEach(rm=>{c.globalAlpha=.55;c.lineWidth=rm.w*Math.max(1,s/14);c.beginPath();c.ellipse(0,0,s*.98,s*.98*sq,p.hl,rm.a,rm.a+rm.l);c.stroke()})}
+ if(due(1,t0,t1)){if(op.cal){c.globalAlpha=.9;c.fillStyle="#3f4a22";p.cal.forEach(a=>{c.save();c.translate(0,-s*.82*sq);c.rotate(a);c.beginPath();c.ellipse(s*.2,0,s*.24,s*.1,0,0,7);c.fill();c.restore()})}
+  else{c.globalAlpha=.8;c.fillStyle="#3b2a1c";c.beginPath();c.arc(0,-s*.9*sq,Math.max(.8,s*.12),0,7);c.fill()}}
+ c.restore();c.globalAlpha=1}
+// a camellia: a cup of broad round petals in two rings, with the golden boss of stamens in the middle
+function drawCamellia(c,op,t0,t1){
+ const pal=op.pal||PAL.camellia,s=op.s,r=rng(op.seed);c.save();c.translate(op.x,op.y);c.rotate(op.rot);c.scale(1,op.sq);
+ if(op.bud){if(due(1,t0,t1)){const g=c.createRadialGradient(-s*.15,-s*.25,0,0,0,s*.6);g.addColorStop(0,pal.base);g.addColorStop(1,pal.bud);c.fillStyle=g;c.globalAlpha=.95;c.beginPath();c.ellipse(0,0,s*.48,s*.58,0,0,7);c.fill();
+  c.fillStyle="#2e4a26";c.globalAlpha=.9;for(const d of[-1,1]){c.beginPath();c.ellipse(d*s*.22,s*.38,s*.24,s*.15,d*.7,0,7);c.fill()}}c.restore();c.globalAlpha=1;return}
+ const ring=(k,n,rad,pr,th)=>{const off=r()*6.3;for(let i=0;i<n;i++){if(!due(th+(i+1)/n*.3,t0,t1))continue;const a=off+i*6.283/n,px=Math.cos(a)*rad,py=Math.sin(a)*rad,pr2=pr*(.9+((i*37+k)%10)/40);
+  const g=c.createRadialGradient(px*.2,py*.2,0,px,py,pr2*1.4);g.addColorStop(0,k?pal.light:mix(pal.light,pal.base,.4));g.addColorStop(.55,pal.base);g.addColorStop(1,pal.deep);
+  c.globalAlpha=.94;c.fillStyle=g;c.beginPath();c.ellipse(px,py,pr2,pr2*.86,a,0,7);c.fill();c.globalAlpha=.4;c.strokeStyle=pal.deep;c.lineWidth=.8;c.stroke()}};
+ ring(0,6,s*.56,s*.5,0);ring(1,5,s*.3,s*.36,.32);
+ if(due(.9,t0,t1)){c.globalAlpha=.95;c.fillStyle="#f5d04a";c.beginPath();c.ellipse(0,0,s*.2,s*.17,0,0,7);c.fill();c.fillStyle="#c79a1c";
+  for(let i=0;i<12;i++){const a=i*.524,d=s*(.08+(i%3)*.04);c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,Math.max(.7,s*.035),0,7);c.fill()}}
+ c.restore();c.globalAlpha=1}
+// a palm frond: the rib is brushed from the crown outward, its leaflets opening along it
+function drawFrond(c,op,t0,t1){
+ const p=prep(op),pal=op.pal||PAL.palm,fs=op.fs||1,{P,L,tot}=p,n=P.length,at=v=>{const d=v*tot;let i=L.findIndex(x=>x>=d);if(i<1)i=1;const f=(d-L[i-1])/((L[i]-L[i-1])||1);return[lerp(P[i-1][0],P[i][0],f),lerp(P[i-1][1],P[i][1],f),Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0])]};
+ const i0=Math.floor(t0*(n-1)),i1=Math.floor(t1*(n-1));c.lineCap="round";
+ if(i1>i0){c.strokeStyle=mix(pal.deep,"#2b2a1c",.4);c.globalAlpha=.85;for(let i=i0;i<i1;i++){c.lineWidth=Math.max(.7,(op.w||3.2)*(1-.75*i/(n-1)));c.beginPath();c.moveTo(...P[i]);c.lineTo(...P[i+1]);c.stroke()}}
+ p.lf.forEach(l=>{if(!due(l.v,t0,t1))return;const [x,y,h]=at(l.v),a=h+l.a,len=l.l*fs*(op.short||1);
+  // each leaflet droops a little toward the ground as it leaves the rib
+  const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len+len*.28*(op.droopL??1),mx=x+Math.cos(a)*len*.5,my=y+Math.sin(a)*len*.5-len*.04;
+  c.globalAlpha=.85;c.strokeStyle=l.c<.55?mix(pal.base,pal.deep,l.c):l.c<.85?pal.deep:mix(pal.base,pal.light,.4);c.lineWidth=Math.max(.8,2.4*Math.sqrt(fs)*(1-.4*l.v));
+  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(mx,my,ex,ey);c.stroke()});
+ c.globalAlpha=1}
 function drawWillow(c,op,t0,t1){
  const p=prep(op),pal=op.pal||PAL.willow,fs=op.fs||1;c.save();c.translate(op.x,op.y);
  // brushed from the branch downward, the leaves opening as the stem passes them
@@ -778,7 +864,7 @@ function drawRain(c,op,t0,t1){
    if(s.end==="pool"){c.lineWidth=.6;c.beginPath();c.ellipse(x,y+2,4+s.w*2.5,1.2+s.w*.6,0,0,7);c.stroke()}
    else if(s.end==="dots")[-1,1].forEach(d=>{c.beginPath();c.arc(x+d*(2.5+s.w*2),y-1,.55+s.w*.2,0,7);c.fill()})}});
  c.globalAlpha=1}
-const RENDER={s:drawStroke,bl:drawBlossom,rac:drawRaceme,mp:drawMaple,wl:drawWillow,cl:drawCloud,rain:drawRain,dots:drawDots,tx:drawText,seal:drawSeal};
+const RENDER={fu:drawFruit,fr:drawFrond,s:drawStroke,bl:drawBlossom,rac:drawRaceme,mp:drawMaple,wl:drawWillow,cl:drawCloud,rain:drawRain,dots:drawDots,tx:drawText,seal:drawSeal};
 
 function drawPaper(c,k,W=600,H=800){
  const r=rng(77),A=W*H/480000;c.setTransform(1,0,0,1,0,0);c.fillStyle="#f4ecdc";c.fillRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(k,0,0,k,0,0);
@@ -820,8 +906,11 @@ const SPROF={ // zig: angular kinks · wob: wander · droop: sag toward the grou
  plum:{zig:.36,wob:.1,droop:0,twig:1.3,len:1},
  wisteria:{zig:0,wob:.28,droop:.1,twig:1,len:1.05},
  maple:{zig:.08,wob:.13,droop:0,twig:1.15,len:1.1},
- willow:{zig:0,wob:.09,droop:.22,twig:.8,len:1.12}};
-const mkS=(r,pts,w,w1,o={})=>({k:"s",pts,w,w1,dry:o.dry??.5,wash:o.wash??.09,ink:o.ink||INK,dur:o.dur??1300,prof:o.prof,branch:o.branch,seed:r()*1e9|0});
+ willow:{zig:0,wob:.09,droop:.22,twig:.8,len:1.12},
+ persimmon:{zig:.28,wob:.12,droop:.05,twig:1.25,len:1},
+ camellia:{zig:.06,wob:.17,droop:0,twig:1.1,len:.9},
+ palm:{zig:0,wob:.05,droop:.3,twig:0,len:1.2}};
+const mkS=(r,pts,w,w1,o={})=>({k:"s",pts,w,w1,dry:o.dry??.5,wash:o.wash??.09,ink:o.ink||INK,dur:o.dur??1300,prof:o.prof,branch:o.branch,reg:o.reg,seed:r()*1e9|0});
 const mkDots=(r,pts,col)=>({k:"dots",pts,col,dur:500,seed:r()*1e9|0});
 function buildTree(seed,sp){
  const r=rng(seed),J=n=>(r()-.5)*2*n,P0=SPROF[sp]||SPROF.plum;
@@ -830,6 +919,39 @@ function buildTree(seed,sp){
  const cx=x=>Math.max(28,Math.min(572,x)),pt=(x,y,j=7)=>[cx(x+J(j)),y+J(j)];
  const S=(pts,w,w1,o)=>mkS(r,pts,w,w1,o),dots=(pts,col)=>mkDots(r,pts,col);
  const near=(p,n,rad,s0,s1)=>Array.from({length:n},()=>[p[0]+J(rad),p[1]+J(rad*.5),s0+r()*(s1-s0)]);
+ const tufts=xs=>xs.map(x=>S([[x,779],pt(x-6,756,4),pt(x-14,740,4)],5,.1,{dur:450,dry:.4}));
+ if(sp==="camellia"){
+  // a flowering bush: no trunk, but several stems rising straight out of the ground, more with each part of the poem
+  const bx=262+J(22),by=772,fx=bx+J(8),fy=604+J(12),F=[fx,fy];
+  // glossy dark leaves gather along the stems, a clump with every word
+  const clump=(q,n)=>Array.from({length:n},()=>leafOp(q[0]+J(16),q[1]+J(12),LEAF_D,10+r()*4,r,r()*1e9|0));
+  const base0=[S([[bx-12,by],pt(bx-46,704),pt(bx-98,628)],17,.45,{dur:1200}),S([[bx,by+2],pt(bx+5,690),F],21,.5,{dur:1400}),S([[bx+12,by],pt(bx+54,706),pt(bx+106,634)],16,.45,{dur:1200})];
+  const deco0=[S([[cx(bx-160),779],pt(bx,775,3),[cx(bx+170),780]],9,.6,{dry:.9,ink:INK_L,dur:1300,wash:.05}),
+   S([[bx-20,by],pt(bx-70,740),pt(bx-128,716)],8,.25,{dur:700}),S([[bx+18,by],pt(bx+66,744),pt(bx+122,724)],8,.25,{dur:700}),
+   dots([...near([bx,700],4,30,1.6,2.6)]),clump([bx-80,650],4),clump([bx+90,656],4),clump([fx,624],3),...tufts([bx-120,bx-96,bx+128])];
+  const s1a=pt(bx-74,450),s1b=pt(bx+82,462);
+  const base1=[S([[bx-6,by],pt(bx-26,650),pt(bx-56,530),s1a],16,.42,{dur:1500}),S([[bx+8,by],pt(bx+28,654),pt(bx+62,536),s1b],15,.42,{dur:1500})];
+  const deco1=[clump(s1a,4),clump(s1b,4),clump([bx-46,560],3),clump([bx+52,570],3),dots([...near(pt(bx-40,580),3,16,1.6,2.6),...near(pt(bx+44,590),3,16,1.6,2.6)])];
+  const base2=[S([s1a,pt(s1a[0]+4,380),pt(s1a[0]+22,300)],10,.4,{dur:1000}),S([s1b,pt(s1b[0]-8,388),pt(s1b[0]-34,312)],9,.4,{dur:1000}),S([[fx,fy+4],pt(fx+6,500),pt(fx-4,404)],11,.42,{dur:1100})];
+  const deco2=[clump([s1a[0]+20,306],4),clump([s1b[0]-32,318],4),clump([fx-4,410],4),dots(near([fx,440],4,14,1.6,2.6))];
+  return{sp,prof,tiers:[{base:base0,deco:deco0},{base:base1,deco:deco1},{base:base2,deco:deco2}],bx,by,fork:F,wind:-.12-r()*.16}}
+ if(sp==="palm"){
+  // a palm: one tall, gently curved trunk. It climbs a little with every word of the first line, then the crown
+  // opens at its top and every later word unfolds one more frond out of it
+  const bx=196+J(22),by=776,cr=[bx+128+J(18),232+J(12)],ct=[bx-34+J(14),440+J(20)];
+  const Q=t=>[(1-t)**2*bx+2*(1-t)*t*ct[0]+t*t*cr[0],(1-t)**2*by+2*(1-t)*t*ct[1]+t*t*cr[1]],wA=t=>30-17*t;
+  const seg=(a,b)=>{const a0=Math.max(0,a-.025),b0=Math.min(1,b+.03);return S([0,1,2,3].map(i=>Q(a0+(b0-a0)*i/3)),wA(a0),wA(b0)/wA(a0),{dry:.38,dur:420+(b0-a0)*2400,reg:1})};
+  // the bark: short chevron rings across the trunk where old fronds fell
+  const rings=(a,b)=>{const out=[];for(let t=a+.02;t<b-.005;t+=.042){const [x,y]=Q(t),[x2,y2]=Q(t+.01),h=Math.atan2(y2-y,x2-x),nx=-Math.sin(h),ny=Math.cos(h),hw=wA(t)*.46;
+   out.push(S([[x-nx*hw,y-ny*hw],[x-Math.cos(h)*3.5,y-Math.sin(h)*3.5],[x+nx*hw,y+ny*hw]],2.3,.7,{dry:.4,ink:INK_L,dur:110,wash:0}))}return out};
+  const base0=[seg(0,.3),...rings(0,.3),S([[bx-4,by-6],pt(bx-34,by+2,3),pt(bx-58,by+4,3)],15,.15,{dry:.6,dur:700}),S([[bx+12,by-6],pt(bx+42,by+1,3),pt(bx+66,by+3,3)],12,.15,{dry:.6,dur:600})];
+  const deco0=[[.3,.44],[.44,.58],[.58,.72],[.72,.86],[.86,1]].map(([a,b])=>[seg(a,b),...rings(a,b)]);
+  deco0.push(S([[cx(bx-150),781],pt(bx+30,777,3),[cx(bx+250),782]],9,.6,{dry:.9,ink:INK_L,dur:1300,wash:.05}),...tufts([bx-104,bx+150,bx+176]));
+  const fr=(a,len,dr,o)=>frondOp(r,[cr[0]+J(4),cr[1]+J(3)],a+J(.1),len,dr,o);
+  const base1=[dots(near(cr,5,12,2,3.2)),fr(Math.PI-.35,150,.42),fr(.3,150,.42),fr(-2.35,120,.3),fr(-.75,125,.3)];
+  const base2=[fr(-1.85,105,.18,{fs:.9}),fr(-1.25,110,.18,{fs:.9}),
+   ...[[-8,16],[6,18],[-1,28],[12,30],[-12,29]].map(([dx,dy],i)=>({k:"fu",sp:"date",x:cr[0]+dx,y:cr[1]+dy,s:5.5,sq:1.25,dur:220,seed:r()*1e9|0}))];
+  return{sp,prof,tiers:[{base:base0,deco:deco0},{base:base1,deco:[]},{base:base2,deco:[]}],bx,by,fork:[cr[0],cr[1]+70],crown:cr,wind:-.12-r()*.16}}
  const bx=172+J(22),by=768,fx=bx+58+J(14)+prof.lean*16,fy=522+J(16),F0=[fx,fy];
  // tier 0: the trunk comes with the first word; ground, root flares and bark follow one per word
  const t1=pt(bx+38+prof.lean*5,700),t2=pt(bx+72+prof.lean*10,615);
@@ -851,6 +973,11 @@ function buildTree(seed,sp){
  const tiers=[{base:base0,deco:deco0},{base:base1,deco:deco1},{base:base2,deco:deco2}];
  return{sp,prof,tiers,bx,by,fork:F0,wind:-.12-r()*.16};
 }
+// a palm frond from point s at angle ang: it arches out and droops (droop) toward the ground along its length
+function frondOp(r,s,ang,len,droop,o={}){const pts=[s],n=6,st=len/n;let h=ang,p=s;
+ for(let i=1;i<=n;i++){let d=angTo(h,Math.PI/2);if(Math.abs(d)>2.9)d=Math.cos(h)>=0?2.9:-2.9;h+=d*droop*i/n*.5+(r()-.5)*.06;
+  p=[clamp(p[0]+Math.cos(h)*st,14,586),clamp(p[1]+Math.sin(h)*st,24,790)];pts.push(p)}
+ return{k:"fr",pts,w:3.4,w1:.2,fs:1,dur:500+len*4,seed:r()*1e9|0,...o}}
 // the growing state of one painting: the branch points words can grow from, and what has been painted
 function newGrower(d){const tree=buildTree(d.seed,d.species);
  return{d,sp:d.species,tree,prof:tree.prof,r:rng(d.seed^0x5bd1),nodes:[],tips:[[],[],[]],based:[false,false,false],deco:[0,0,0],count:[0,0,0],roots:0,clouds:[],top:H,rained:false,poemX:poemLeft(d),lift:0,top0:null,fy:[tree.fork[1],tree.fork[1],tree.fork[1]],shift:[0,0,0],mains:[[],[],[]],
@@ -867,10 +994,11 @@ function regStroke(gw,op,tier,att=true){const P=catmull(op.pts,3),n=P.length;let
 // the tier's own first strokes (on its first word), then one texture stroke per word; all of them when the line closes
 function baseOps(gw,ri,all){const t=gw.tree.tiers[ri],out=[];
  if(!gw.based[ri]){gw.based[ri]=true;if(ri){gw.shift[ri]=gw.lift;gw.fy[ri]=gw.tree.fork[1]-gw.lift}
-  t.base.forEach(o=>{o=liftOp(o,gw.shift[ri]);regStroke(gw,o,ri);out.push(o)})}
- for(let i=0;(all||i<1)&&gw.deco[ri]<t.deco.length;i++)out.push(liftOp(t.deco[gw.deco[ri]++],gw.shift[ri]));return out}
+  t.base.forEach(o=>{o=liftOp(o,gw.shift[ri]);if(o.k==="s"||o.k==="fr")regStroke(gw,o,ri,o.k==="s");out.push(o)})}
+ // a deco item may be a few strokes together (a palm's next stretch of trunk and its bark rings)
+ for(let i=0;(all||i<1)&&gw.deco[ri]<t.deco.length;i++)[].concat(t.deco[gw.deco[ri]++]).forEach(o=>{o=liftOp(o,gw.shift[ri]);if(o.reg)regStroke(gw,o,ri,false);out.push(o)});return out}
 // a stroke moved up the paper by the height the trunk has grown (leaning with the tree)
-const liftOp=(o,L)=>L?{...o,pts:o.pts.map(([x,y,...e])=>[x+L*.12,y-L,...e])}:o;
+const liftOp=(o,L)=>L&&o.pts?{...o,pts:o.pts.map(([x,y,...e])=>[x+L*.12,y-L,...e])}:o;
 const along=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
 const polyAt=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return along(pts[i],pts[i+1],f-i)};
 const polyDir=(pts,u)=>{const f=clamp(u)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));return Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])};
@@ -892,6 +1020,7 @@ const tierOK=(n,ri,fy0,gw)=>{const fy=gw?gw.fy[ri]:fy0;return ri===0?n.tier===0&
 function growBranch(gw,ri,dir,letters,key){
  const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,down=dir>=3&&dir<=5;
  if(ri===0&&down&&!key)return growRoot(gw,dir,letters);
+ if(gw.sp==="palm")return palmBranch(gw,ri,dir,letters);
  let len=(26+13*letters)*pf.len*(key?1.22:1)*(ri===0?.85:1);
  // aiming down from the branches makes an arching branch: it leaves sideways, then bends toward the ground
  let side=dir===3?1:dir===5?-1:0,a=DA(dir);
@@ -923,6 +1052,19 @@ function growBranch(gw,ri,dir,letters,key){
  // side twigs, more for long words: they give every branch its own shape
  twigs(gw,ri,pts,len,w,letters,key,ops);
  return{ops,tip:pts[segs],prev:polyAt(pts,.62),base:pts[0],main}}
+// a palm grows no branches: on the first line a word sends up a young shoot beside the trunk; after that every
+// word unfolds one more frond out of the crown, toward the swipe (a down swipe arches out and falls)
+function palmBranch(gw,ri,dir,letters){const r=gw.r,J=n=>(r()-.5)*2*n,T=gw.tree;
+ if(ri===0){const side=dir>=1&&dir<=3?1:dir>=5?-1:(gw.count[0]%2?-1:1),x=clamp(T.bx+side*(40+r()*70+letters*6),30,570),s=[x,778];
+  const a=-Math.PI/2+side*(dir%4===0?.35:dir===2||dir===6?1.05:.65)+J(.15),len=44+12*letters;
+  const f=frondOp(r,s,a,len,.35,{fs:.7,w:2.4}),f2=frondOp(r,s,-Math.PI/2-side*.45+J(.2),len*.7,.3,{fs:.6,w:2});
+  regStroke(gw,f,0,false);return{ops:[f,f2],tip:f.pts[6],prev:polyAt(f.pts,.62),base:s,main:f}}
+ const c=[T.crown[0]+J(5),T.crown[1]+J(4)],down=dir>=3&&dir<=5,len=(84+15*letters)*(ri===2?1.08:1);
+ let a=down?(dir===3?.25:dir===5?Math.PI-.25:(gw.count[ri]%2?Math.PI-.15:.15)):DA(dir)+J(.12);
+ // keep the frond off the poem's corner and the paper's edges
+ for(let k=0;k<7;k++){const e=[c[0]+Math.cos(a)*len*.85,c[1]+Math.sin(a)*len*.85];if(!inPoem(gw,...e)&&e[0]>24&&e[0]<576&&e[1]>30)break;a+=e[0]>c[0]?-.3:.3}
+ const f=frondOp(r,c,a,len,down?.55:.3,{fs:ri===2?1.1:1});regStroke(gw,f,ri,false);
+ return{ops:[f],tip:f.pts[6],prev:polyAt(f.pts,.62),base:c,main:f}}
 // side twigs, more for long words: they give every branch its own shape
 function twigs(gw,ri,pts,len,w,letters,key,ops){const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof;
  const nt=Math.round((letters>=5?2:1)*pf.twig+(key?.6:0)+r()*.4);
@@ -939,6 +1081,7 @@ function boxEdge([bx,by],len,from){const hw=boxHW(len),hh=17,x=clamp(bx,hw+8,W-h
 // a hidden word's branch: from the nearest sturdy branch of its line out to the word's box,
 // so finding the hidden words trains the tree toward them (frac<1 stops short, for a word never found)
 function growToward(gw,ri,box,letters,frac=1){
+ if(gw.sp==="palm")return palmToward(gw,ri,box,letters,frac);
  const r=gw.r,J=n=>(r()-.5)*2*n,pf=gw.prof,[fx,fy]=gw.tree.fork,key=frac>=1;
  let pool=gw.nodes.filter(n=>n.att&&n.w>=2.6&&tierOK(n,ri,fy,gw));if(!pool.length)pool=gw.nodes.filter(n=>n.att&&n.w>=2.6);
  let best=null,bs=1e9;
@@ -956,14 +1099,32 @@ function growToward(gw,ri,box,letters,frac=1){
  const main=mkS(r,pts,w,.15,{dur:600+dist*6,branch:1}),ops=[main];regStroke(gw,main,ri);
  twigs(gw,ri,pts,len,w,letters,key,ops);
  return{ops,tip:e,prev:polyAt(pts,.62),base:s,main}}
+// a palm's hidden word: on the first line a young palm springs up under its box; higher up, a long frond
+// arches out of the crown and falls to the box (its fruit then hangs there)
+function palmToward(gw,ri,box,letters,frac){const r=gw.r,J=n=>(r()-.5)*2*n,T=gw.tree,key=frac>=1;
+ if(ri===0){const s=[clamp(box[0]+J(24),40,560),778];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
+  const m=along(s,e,.5),trunk=mkS(r,[s,[m[0]+J(12),m[1]],e],13,.6,{dry:.42,dur:700});regStroke(gw,trunk,0,false);
+  const ops=[trunk];for(let t=.2;t<.9;t+=.22){const q=along(s,e,t);ops.push(mkS(r,[[q[0]-5,q[1]],[q[0],q[1]+2.5],[q[0]+5,q[1]]],2,.7,{dry:.4,ink:INK_L,dur:90,wash:0}))}
+  return{ops,tip:e,prev:along(s,e,.62),base:s,main:trunk}}
+ const s=[T.crown[0]+J(4),T.crown[1]+J(3)];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
+ const dist=Math.hypot(e[0]-s[0],e[1]-s[1]),mid=[(s[0]+e[0])/2,(s[1]+e[1])/2-Math.min(110,dist*.38)];
+ const pts=[0,1,2,3,4,5,6].map(i=>{const t=i/6;return[(1-t)**2*s[0]+2*(1-t)*t*mid[0]+t*t*e[0],(1-t)**2*s[1]+2*(1-t)*t*mid[1]+t*t*e[1]]});
+ const f={k:"fr",pts,w:4.2,w1:.2,fs:key?1.2:.9,dur:900+dist*3,seed:r()*1e9|0};regStroke(gw,f,ri,false);
+ return{ops:[f],tip:e,prev:polyAt(pts,.62),base:s,main:f}}
 // a small colour touch along a branch just painted
 function extraOn(gw,op,k){const r=gw.r,sp=gw.sp,out=[];
  for(let i=0;i<k;i++){const q=polyAt(op.pts,.45+.55*r()),x=q[0]+(r()-.5)*10,y=q[1]+(r()-.5)*8,sd=r()*1e9|0;
   if(sp==="plum")out.push({k:"bl",sp,x,y,s:r()<.4?6:9+r()*3,bud:r()<.4,rot:r()*6.3,sq:.7+r()*.3,dur:600,seed:sd});
   else if(sp==="wisteria")out.push(r()<.5?{k:"rac",x,y,len:30+r()*25,sway:(r()-.5)*10,dur:800,seed:sd}:{k:"s",pts:[[x,y],[x+12,y-8],[x+24,y-6]],w:8,w1:.5,prof:"leaf",ink:GREEN,dry:.2,wash:0,dur:380,seed:sd});
   else if(sp==="willow")out.push({k:"wl",x,y,len:Math.min(26+r()*30,785-y),sway:(r()-.5)*8,dur:650,seed:sd});
+  else if(sp==="persimmon")out.push(r()<.45?{k:"fu",sp,x,y:y+7,s:6+r()*3,sq:.9,cal:1,stem:[0,-7],dur:500,seed:sd}:leafOp(x,y,r()<.5?GREEN:AUTUMN,8,r,sd));
+  else if(sp==="camellia"){out.push(leafOp(x,y,LEAF_D,10,r,sd));if(r()<.55)out.push({k:"bl",sp,x:x+(r()-.5)*8,y,s:r()<.35?7:10+r()*3,bud:r()<.35,rot:r()*6.3,sq:.8+r()*.2,dur:600,seed:sd+1})}
+  else if(sp==="palm"){const c=gw.tree.crown;
+   out.push(op.pts[0][1]>600?frondOp(r,[clamp(x+(r()-.5)*40,30,570),778],-Math.PI/2+(r()-.5)*1.6,28+r()*22,.3,{fs:.55,w:1.8}):{k:"fu",sp:"date",x:c[0]+(r()-.5)*44,y:c[1]+16+r()*26,s:4.5+r()*2,sq:1.25,dur:350,seed:sd})}
   else out.push({k:"mp",x,y,s:11+r()*5,rot:(r()-.5)*1.8,cols:PAL.maple.cols,dur:520,seed:sd})}
  return out}
+// a single brushed leaf, pointing out to one side
+const leafOp=(x,y,ink,w,r,seed)=>{const d=r()<.5?-1:1,a=(r()-.5)*.9,k=Math.max(1,w/10);return{k:"s",pts:[[x,y],[x+d*12*k*Math.cos(a),y+(-8+8*Math.sin(a))*k],[x+d*24*k*Math.cos(a),y+(-5+14*Math.sin(a))*k]],w,w1:.5,prof:"leaf",ink,dry:.2,wash:0,dur:380,seed}};
 // the colour a hidden word brings, clustered around its branch tip and along the branch leading to it
 function cluster(gw,anchor,prev,[n,rad,big]){
  const r=gw.r,sp=gw.sp,J=x=>(r()-.5)*2*x,sd=()=>r()*1e9|0,S=(...a)=>mkS(r,...a),ops=[];
@@ -976,6 +1137,12 @@ function cluster(gw,anchor,prev,[n,rad,big]){
  }else if(sp==="willow"){
   const k=n>=10?6:n>=6?4:n>=4?3:2;for(let i=0;i<k;i++){const q=i===0?anchor:spots[i];ops.push({k:"wl",x:q[0],y:q[1],len:Math.min((big?120:80)+J(24),785-q[1]),sway:J(10),dur:1100,seed:sd()})}
   [spots[n],spots[n+1]].forEach(q=>ops.push({k:"wl",x:q[0],y:q[1],len:Math.min(44+J(10),785-q[1]),sway:J(6),dur:700,seed:sd()}));
+ }else if(sp==="persimmon")spots.forEach((q,i)=>ops.push(i<n?{k:"fu",sp,x:q[0],y:q[1]+6,s:(big?13:10.5)+J(2),sq:.9,cal:1,stem:[J(4),-9],dur:600,seed:sd()}:leafOp(q[0],q[1],r()<.5?GREEN:AUTUMN,10,r,sd())));
+ else if(sp==="camellia")spots.forEach((q,i)=>{const bud=i>=n?r()<.5:r()<.2;ops.push({k:"bl",sp,x:q[0],y:q[1],s:bud?7+J(1.2):(big?16:13)+J(2.5),rot:r()*6.3,sq:.8+r()*.2,bud,dur:bud?260:800,seed:sd()});if(i%2)ops.push(leafOp(q[0],q[1],LEAF_D,11,r,sd()))});
+ else if(sp==="palm"){
+  // a young palm (low down) gets its own crown of fronds; higher up the fruit hangs at the frond's end
+  if(anchor[1]>540)for(let i=0;i<5;i++)ops.push(frondOp(r,anchor,-Math.PI+.35+i*.6+J(.12),(big?62:50)+J(8),.4,{fs:.8,w:2.6}));
+  for(let i=0;i<n;i++)ops.push({k:"fu",sp:"date",x:anchor[0]+J(rad*.55),y:anchor[1]+10+r()*rad*.6,s:5.5+r()*1.5,sq:1.25,dur:300,seed:sd()});
  }else spots.forEach((q,i)=>ops.push({k:"mp",x:q[0],y:q[1],s:(i>=n?13:big?21:17)+J(3),rot:J(.9),cols:PAL.maple.cols,dur:700,seed:sd()}));
  return ops}
 const bare=(gw,anchor)=>[mkDots(gw.r,Array.from({length:3},()=>[anchor[0]+(gw.r()-.5)*20,anchor[1]+(gw.r()-.5)*10,1.8+gw.r()*1.2]),"#2a2420")];
@@ -1006,17 +1173,25 @@ const slotTier=si=>si<2?0:si<4?1:2;
    so the same petal shapes) a size larger over the old one: buds open first, then every step is
    about a fifth bigger, up to MAXSTAGE steps (roughly three times the first size). */
 const MAXSTAGE=6;
-const isBloom=o=>o.k==="bl"||o.k==="rac"||o.k==="mp"||o.k==="wl"||(o.k==="s"&&o.prof==="leaf");
+const isBloom=o=>o.k==="fu"||o.k==="fr"||o.k==="bl"||o.k==="rac"||o.k==="mp"||o.k==="wl"||(o.k==="s"&&o.prof==="leaf");
 function growOp(o){const g={...o,_p:undefined,stage:(o.stage||0)+1,dur:o.k==="rac"||o.k==="wl"?650:o.k==="s"?320:440};
  if(o.k==="bl"){if(o.bud){g.bud=false;g.s=9+(o.seed%300)/100}else g.s=Math.min(o.s*1.22,50)}
  else if(o.k==="rac"){g.len=Math.max(o.len,Math.min(o.len*1.16,230,785-o.y));g.fs=Math.min((o.fs||1)*1.17,2.6)}
  else if(o.k==="wl"){g.len=Math.max(o.len,Math.min(o.len*1.15,240,785-o.y));g.fs=Math.min((o.fs||1)*1.13,2.3)}
  else if(o.k==="mp")g.s=Math.min(o.s*1.2,58);
+ else if(o.k==="fu")g.s=Math.min(o.s*1.18,o.sp==="date"?12:40);
+ else if(o.k==="fr"){const [x0,y0]=o.pts[0],L=o.pts.reduce((a,p,i)=>i?a+Math.hypot(p[0]-o.pts[i-1][0],p[1]-o.pts[i-1][1]):0,0),k=L>300?1:1.1;
+  g.pts=o.pts.map(([x,y])=>[clamp(x0+(x-x0)*k,14,586),clamp(y0+(y-y0)*k,24,790)]);g.fs=Math.min((o.fs||1)*1.08,1.6);g.dur=520}
  else if(o.k==="s"){const [x0,y0]=o.pts[0],k=1.18;g.pts=o.pts.map(([x,y])=>[x0+(x-x0)*k,y0+(y-y0)*k]);g.w=Math.min(o.w*1.15,22)}
  return g}
 const growTo=(o,st)=>{while((o.stage||0)<st)o=growOp(o);return o};
 // the very big showpiece flowers that open the moment a hidden word is found
 function heroBloom(f,sp,seed){const [x,y]=f.anchor,r=rng(seed),M=MAXSTAGE;
+ // a fruit tree hangs a heavy cluster of big fruit; a palm a bunch of golden dates
+ if(sp==="persimmon")return[[-26,30,27],[24,24,29],[-2,10,24],[2,58,33]].map(([dx,dy,s],i)=>({k:"fu",sp,x:x+dx+(r()-.5)*6,y:y+dy,s,sq:.9,cal:1,stem:[-dx,-dy],dur:750,seed:seed+i,stage:M}));
+ if(sp==="palm")return[[-1.5,0],[-.5,0],[.5,0],[1.5,0],[-1,1],[0,1],[1,1],[-.5,2],[.5,2],[0,3]].map(([k,row],i)=>({k:"fu",sp:"date",x:x+k*19+(r()-.5)*4,y:y+18+row*18+(r()-.5)*3,s:10.5+r()*1.5,sq:1.25,stem:[-k*12,-16-row*14],dur:260,seed:seed+i,stage:M}));
+ if(sp==="camellia")return[leafOp(x-20,y+4,LEAF_D,16,r,seed+7),leafOp(x+18,y-2,LEAF_D,16,r,seed+8),{k:"bl",sp,x:x-34+r()*10,y:y+20,s:34,rot:r()*6,sq:.88,bud:false,dur:800,seed:seed+1,stage:M},{k:"bl",sp,x:x+34,y:y+10-r()*12,s:38,rot:r()*6,sq:.9,bud:false,dur:800,seed:seed+2,stage:M},
+  {k:"bl",sp,x:x+2,y:y-6,s:52,rot:r()*6,sq:.94,bud:false,dur:1200,seed,stage:M}];
  if(sp==="plum")return[{k:"bl",sp,x:x-30+r()*10,y:y+18,s:36,rot:r()*6,sq:.85,bud:false,dur:700,seed:seed+1,stage:M},{k:"bl",sp,x:x+32,y:y+8-r()*12,s:40,rot:r()*6,sq:.9,bud:false,dur:700,seed:seed+2,stage:M},
   {k:"bl",sp,x:x+2,y:y-8,s:56,rot:r()*6,sq:.94,bud:false,dur:1100,seed,stage:M}];
  if(sp==="wisteria")return[{k:"rac",x,y:y+2,len:Math.min(220,785-y),fs:2.8,sway:(seed%20)-10,dur:1500,seed,stage:M}];
@@ -1054,13 +1229,13 @@ let heroFor=-1;
 function paintHero(){if(heroFor===pickDay)return;heroFor=pickDay;const d=DAYS[pickDay];hero.clear();hero.add(allOps(d).map(o=>({...o,_p:undefined})))}
 $("days").onclick=e=>{const b=e.target.closest("[data-d]");if(b){pickDay=+b.dataset.d;renderHome();paintHero()}
  else if(e.target.closest("[data-lock]")){const l=e.target.closest("[data-lock]");l.classList.remove("nudge");void l.offsetWidth;l.classList.add("nudge")}};
-const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i;
+const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i&&(!G.tut||TUT.on); // a practice game left mid-tutorial isn't resumed
 // one wheel a day: the words found in order and their swipe directions; growth decides which part of the tree is
 // growing (stage 0 roots, 1 branches, 2 crown); brush: paint visits banked; rec: the flowers recoloured, as
 // [words found so far, position in the painting log, paint] (for share links)
 function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},defs:[],anch:{},seen:[],gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[],ms:0,t:0}}
-function newGame(i,isDemo){demo=null;
- G={...freshState(i),demo:!!isDemo};document.body.classList.remove("coloring");
+function newGame(i,isDemo,tut){demo=null;
+ G={...freshState(i),demo:!!isDemo,tut:!!tut};document.body.classList.remove("coloring");
  $("scrollHolder").parentNode!==$("playScrollCol")&&$("playScrollCol").prepend($("scrollHolder"));
  $("progress").hidden=false;painter.speed=isDemo?1.6*demoSpeed:1;painter.clear();
  document.body.classList.toggle("demo",!!isDemo);$("demoBar").hidden=!isDemo;$("demoMsg").textContent="— watch the brush solve this scroll";
@@ -1075,8 +1250,9 @@ const keysTotal=()=>G.d.keys.filter(keyFound).length;
 // the boxes showing: every hidden word found, and the next two still to find (lowest first), up to the crown
 const shownKeys=()=>{const un=G.d.keys.filter(k=>!keyFound(k)).slice(0,2);return G.d.keys.filter(k=>keyFound(k)||un.includes(k))};
 // Hint and Definition are earned: one hint for every 5 words, one definition for every 10
-const hintsLeft=()=>Math.floor(G.found.length/5)-G.hintsUsed,defsEarned=()=>Math.floor(G.found.length/10)-G.defsUsed,defsLeft=()=>defsEarned()+(G.demo?0:bank());
-const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN;
+// (the tutorial lends one of each: G.tutH, G.tutD)
+const hintsLeft=()=>Math.floor(G.found.length/5)+(G.tutH|0)-G.hintsUsed,defsEarned=()=>Math.floor(G.found.length/10)+(G.tutD|0)-G.defsUsed,defsLeft=()=>defsEarned()+(G.demo?0:bank());
+const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN||!!G.tutFin;
 /* ---- score ----
    Words: 10 for a 3-letter word, +5 for each letter more. Hidden words: 50 each, +500 for finding them all.
    +150 for using no Hints, +150 for using no Definitions (saved ones count too).
@@ -1084,7 +1260,7 @@ const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN;
    during play (no stress); it only runs while the player is on the words, so painting, a hidden tab or the menu pause it. */
 const SC={hidden:50,all:500,noHint:150,noDef:150,time:300,fast:180,slow:900};
 const wordPts=w=>10+5*(w.length-3);
-function clock(){if(!G||G.demo)return;const now=performance.now(),on=!G.over&&!G.coloring&&!document.hidden&&document.body.dataset.view==="play";
+function clock(){if(!G||G.demo||G.tut)return;const now=performance.now(),on=!G.over&&!G.coloring&&!document.hidden&&document.body.dataset.view==="play";
  if(on&&!G.t)G.t=now;else if(!on&&G.t){G.ms+=now-G.t;G.t=0}}
 document.addEventListener("visibilitychange",clock);
 const playSecs=()=>Math.round((G.ms+(G.t?performance.now()-G.t:0))/1000);
@@ -1096,18 +1272,18 @@ function scoreRows(){const d=G.d,ord=G.found.filter(w=>!d.keys.includes(w)),n=ke
   ["Every hidden word",n===tot?"the whole haiku":`${tot-n} still in mist`,n===tot?SC.all:0],
   ["No hints",h?`${h} used`:"unaided",h?0:SC.noHint],
   ["No definitions",df?`${df} used`:"unaided",df?0:SC.noDef]];
- if(!G.demo){const s=playSecs();rows.push(["Time",mmss(s),timePts(s),"time"])}
+ if(!G.demo&&!G.tut){const s=playSecs();rows.push(["Time",mmss(s),timePts(s),"time"])}
  return rows}
 const scoreTotal=rows=>rows.reduce((a,r)=>a+r[2],0);
 const fmt=n=>n.toLocaleString("en-US");
 function startGame(fresh){WX.kick();sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
- if(fresh)bannerOut(TIERS[0].name);
+ if(fresh)introOut();
  if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Definition${bank()>1?"s":""} saved from sharing`)},900)}
 function bannerOut(t){const b=$("banner");b.innerHTML=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
-function renderHead(){const left=G.d.keys.length-keysTotal();
- $("rTitle").textContent=`${G.d.season} — the ${TIERS[G.stage].name.toLowerCase()}`;
- $("rSub").textContent=left?`${NUMW[left]||left} hidden word${left>1?"s wait":" waits"} on the tree.`:"Every hidden word is found.";
- $("dots").innerHTML=[0,1,2].map(i=>`<i class="${i<G.stage?"done":i===G.stage?"cur":""}"></i>`).join("")}
+// the play screen has no title bar: the scroll's name floats over the painting when a game starts, then fades away
+function renderHead(){}
+function introOut(){const d=G.d,el=$("intro");el.innerHTML=`<i class="hanko">${d.kanji}</i><b>${d.season}</b><span>${NAMES[d.species]} · ${d.keys.length} hidden words</span>`;
+ el.classList.remove("on");void el.offsetWidth;el.classList.add("on")}
 function renderPoem(){const keys=G.d.keys,shown=shownKeys();
  $("poem").innerHTML=G.d.lines.map(line=>`<span class="pline">`+line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");
   if(keys.includes(w)){if(keyFound(w))return`<span class="kw got">${tok}</span>`;if(shown.includes(w))return`<span class="kw todo mist" style="width:${w.length*.62}em"></span>`}
@@ -1138,8 +1314,7 @@ function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("she
   d.className=best[1];d.style.maxWidth=best[2]||"";placed.push(d.getBoundingClientRect());d.style.animation=""}}
 function renderProgress(){const g=G.growth,s=G.stage,lo=STAGES[s],hi=s<2?STAGES[s+1]:CROWN,p=clamp((g-lo)/(hi-lo));
  $("barFill").style.width=p*100+"%";$("barPct").textContent=g>=CROWN?"grown":`${Math.min(g,hi)-lo}/${hi-lo}`;
- const hid=`hidden ${keysTotal()}/${G.d.keys.length}`;
- $("barLabel").innerHTML=g>=CROWN?`<b>The tree is grown</b> · ${hid}`:`${TIERS[s].name} · ink to grow ${s<2?"the "+TIERS[s+1].name.toLowerCase():"the full crown"} · ${hid}`;
+ $("barLabel").innerHTML=g>=CROWN?`<b>The tree is grown</b>`:TIERS[s].name;
  renderWords();
  $("progress").classList.toggle("moving",canFinish());$("progress").classList.toggle("near",!canFinish()&&p>=.7);
 }
@@ -1163,7 +1338,8 @@ function drawSel(){
 }
 let toastT;function toast(m,bad){const t=$("toast");t.textContent=m;t.style.color=bad?"var(--red)":"";clearTimeout(toastT);toastT=setTimeout(()=>t.textContent="",2800)}
 /* ================= celebrations ================= */
-const PETALS={plum:["#f7a1bb","#f07fa2","#ffd3df","#e45c86","#fff0f3"],wisteria:["#c9b0f0","#b08ce8","#8e66d6","#e6dafa","#f3ecfd"],maple:PAL.maple.cols,willow:["#a8d06a","#8fc24c","#cfe59a","#5f9a3a","#f2e6a0"]};
+const PETALS={plum:["#f7a1bb","#f07fa2","#ffd3df","#e45c86","#fff0f3"],wisteria:["#c9b0f0","#b08ce8","#8e66d6","#e6dafa","#f3ecfd"],maple:PAL.maple.cols,willow:["#a8d06a","#8fc24c","#cfe59a","#5f9a3a","#f2e6a0"],
+ persimmon:["#f3922a","#ffbe5c","#e2731f","#ffe0a8","#7fae4a"],camellia:["#dd2a3c","#f25d6a","#ffb3b8","#b81a2c","#fff0f0"],palm:["#8fc24c","#cfe59a","#e39a2d","#ffe2a6","#5f9a3a"]};
 const FX=(()=>{const cv=document.createElement("canvas");cv.id="fx";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
  const c=cv.getContext("2d");let P=[],raf=0,last=0,dpr=1;
  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();addEventListener("resize",size);
@@ -1227,26 +1403,89 @@ const SND=(()=>{const TR={music:{src:"music/ZenMusic.mp3",vol:.3,xf:0},rain:{src
  ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,start,{once:true,capture:true}));
  document.addEventListener("visibilitychange",update);render();
  return{update}})();
+// Weather over the painting while a scroll is played. It lives on its own canvas above the ink, so it never becomes
+// part of the saved painting. Rain: brushed streaks that land in small ripples, and once in a long while a flash of
+// lightning, then thunder that shakes the screen. Snow: drifting flakes, and a drift on the ground that grows the
+// longer you play (the clock that grows it pauses while painting, like the game clock). Pollen: golden grains in
+// three sizes, shed by the flowers and carried across the paper by the wind. All of it is off with reduced motion.
 const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.className="wx";cv.setAttribute("aria-hidden","true");sheet.insertBefore(cv,$("boxes"));
  const c=cv.getContext("2d");let P=[],raf=0,last=0,k=1;
  const size=()=>{const dpr=Math.min(2,devicePixelRatio||1),w=sheet.clientWidth;if(!w)return;cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr);k=w*dpr/W};
  new ResizeObserver(size).observe(sheet);size();
- const want=()=>!!(G&&G.d.weather==="rain"&&!G.coloring&&!G.over&&document.body.dataset.view==="play"&&!reduced.matches&&!document.hidden);
+ const kind=()=>{try{return G&&!reduced.matches&&!document.hidden&&document.body.dataset.view==="play"&&G.d.weather||""}catch(e){return""}};
+ const falling=()=>!!(kind()&&!G.coloring&&!G.over);
  const R=(a,b)=>a+Math.random()*(b-a),SL=.2;
+ // ---- rain ----
  const drop=fresh=>({x:R(-80,W),y:fresh?R(-40,H*.8):R(-90,-20),l:R(16,34),v:R(430,640),a:R(.14,.3),w:R(.6,1.3),end:R(H*.25,H*.99)});
- function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),on=want();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
-  if(on){let n=P.filter(p=>!p.ring).length;while(n++<24)P.push(drop(!P.length))}
+ let nextBolt=0,bolt=null,thunderAt=0;
+ function strike(now){const x0=R(90,510),yEnd=R(260,470),main=[[x0,-4]];let x=x0,y=-4;
+  while(y<yEnd){y+=R(18,36);x+=R(-24,24);main.push([x,y])}
+  const forks=[0,1].map(()=>{const i=2+(Math.random()*(main.length-3)|0),[fx,fy]=main[i],sd=Math.random()<.5?-1:1,f=[[fx,fy]];let X=fx,Y=fy;
+   for(let j=0;j<3+(Math.random()*3|0);j++){Y+=R(14,28);X+=sd*R(6,22);f.push([X,Y])}return f});
+  bolt={paths:[main,...forks],t0:now};thunderAt=now+R(650,1700);nextBolt=now+R(55000,100000)}
+ function thunder(){const v=$("play");if(!v)return;v.classList.remove("thunder");void v.offsetWidth;v.classList.add("thunder");setTimeout(()=>v.classList.remove("thunder"),1000)}
+ function drawStorm(now){if(!bolt)return;const t=(now-bolt.t0)/1000;
+  // the sky darkens for an instant, two quick flickers whiten the paper, and the bolt is brushed in heavy ink with a bright core
+  const dk=t<.5?.3*(1-t/.5):0,a=.42*Math.exp(-t*9)+(t>.13?.3*Math.exp(-(t-.13)*8):0);
+  if(dk>.01){const g=c.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,`rgba(58,66,82,${dk})`);g.addColorStop(1,"rgba(58,66,82,0)");c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(a>.01){c.globalAlpha=1;c.fillStyle=`rgba(255,253,242,${a})`;c.fillRect(0,0,W,H)}
+  const ba=t<.08?1:t<.13?.3:t<.5?1-(t-.13)/.37:0;
+  if(ba>0){c.lineCap="round";c.lineJoin="round";bolt.paths.forEach((pth,i)=>{const n=pth.length,w0=i?3.6:7.5;
+   for(let j=1;j<n;j++){const w=w0*(1-.6*j/n);c.globalAlpha=ba*.9;c.strokeStyle="#1f232c";c.lineWidth=w;c.beginPath();c.moveTo(...pth[j-1]);c.lineTo(...pth[j]);c.stroke()}
+   c.globalAlpha=ba;c.shadowColor="#fff3b0";c.shadowBlur=16;c.strokeStyle="#fffdf0";
+   for(let j=1;j<n;j++){c.lineWidth=(i?1.1:2.2)*(1-.5*j/n);c.beginPath();c.moveTo(...pth[j-1]);c.lineTo(...pth[j]);c.stroke()}c.shadowBlur=0})}
+  if(t>1.2&&!thunderAt)bolt=null}
+ // ---- snow ----
+ let snowG=null,snowT=0,shape=null,lastWx="";
+ const SIZES=[1.3,2.2,3.3];
+ const flake=fresh=>{const s=SIZES[Math.random()*3|0];return{f:1,x:R(-30,W+10),y:fresh?R(-20,H*.85):R(-30,-6),s,vy:R(22,34)+s*7,ph:R(0,6.3),sw:R(.5,1.4),swa:R(8,18)}};
+ const driftH=()=>Math.min(92,snowT*.1); // about 6 px a minute on the paper, up to a deep drift
+ const surf=x=>{const h=driftH();return H+2-h*(.58+.3*Math.sin(x*.011+shape[0])*.5+.3*Math.sin(x*.027+shape[1])*.5+.32*Math.exp(-(((x-shape[2])/95)**2)))};
+ function drawDrift(){const h=driftH();if(h<1)return;
+  c.globalAlpha=1;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=12)c.lineTo(x,surf(x));c.lineTo(W,H);c.closePath();
+  const g=c.createLinearGradient(0,H-h*1.3,0,H);g.addColorStop(0,"#ffffff");g.addColorStop(1,"#e8edf1");c.fillStyle=g;c.globalAlpha=.97;c.fill();
+  // a soft blue shadow just under the crest, then the crest itself in a fine pale ink line
+  c.globalAlpha=.16;c.strokeStyle="#6f8296";c.lineWidth=5;c.beginPath();for(let x=0;x<=W;x+=12)x?c.lineTo(x,surf(x)+4):c.moveTo(x,surf(x)+4);c.stroke();
+  c.globalAlpha=.55;c.lineWidth=1.3;c.strokeStyle="#5f7184";c.beginPath();for(let x=0;x<=W;x+=12)x?c.lineTo(x,surf(x)):c.moveTo(x,surf(x));c.stroke()}
+ // ---- pollen ----
+ const GSIZES=[1.4,2.4,3.8];
+ function grain(fresh){const s=GSIZES[Math.random()*3|0],src=(G.blooms||[]).filter(o=>o.t>0&&(o.k==="bl"||o.k==="rac"||o.k==="wl"||o.k==="fr"||o.k==="mp"));
+  let x,y;if(src.length&&Math.random()<.6){[x,y]=opCenter(src[Math.random()*src.length|0]);x+=R(-12,12);y+=R(-10,10)}else{x=fresh?R(0,W):R(-20,-4);y=R(60,H-60)}
+  return{g:1,x,y,s,vx:R(14,30)*(s>2.5?.75:1),vy:R(-5,5),ph:R(0,6.3),sw:R(.4,1.2),swa:R(5,12),age:0,life:R(8,15)}}
+ function drawGrain(p){const a=Math.min(1,p.age/1.2,(p.life-p.age)/2)*(p.s>2.5?.85:.75);c.globalAlpha=a;
+  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*2.6);g.addColorStop(0,"rgba(247,201,74,.55)");g.addColorStop(1,"rgba(247,201,74,0)");c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.s*2.6,0,7);c.fill();
+  c.fillStyle="#e9b52a";c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();
+  if(p.s>3){c.fillStyle="#c58f14";for(let i=0;i<7;i++){const a2=i*.898+p.ph;c.beginPath();c.arc(p.x+Math.cos(a2)*p.s*1.3,p.y+Math.sin(a2)*p.s*1.3,.45,0,7);c.fill()}}}
+ function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),wx=kind(),on=falling();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
+  // a different scroll's weather starts clean
+  if(wx&&wx!==lastWx){lastWx=wx;P=[];bolt=null;nextBolt=0;thunderAt=0}
+  if(wx==="snow"&&snowG!==G){snowG=G;snowT=0;shape=[R(0,6.3),R(0,6.3),G.gw?G.gw.tree.bx+30:300]}
+  if(on){
+   if(wx==="rain"){let n=P.filter(p=>!p.ring&&!p.f&&!p.g).length;while(n++<24)P.push(drop(!P.length));
+    if(!nextBolt)nextBolt=now+R(18000,40000);else if(now>=nextBolt&&!bolt)strike(now)}
+   else if(wx==="snow"){snowT+=dt;let n=P.filter(p=>p.f).length;while(n++<46)P.push(flake(!P.length))}
+   else if(wx==="pollen"){let n=P.filter(p=>p.g).length;if(n<22&&Math.random()<dt*6)P.push(grain(n<4))}}
+  if(thunderAt&&now>=thunderAt){thunderAt=0;thunder()}
+  drawStorm(now);
   const next=[];
-  for(const p of P){if(p.ring){p.age+=dt;if(p.age<.55)next.push(p);continue}
+  for(const p of P){
+   if(p.ring){p.age+=dt;if(p.age<.55)next.push(p);continue}
+   if(p.f){p.y+=p.vy*dt;p.x+=(Math.sin(now/1000*p.sw+p.ph)*p.swa*.6+6)*dt;if(p.y<(shape?surf(p.x):H)&&p.x<W+20)next.push(p);continue}
+   if(p.g){p.age+=dt;p.x+=p.vx*dt;p.y+=(p.vy+Math.sin(p.age*p.sw+p.ph)*p.swa)*dt;if(p.age<p.life&&p.x<W+10&&p.y>-10&&p.y<H)next.push(p);continue}
    p.y+=p.v*dt;p.x+=p.v*SL*dt;if(p.y<p.end)next.push(p);else if(Math.random()<.45)next.push({ring:1,x:p.x,y:p.end,age:0,w:p.w})}
   P=next;c.lineCap="round";c.strokeStyle="#4b535b";
-  for(const p of P){if(p.ring){const u=p.age/.55;c.globalAlpha=.32*(1-u);c.lineWidth=.7;c.beginPath();c.ellipse(p.x,p.y,2+u*9,.8+u*2.6,0,0,7);c.stroke();continue}
+  for(const p of P){
+   if(p.ring){const u=p.age/.55;c.globalAlpha=.32*(1-u);c.strokeStyle="#4b535b";c.lineWidth=.7;c.beginPath();c.ellipse(p.x,p.y,2+u*9,.8+u*2.6,0,0,7);c.stroke();continue}
+   if(p.f){c.globalAlpha=.95;c.fillStyle="#ffffff";c.strokeStyle="rgba(98,112,128,.55)";c.lineWidth=.6;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();c.stroke();continue}
+   if(p.g){drawGrain(p);continue}
    // a fine tail up top, thickening to the weight of the drop below, in three dabs of the brush
-   for(let j=0;j<3;j++){const f0=1-j/3,f1=1-(j+1)/3;c.globalAlpha=p.a*(.35+.32*j);c.lineWidth=p.w*(.45+.4*j);
+   c.strokeStyle="#4b535b";for(let j=0;j<3;j++){const f0=1-j/3,f1=1-(j+1)/3;c.globalAlpha=p.a*(.35+.32*j);c.lineWidth=p.w*(.45+.4*j);
     c.beginPath();c.moveTo(p.x-p.l*SL*f0,p.y-p.l*f0);c.lineTo(p.x-p.l*SL*f1,p.y-p.l*f1);c.stroke()}}
-  c.globalAlpha=1;if(!on)P=P.filter(p=>p.ring||p.y>0);
-  raf=on||P.length?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
- const kick=()=>{SND.update();if(!raf&&want()){last=0;raf=requestAnimationFrame(loop)}};
+  if(wx==="snow"&&shape)drawDrift();
+  c.globalAlpha=1;if(!on)P=P.filter(p=>p.ring||(!p.f&&!p.g&&p.y>0));
+  // the drift stays in view while painting, so the loop keeps running on a snowy scroll's play screen
+  raf=wx||P.length||bolt?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
+ const kick=()=>{SND.update();if(!raf&&kind()){last=0;raf=requestAnimationFrame(loop)}};
  document.addEventListener("visibilitychange",kick);
  return{kick}})();
 const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
@@ -1352,12 +1591,13 @@ const PAINTS=[
  {n:"Jade",light:"#e8f7ef",base:"#4fb486",deep:"#1f7553",bud:"#175a40"},
  {n:"Snow white",light:"#ffffff",base:"#f6f1e8",deep:"#c9bca6",bud:"#a89a82"}];
 PAINTS.forEach(p=>p.cols=[p.deep,p.base,mix(p.base,p.light,.35),mix(p.base,p.deep,.4),mix(p.base,"#ffffff",.15)]);
-const COLORABLE={bl:1,rac:1,mp:1,wl:1};
-const opCenter=o=>{if(o.k==="wl"){const [x,y]=wlAt(prep(o),.5);return[o.x+x,o.y+y]}if(o.k!=="rac")return[o.x,o.y];const fl=prep(o).fl,f=fl[fl.length>>1]||{x:0,y:0};return[o.x+f.x,o.y+f.y]};
+const COLORABLE={bl:1,rac:1,mp:1,wl:1,fu:1,fr:1};
+const opCenter=o=>{if(o.k==="fr")return polyAt(o.pts,.6);if(o.k==="wl"){const [x,y]=wlAt(prep(o),.5);return[o.x+x,o.y+y]}if(o.k!=="rac")return[o.x,o.y];const fl=prep(o).fl,f=fl[fl.length>>1]||{x:0,y:0};return[o.x+f.x,o.y+f.y]};
 // the flower under a point on the painting (the topmost one), or the nearest one close by
 function bloomAt(x,y){let best=null,bd=1e9;
  for(let i=painter.log.length-1;i>=0;i--){const o=painter.log[i];if(!COLORABLE[o.k]||!(o.t>0))continue;let d;
   if(o.k==="rac"){d=1e9;for(const f of prep(o).fl)d=Math.min(d,Math.hypot(x-o.x-f.x,y-o.y-f.y)-f.s*.7)}
+  else if(o.k==="fr"){d=1e9;for(const q of o.pts)d=Math.min(d,Math.hypot(x-q[0],y-q[1])-12*(o.fs||1))}
   else if(o.k==="wl"){d=1e9;const p=prep(o);for(const l of p.lv){const [lx,ly]=wlAt(p,l.v);d=Math.min(d,Math.hypot(x-o.x-lx,y-o.y-ly-l.s*(o.fs||1))-l.s*(o.fs||1)*1.3)}}
   else d=Math.hypot(x-o.x,y-o.y)-(o.k==="bl"?(o.bud?o.s*.55:o.s*1.05):o.s*.95);
   if(d<=0)return o;if(d<bd){bd=d;best=o}}
@@ -1373,7 +1613,7 @@ function paintAt(cx,cy){const r=$("sheet").getBoundingClientRect(),o=bloomAt((cx
  recolor(o,p);G.rec.push([G.found.length,painter.log.indexOf(o),PAINTS.indexOf(p)]);FX.burst(cx,cy,10,.6,p.cols);FX.sparkle(cx,cy,4);return true}
 function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canFinish());b.hidden=!show;$("helpLine").hidden=show;
  b.textContent="Finish the scroll →";
- $("helpLine").textContent=G&&G.coloring?"Pick a colour, then tap flowers on the painting.":"Swipe across letters, or tap them and press Enter. Typing works too.";
+ $("helpLine").textContent="";
  $("doneC").textContent="Done · back to the words"}
 // the earned helpers stay grey until earned, and show how many are waiting
 function renderTools(){if(!G)return;const f=G.found.length;
@@ -1443,8 +1683,8 @@ function renderClues(){if(G&&!G.over)renderBoxes()}
 let lastWord="";
 function renderWords(){
  const box=$("wordList"),f=G.found,keys=G.d.keys,chip=w=>`<span class="chip ${keys.includes(w)?"k":""} ${w===lastWord?"new":""}">${w}</span>`;
- box.innerHTML=`<div class="wl cur">${f.length?f.filter(w=>keys.includes(w)).map(chip).join("")+f.filter(w=>!keys.includes(w)).map(chip).join(""):`<span class="none">No words yet</span>`}</div>`;
- $("wordCount").textContent=`${f.length} word${f.length===1?"":"s"}`;box.scrollTop=box.scrollHeight;
+ box.innerHTML=`<div class="wl cur">${f.length?f.filter(w=>keys.includes(w)).map(chip).join("")+f.filter(w=>!keys.includes(w)).map(chip).join(""):`<span class="none">Words you make appear here</span>`}</div>`;
+ $("wordCount").textContent=f.length?`Your words · ${f.length}`:"";const pn=$("wordPanel");pn.scrollTop=pn.scrollHeight;
 }
 addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||!G||G.demo||e.metaKey||e.ctrlKey||e.altKey)return;
  if(G.coloring){const n=+e.key;if(n>=1&&n<=G.pots.length){G.pot=n-1;renderPots()}return}
@@ -1465,7 +1705,10 @@ const DEMO_WORDS={
  plum:"owl own now sow led end sew low one sled lend send lose nose sole sold",
  wisteria:"hen hot net not one set she ten toe hero hose nose note nest rose shoe shot then tone",
  maple:"dog end god leg log one son sled dogs lend lose nose sole sold nod",
- willow:"air pad pan pin pod rip rod and pain pair paid iron radio piano rapid"};
+ willow:"air pad pan pin pod rip rod and pain pair paid iron radio piano rapid",
+ persimmon:"the her hot for toe hose host fore fort rose shoe shot store those other horse fresh",
+ camellia:"owl row how who dew rod hold hole word lord lower older world howl",
+ palm:"map tap sat set eat sea tea pet step stem team tame meal male lamp late steam"};
 // the preview's plan: everyday words, with the hidden words in order up the tree between them
 function demoPlan(){const d=G.d,R=rng(d.seed*7+Date.now()%997),pick=a=>a.splice(R()*a.length|0,1)[0];
  const easy=(DEMO_WORDS[d.id]||"").split(" ").filter(w=>d.words.includes(w)&&!d.keys.includes(w));
@@ -1531,7 +1774,7 @@ async function unveil(){
  show("end");
 }
 $("hangBtn").onclick=()=>{if(G.hung)return;$("hangBtn").disabled=true;$("endMsg").textContent="Letting the ink dry…";
- painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot(),moves:{words:[...G.found],dirs:[...G.dirs],rec:G.rec.map(a=>[...a])}};
+ painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo||G.tut?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot(),moves:{words:[...G.found],dirs:[...G.dirs],rec:G.rec.map(a=>[...a])}};
   gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved.";$("hangBtn").disabled=false;return}
   G.hung=true;$("hangBtn").textContent="Hung";$("endMsg").textContent="Hung in My scrolls."})};
 /* ================= share a scroll by link ================= */
@@ -1586,11 +1829,11 @@ $("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writ
  setTimeout(()=>$("copyLink").textContent="Copy",2200)};
 
 /* ---- the score tally on the end screen: rows ink in one by one, the time last, and the total counts up ---- */
-function renderTally(rows,total){const best=store.get("hh.best",{}),prev=best[G.d.id]||0,isBest=!G.demo&&total>prev;
+function renderTally(rows,total){const best=store.get("hh.best",{}),prev=best[G.d.id]||0,isBest=!G.demo&&!G.tut&&total>prev;
  if(isBest){best[G.d.id]=total;store.set("hh.best",best)}
  const step=reduced.matches?0:.22;
  $("tally").innerHTML=rows.map((r,i)=>`<div class="tr${r[2]?"":" zero"}${r[3]?" "+r[3]:""}" style="animation-delay:${(i*step).toFixed(2)}s"><span>${r[0]}</span><i>${r[1]}</i><b>${r[2]?"+"+fmt(r[2]):"0"}</b></div>`).join("")
-  +`<div class="tr total" style="animation-delay:${(rows.length*step).toFixed(2)}s"><span>Total</span><i>${G.demo?"preview, untimed":isBest&&prev?`new best! (was ${fmt(prev)})`:isBest?"your first on this scroll":`best ${fmt(prev)}`}</i><b>${fmt(total)}</b></div>`;
+  +`<div class="tr total" style="animation-delay:${(rows.length*step).toFixed(2)}s"><span>Total</span><i>${G.demo?"preview, untimed":G.tut?"practice, untimed":isBest&&prev?`new best! (was ${fmt(prev)})`:isBest?"your first on this scroll":`best ${fmt(prev)}`}</i><b>${fmt(total)}</b></div>`;
  const el=$("scoreNum"),dur=reduced.matches?0:rows.length*step*1000+400,t0=performance.now(),g=G;
  if(!dur)return;const tick=now=>{if(G!==g||!el.isConnected)return;const p=clamp((now-t0)/dur);el.textContent=fmt(Math.round(total*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 
@@ -1904,6 +2147,78 @@ function gLeave(){if(GV.held)gCancel();GV.tool=null;hidePop()}
 function plantFromGallery(id){show("garden");GV.mode="arrange";GV.tab="trees";GV.tool={t:"tree",id};renderTray();gDraw()}
 
 $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]");if(b)plantFromGallery(+b.dataset.plant)});
+/* ================= tutorial ================= */
+// A guided first scroll. A coach bubble points at each part of the game in turn, with the rest of the page dimmed.
+// Steps with `done` wait until the player has done the thing (checked a few times a second, so it never misses an
+// action however it was made: swipe, tap or keyboard); the others have a Next button. The tutorial is an ordinary game
+// on the first scroll with G.tut set: untimed, kept off the best scores, it lends one Hint and one Definition
+// (G.tutH, G.tutD) and lets the player Finish early (G.tutFin) so the whole loop fits in a few minutes.
+// The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
+const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
+ const easy=()=>{const d=g.d,l=(DEMO_WORDS[d.id]||"").split(" ").filter(w=>d.words.includes(w)&&!d.keys.includes(w)&&!g.found.includes(w));return(l[0]||d.words.find(w=>!d.keys.includes(w)&&!g.found.includes(w))||"").toUpperCase()};
+ const k0=()=>g.d.keys[0],rich=()=>{const sp=g.d.species;return sp==="persimmon"||sp==="palm"?"hangs its fruit":"bursts into bloom"};
+ const S=[
+  {view:"play",at:["#wheel","#playScrollCol"],light:1,h:"Make a word",t:()=>`A haiku is hidden in this painting, and every word you make paints more of the tree. Swipe across the letters to spell a word of <b>3 or more letters</b>, then let go. You can also tap letters and press <b>Enter</b>, or type on your keyboard.`,
+   todo:()=>`Try ${easy()?`<b>${easy()}</b>, or `:""}any word you can see.`,done:()=>g.found.length>=1},
+  {view:"play",at:["#wheel","#playScrollCol"],light:1,h:"Steer the tree",t:()=>`See the new stroke on the painting? A word grows the way you swipe it: from its <b>first letter to its last</b>. Swipe up or sideways for branches. While the roots are growing, a downward swipe spreads a root along the ground.`,
+   todo:()=>`Make another word, swiping in a new direction.`,done:()=>g.found.length>=2},
+  {view:"play",at:[".poemCard"],h:"The hidden haiku",t:()=>`The poem waits here in mist. The <b>red dashes</b> are its hidden words, the ones you’re hunting. The words you make collect below it.`},
+  {view:"play",at:["#scrollHolder"],h:"Letter boxes",t:()=>`The boxes on the tree are the hidden words, one square per letter. They climb from the roots to the crown, and only the next two show at a time. Find one and the next appears.`},
+  {view:"play",at:[".wheelCard","#scrollHolder"],light:1,h:"Find a hidden word",t:()=>`The lowest box holds a <b>${k0().length}-letter word</b> from the poem. When you find a hidden word, a branch reaches out to its box and ${rich()}.`,
+   todo:()=>`Spell it on the wheel. <span style="font-weight:500;color:var(--mute)">(Stuck? It’s <b>${k0().toUpperCase()}</b>.)</span>`,done:()=>keysTotal()>=1},
+  {view:"play",at:["#brushBtn"],h:"The paint brush",t:()=>`Every hidden word earns the <b>paint brush</b>: one visit to recolour your flowers. Visits stack, so you can save them for later.`,
+   todo:()=>`Press Paint.`,done:()=>g.coloring||g.visits>0},
+  {view:"play",at:["#wheel","#scrollHolder"],light:1,h:"Colour your flowers",t:()=>`Your letters flew onto the painting and left <b>paint pots</b> on the wheel. Pick a colour, then tap a flower, a fruit or a leaf cluster to repaint it. Number keys pick pots too.`,
+   todo:()=>`Pick a pot and tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
+  {view:"play",at:[".colorCtl"],h:"Back to the words",t:()=>`<b>Undo</b> takes back the last colour and <b>Reset colours</b> takes back this visit’s colours. Colour as many as you like.`,
+   todo:()=>`Press Done when you’re happy.`,done:()=>!g.coloring},
+  {view:"play",at:["#progress"],h:"The ink bar",t:()=>`Each word fills the ink bar: <b>1</b> for a word, <b>3</b> for a hidden word. At ${STAGES[1]} the tree climbs from its roots to its <b>branches</b>, and at ${STAGES[2]} to its <b>crown</b>.`},
+  {view:"play",at:["#hint"],enter:()=>{g.tutH=1;renderTools()},h:"Hints",t:()=>`Every <b>5 words</b> earn a Hint, which writes one correct letter into a box. The number on the button shows how many you’ve saved. Here’s one to try.`,
+   todo:()=>`Press Hint.`,done:()=>g.hintsUsed>=1},
+  {view:"play",at:["#defBtn"],enter:()=>{g.tutD=1;renderTools()},h:"Definitions",t:()=>`Every <b>10 words</b> earn a Definition, a clue for one of the boxes. You also get one saved for later whenever you share a scroll. Here’s one to try.`,
+   todo:()=>`Press Definition.`,done:()=>g.defs.length>=1},
+  {view:"play",at:["#scrollHolder"],h:"Clues",t:()=>`The clue is written under its box, on the painting. Hints and Definitions help when you’re stuck, but finishing without them earns bonus points.`},
+  {view:"play",at:[".wordCtl"],h:"More controls",t:()=>`<b>Shuffle</b> rearranges the wheel, which often makes new words jump out. <b>Delete</b> takes back the last letter. A word you’ve already made, or one that isn’t in today’s letters, just shakes.`},
+  {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish the scroll",t:()=>`In a real game, <b>Finish</b> appears once the tree has grown its crown or every hidden word is found. For practice it’s here already. Keep finding words as long as you like.`,
+   todo:()=>`Press Finish to unveil the haiku.`,done:()=>g.over},
+  {view:"end",at:["#full","#tally"],h:"The haiku, unveiled",t:()=>`Find at least <b>${revealAt(g.d)} of the ${g.d.keys.length}</b> hidden words and the whole haiku is written onto your scroll; any you miss stay in mist. You score for every word, more for hidden ones, with bonuses for finding them all, using no help, and finishing quickly. The clock is never shown while you play.`},
+  {view:"end",at:["#hangBtn","#shareBtn"],h:"Keep and share",t:()=>`<b>Hang</b> your painting in My scrolls, then plant its tree in <b>My garden</b>. <b>Send to a friend</b> shares a replay of your tree; your first share unlocks a bonus scroll.<br><br>That’s everything. A new scroll waits each day.`,last:1}];
+ const els=()=>({ring:$("coachRing"),box:$("coachBox")});
+ function rectOf(sels){const rs=(sels||[]).map(s=>document.querySelector(s)).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+  if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
+ function render(){const st=S[i];$("coachH").textContent=st.h;$("coachN").textContent=`${i+1} of ${S.length}`;$("coachT").innerHTML=st.t();
+  const d=$("coachDo");d.hidden=!st.todo;d.innerHTML=st.todo?st.todo():"";
+  $("coachNext").hidden=!!st.done;$("coachNext").textContent=st.last?"Done":i?"Next":"Let’s begin";$("coachSkip").textContent=st.last?"":"Leave tutorial";$("coachSkip").hidden=!!st.last;shownAt=i}
+ // the ring around the step's part of the page, and the bubble on whichever side of it has room
+ function place(){const st=S[i],{ring,box}=els(),r=rectOf(st.at),vw=innerWidth,vh=innerHeight,m=10,p=8;
+  ring.className="coachRing"+(r?st.light?" light":"":" none");
+  if(!r){Object.assign(ring.style,{left:vw/2+"px",top:vh/2+"px",width:"0px",height:"0px"})}
+  else Object.assign(ring.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
+  const bw=box.offsetWidth,bh=box.offsetHeight;let x,y;
+  if(!r){x=(vw-bw)/2;y=(vh-bh)/2}
+  else{const g2=p+12,cx=r.left+r.width/2-bw/2,cy=r.top+r.height/2-bh/2,opts=[
+    [cx,r.bottom+g2],[cx,r.top-g2-bh],[r.right+g2,cy],[r.left-g2-bw,cy]],fits=([a,b])=>a>=m&&b>=m&&a+bw<=vw-m&&b+bh<=vh-m,
+    cl=([a,b])=>[clamp(a,m,vw-bw-m),clamp(b,m,vh-bh-m)],
+    // otherwise the side with the most room, pulled onto the screen (it may then overlap the edge of the part)
+    room=[vh-r.bottom,r.top,vw-r.right,r.left];
+   [x,y]=opts.find(fits)||cl(opts[room.indexOf(Math.max(...room))])}
+  box.style.left=x+"px";box.style.top=y+"px"}
+ function vis(show){const {ring,box}=els();ring.classList.toggle("gone",!show);box.classList.toggle("gone",!show)}
+ function tick(){if(!on)return;if(G!==g)return stop(false);
+  const st=S[i],here=document.body.dataset.view===st.view&&$(st.view).classList.contains("on");
+  if(here&&st.done&&st.done()){go(i+1,st.view==="play"?1100:400);return}
+  const show=here&&performance.now()>=hold;if(show){if(shownAt!==i)render();place()}vis(show)}
+ function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
+  setTimeout(()=>{if(!on||i!==n)return;tick();const r=(st.at||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
+ function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
+ function start(){if(G&&G.demo)stopDemo();pickDay=0;newGame(0,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
+ $("coachNext").onclick=()=>{if(on&&!S[i].done)go(i+1)};
+ $("coachSkip").onclick=()=>stop(false);
+ addEventListener("resize",()=>on&&tick());
+ addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))stop(false)});
+ return{start,sync:()=>on&&tick(),get on(){return on}}})();
+$("mTut").onclick=TUT.start;$("mTut2").onclick=TUT.start;
+
 /* ================= navigation ================= */
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
@@ -1916,7 +2231,7 @@ function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.da
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
  if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
- WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="garden")renderGarden();else gLeave();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0})}
+ WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="garden")renderGarden();else gLeave();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0});TUT.sync()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;
  show(v)});
 if(!openGift())show("menu");
