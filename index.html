@@ -455,9 +455,8 @@ body.coloring .sheet{cursor:crosshair}
 .coachBox h3 small{font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mute);white-space:nowrap}
 .coachBox p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}.coachBox p b{color:var(--ink)}
 .coachBox .todo{margin-top:8px;font-weight:700;color:var(--red2);font-size:14px}
-.coachBox .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.coachBox .row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
 .coachBox .btn{min-height:38px;padding:0 14px}
-.coachBox .skip{font-size:13px;color:var(--mute);text-decoration:underline;min-height:32px}
 .coachRing.gone,.coachBox.gone{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -630,7 +629,7 @@ body.coloring .sheet{cursor:crosshair}
 
 <div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
 <div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
- <div class="row"><button class="skip" id="coachSkip">Leave tutorial</button><button class="btn red" id="coachNext">Next</button></div></div>
+ <div class="row"><button class="btn ghost" id="coachSkip">Skip</button><button class="btn red" id="coachNext">Next</button></div></div>
 <script>
 {
 /* ================= content ================= */
@@ -2171,17 +2170,20 @@ $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]")
 // The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
 const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
  // words made since the step began (set by `enter`), for the "Stuck?" nudge that only comes after a few tries
- const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length};
+ const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length;g.tutK=keysTotal()};
+ // a hidden word found before the tutorial asks for one gets its own moment
+ const early=()=>keysTotal()>(g.tutK|0),HID=["You found a Hidden Word!","These really help your tree blossom, and they fill in your daily haiku."];
+ const touch=()=>matchMedia("(pointer:coarse)").matches;
  const nextKey=()=>(shownKeys().find(k=>!keyFound(k))||"").toUpperCase();
  const stuck=n=>since()>=n&&nextKey()?`<span style="font-weight:500;color:var(--mute)">Stuck? Try <b>${nextKey()}</b>.</span>`:"";
  const S=[
-  {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>`Swipe across the letters, then let go.`,
+  {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
    todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
-  {view:"play",at:["#scrollHolder","#wheel","#toast"],h:"Your tree grows",t:()=>`Every word paints a stroke, the way you swiped it.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
+  {view:"play",at:["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
   {view:"play",at:["#scrollHolder",".poemCard"],enter:()=>{g.tutBoxes=true;renderBoxes();
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
    g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from the haiku. The tag beside each one is its word type.`},
-  {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Keep going",t:()=>`Make more words. They grow the tree and sharpen the clues.`,
+  {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
    todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
   {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap Hint to reveal a letter.`,done:()=>g.hintsUsed>=1},
   {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Find a hidden word",t:()=>`Use the clues to spell a word from a box.`,todo:()=>stuck(3),done:()=>keysTotal()>=1},
@@ -2195,9 +2197,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
  const els=()=>({ring:$("coachRing"),box:$("coachBox")});
  function rectOf(sels){const rs=(sels||[]).map(s=>document.querySelector(s)).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
- function render(){const st=S[i];$("coachH").textContent=st.h;$("coachN").textContent=`${i+1} of ${S.length}`;const tt=st.t();if($("coachT").innerHTML!==tt)$("coachT").innerHTML=tt;
+ function render(){const st=S[i],hh=typeof st.h==="function"?st.h():st.h;if($("coachH").textContent!==hh)$("coachH").textContent=hh;$("coachN").textContent=`${i+1} of ${S.length}`;const tt=st.t();if($("coachT").innerHTML!==tt)$("coachT").innerHTML=tt;
   const d=$("coachDo"),td=st.todo?st.todo():"";d.hidden=!td;if(d.innerHTML!==td)d.innerHTML=td;
-  $("coachNext").hidden=!!st.done;$("coachNext").textContent=st.last?"Done":i?"Next":"Let’s begin";$("coachSkip").textContent=st.last?"":"Leave tutorial";$("coachSkip").hidden=!!st.last;shownAt=i}
+  $("coachNext").hidden=!!st.done;$("coachNext").textContent=st.last?"Done":i?"Next":"Let’s begin";$("coachSkip").hidden=!!st.last;$("coachSkip").title="Skip the tutorial";shownAt=i}
  // the ring around the step's part of the page, and the bubble on whichever side of it has room
  function place(){const st=S[i],{ring,box}=els(),r=rectOf(st.at),vw=innerWidth,vh=innerHeight,m=10,p=8;
   ring.className="coachRing"+(r?"":" none");
@@ -2226,9 +2228,10 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
  function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
  function start(){if(G&&G.demo)stopDemo();pickDay=0;newGame(0,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
  $("coachNext").onclick=()=>{if(on&&!S[i].done)go(i+1)};
- $("coachSkip").onclick=()=>stop(false);
+ function skip(){stop(false);store.set("hh.tut",true);if(document.body.dataset.view==="play"){G=null;show("menu")}}
+ $("coachSkip").onclick=skip;
  addEventListener("resize",()=>on&&tick());
- addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))stop(false)});
+ addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))skip()});
  return{start,sync:()=>on&&tick(),get on(){return on}}})();
 $("mTut").onclick=TUT.start;$("mTut2").onclick=TUT.start;
 
@@ -2247,7 +2250,9 @@ function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.da
  WX.kick();if(v==="menu")renderMenu();if(v==="home"){renderHome();paintHero()}if(v==="gallery")renderGallery();if(v==="garden")renderGarden();else gLeave();if(v==="play")requestAnimationFrame(drawSel);clock();scrollTo({top:0});TUT.sync()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;
  show(v)});
-if(!openGift())show("menu");
+// first visit (nothing played, tutorial never finished or skipped): the tutorial is the first thing they see
+const firstVisit=()=>!store.get("hh.tut",false)&&!gallery.length&&!Object.keys(store.get("hh.best",{})).length;
+if(!openGift()){if(firstVisit())TUT.start();else show("menu")}
 addEventListener("hashchange",openGift);
 }
 </script>
