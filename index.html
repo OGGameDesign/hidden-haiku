@@ -1728,9 +1728,20 @@ const fitApp=()=>{const vv=window.visualViewport,h=Math.round(Math.min(innerHeig
 const phoneMQ=matchMedia("(max-width:860px)");
 function fitTree(){const pl=document.querySelector("#play .play"),m=document.querySelector("main");if(!pl||!m)return;
  if(!phoneMQ.matches||document.body.dataset.view!=="play"){pl.style.height="";pl.style.removeProperty("--sheetW");return}
- const cs=getComputedStyle(m),h=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);pl.style.height=Math.floor(h)+"px";
- const rows=getComputedStyle(pl).gridTemplateRows.split(" ").map(parseFloat),row=rows[1]||0;
- const w=Math.max(110,Math.min((row-17-14)*.75,pl.clientWidth-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px")}
+ // plain arithmetic from measured parts, so it doesn't depend on how the browser reports grid tracks
+ const vv=window.visualViewport,appH=Math.min(innerHeight,vv?vv.height:innerHeight),cs=getComputedStyle(m),top=document.querySelector(".top").offsetHeight;
+ const h=Math.floor(appH-top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));pl.style.height=h+"px";
+ const hgt=el=>el&&getComputedStyle(el).display!=="none"?el.offsetHeight:0,gap=parseFloat(getComputedStyle(pl).rowGap)||6;
+ const row1=Math.max(hgt($("progress")),hgt($("brushBtn")),hgt($("nextBtn"))),cur=hgt($("current")),wheel=hgt($("wheel")),
+  shuf=Math.max(hgt($("shuffle")),hgt($("resetC")),Math.max(hgt($("hint")),hgt($("undoC")))-wheel);
+ const row=h-row1-cur-wheel-shuf-4*gap;
+ const w=Math.max(100,Math.min((row-17-8)*.75,pl.clientWidth-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px");dbg()}
+// ?debug in the address shows the sizes the phone layout is working from, plus a red line at the bottom of the window
+const DBG=/[?&]debug\b/.test(location.search);
+function dbg(){if(!DBG)return;let b=$("dbgBox");if(!b){b=document.createElement("div");b.id="dbgBox";b.style.cssText="position:fixed;left:4px;top:4px;z-index:999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";document.body.appendChild(b);
+  const ln=document.createElement("div");ln.style.cssText="position:fixed;left:0;right:0;bottom:0;height:3px;background:red;z-index:999;pointer-events:none";document.body.appendChild(ln)}
+ const vv=window.visualViewport,m=document.querySelector("main"),pl=document.querySelector("#play .play"),e=$("enter").getBoundingClientRect(),t=document.querySelector(".top");
+ b.textContent=`screen ${screen.width}x${screen.height} dpr ${devicePixelRatio}\ninner ${innerWidth}x${innerHeight} docEl ${document.documentElement.clientHeight}\nvv ${vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" top "+Math.round(vv.offsetTop):"-"}\nappH ${getComputedStyle(document.documentElement).getPropertyValue("--appH")} body ${document.body.offsetHeight} top ${t.offsetHeight}\nmain ${m.clientHeight} play ${pl.offsetHeight} rows ${getComputedStyle(pl).gridTemplateRows}\nprog ${$("progress").offsetHeight} cur ${$("current").offsetHeight} wheel ${$("wheel").offsetHeight} shuf ${$("shuffle").offsetHeight} sheetH ${$("sheet").offsetHeight}\nsheetW ${pl.style.getPropertyValue("--sheetW")} enter.bottom ${Math.round(e.bottom)} scrollY ${scrollY}`}
 const fitAll=()=>{fitApp();requestAnimationFrame(fitTree)};
 new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe(document.querySelector("main"));
 addEventListener("resize",fitAll);window.visualViewport&&visualViewport.addEventListener("resize",fitAll);addEventListener("orientationchange",()=>setTimeout(fitAll,300));fitApp();
