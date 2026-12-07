@@ -1544,13 +1544,19 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
   c.globalAlpha=.55;c.lineWidth=1.3;c.strokeStyle="#5f7184";c.beginPath();for(let x=0;x<=W;x+=12)x?c.lineTo(x,surf(x)):c.moveTo(x,surf(x));c.stroke()}
  // ---- pollen ----
  const GSIZES=[1.4,2.4,3.8];
- function grain(fresh){const s=GSIZES[Math.random()*3|0],src=(G.blooms||[]).filter(o=>o.t>0&&(o.k==="bl"||o.k==="rac"||o.k==="wl"||o.k==="fr"||o.k==="mp"));
-  let x,y;if(src.length&&Math.random()<.6){[x,y]=opCenter(src[Math.random()*src.length|0]);x+=R(-12,12);y+=R(-10,10)}else{x=fresh?R(0,W):R(-20,-4);y=R(60,H-60)}
-  return{g:1,x,y,s,vx:R(14,30)*(s>2.5?.75:1),vy:R(-5,5),ph:R(0,6.3),sw:R(.4,1.2),swa:R(5,12),age:0,life:R(8,15)}}
+ // a grain comes from a flower, drifts in from the left, or simply appears in the air (mostly the middle and top).
+ // Once you've painted, some grains take the colours you painted with
+ const GOLD={glow:"#f7c94a",core:"#e9b52a",dot:"#c58f14"};
+ function grainCol(){const rec=G.rec||[];if(!rec.length||Math.random()<.45)return GOLD;const pt=PAINTS[rec[Math.random()*rec.length|0][2]]||PAINTS[0];
+  return pt.n==="Snow white"?{glow:"#ffffff",core:"#efe7d8",dot:"#b8a98e"}:{glow:pt.base,core:mix(pt.base,pt.deep,.25),dot:pt.deep}}
+ function grain(fresh){const s=GSIZES[Math.random()*3|0],src=(G.blooms||[]).filter(o=>o.t>0&&(o.k==="bl"||o.k==="rac"||o.k==="wl"||o.k==="fr"||o.k==="mp")),u=Math.random();
+  let x,y;if(src.length&&u<.4){[x,y]=opCenter(src[Math.random()*src.length|0]);x+=R(-12,12);y+=R(-10,10)}
+  else if(fresh||u<.75){x=R(10,W-10);y=R(30,H*.62)}else{x=R(-20,-4);y=R(40,H*.7)}
+  return{g:1,x,y,s,col:grainCol(),vx:R(14,30)*(s>2.5?.75:1),vy:R(-5,5),ph:R(0,6.3),sw:R(.4,1.2),swa:R(5,12),age:0,life:R(8,15)}}
  function drawGrain(p){const a=Math.min(1,p.age/1.2,(p.life-p.age)/2)*(p.s>2.5?.85:.75);c.globalAlpha=a;
-  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*2.6);g.addColorStop(0,"rgba(247,201,74,.55)");g.addColorStop(1,"rgba(247,201,74,0)");c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.s*2.6,0,7);c.fill();
-  c.fillStyle="#e9b52a";c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();
-  if(p.s>3){c.fillStyle="#c58f14";for(let i=0;i<7;i++){const a2=i*.898+p.ph;c.beginPath();c.arc(p.x+Math.cos(a2)*p.s*1.3,p.y+Math.sin(a2)*p.s*1.3,.45,0,7);c.fill()}}}
+  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*2.6);const gc=(p.col||GOLD).glow;g.addColorStop(0,gc+"8c");g.addColorStop(1,gc+"00");c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.s*2.6,0,7);c.fill();
+  c.fillStyle=(p.col||GOLD).core;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();
+  if(p.s>3){c.fillStyle=(p.col||GOLD).dot;for(let i=0;i<7;i++){const a2=i*.898+p.ph;c.beginPath();c.arc(p.x+Math.cos(a2)*p.s*1.3,p.y+Math.sin(a2)*p.s*1.3,.45,0,7);c.fill()}}}
  function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),wx=kind(),on=falling();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
   // a different scroll's weather starts clean
   if(wx&&wx!==lastWx){lastWx=wx;P=[];bolt=null;nextBolt=0;thunderAt=0}
@@ -1559,7 +1565,7 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
    if(wx==="rain"){let n=P.filter(p=>!p.ring&&!p.f&&!p.g).length;while(n++<24)P.push(drop(!P.length));
     if(!nextBolt)nextBolt=now+R(18000,40000);else if(now>=nextBolt&&!bolt)strike(now)}
    else if(wx==="snow"){snowT+=dt;let n=P.filter(p=>p.f).length;while(n++<46)P.push(flake(!P.length))}
-   else if(wx==="pollen"){let n=P.filter(p=>p.g).length;if(n<22&&Math.random()<dt*6)P.push(grain(n<4))}}
+   else if(wx==="pollen"){let n=P.filter(p=>p.g).length;if(n<38&&Math.random()<dt*9)P.push(grain(n<8))}}
   if(thunderAt&&now>=thunderAt){thunderAt=0;thunder()}
   drawStorm(now);
   const next=[];
@@ -2253,6 +2259,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  // words made since the step began (set by `enter`), for the "Stuck?" nudge that only comes after a few tries
  const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length;g.tutK=keysTotal()};
  // a hidden word found before the tutorial asks for one gets its own moment
+ // the box of the hidden word found most recently, so its bubble can point right at it
+ const keyBox=()=>{const k=[...g.found].reverse().find(w=>g.d.keys.includes(w));return k?[`.kbox[data-k="${k}"]`]:[]};
+ const atOf=st=>typeof st.at==="function"?st.at():st.at;
  const early=()=>keysTotal()>(g.tutK|0),HID=["You found a Hidden Word!","These really help your tree blossom, and they fill in your daily haiku."];
  const touch=()=>matchMedia("(pointer:coarse)").matches;
  const nextKey=()=>(shownKeys().find(k=>!keyFound(k))||"").toUpperCase();
@@ -2260,11 +2269,11 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  const S=[
   {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
    todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
-  {view:"play",at:["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
+  {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
   {view:"play",at:["#scrollHolder",".poemCard"],enter:()=>{g.tutBoxes=true;renderBoxes();
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
    g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from the haiku. The tag beside each one is its word type.`},
-  {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
+  {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
    todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
   {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap Hint to reveal a letter.`,done:()=>g.hintsUsed>=1},
   {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Find a hidden word",t:()=>`Use the clues to spell a word from a box.`,todo:()=>stuck(3),done:()=>keysTotal()>=1},
@@ -2281,13 +2290,13 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   const d=$("coachDo"),td=st.todo?st.todo():"";d.hidden=!td;if(d.innerHTML!==td)d.innerHTML=td;
   $("coachNext").textContent=st.last?"Done":st.done?"Ok":"Next";$("coachSkip").hidden=!!st.last;shownAt=i}
  // the ring around the step's part of the page, and the bubble on whichever side of it has room
- function place(){const st=S[i],{ring,box}=els(),r=rectOf(st.at),vw=innerWidth,vh=innerHeight,m=10,p=8;
+ function place(){const st=S[i],{ring,box}=els(),r=rectOf(atOf(st)),vw=innerWidth,vh=innerHeight,m=10,p=8;
   ring.className="coachRing"+(r?"":" none");
   if(!r){Object.assign(ring.style,{left:vw/2+"px",top:vh/2+"px",width:"0px",height:"0px"})}
   else Object.assign(ring.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
   const bw=box.offsetWidth,bh=box.offsetHeight;let x,y;
   if(!r){x=(vw-bw)/2;y=(vh-bh)/2}
-  else{const g2=p+12,cx=r.left+r.width/2-bw/2,cy=r.top+r.height/2-bh/2,opts=[
+  else{const g2=p+9,cx=r.left+r.width/2-bw/2,cy=r.top+r.height/2-bh/2,opts=[
     [cx,r.bottom+g2],[cx,r.top-g2-bh],[r.right+g2,cy],[r.left-g2-bw,cy]],fits=([a,b])=>a>=m&&b>=m&&a+bw<=vw-m&&b+bh<=vh-m,
     cl=([a,b])=>[clamp(a,m,vw-bw-m),clamp(b,m,vh-bh-m)],
     // otherwise the side with the most room, pulled onto the screen (it may then overlap the edge of the part)
@@ -2305,7 +2314,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   if(st.done&&(!st.after||shownAt===i)&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
   const show=here&&performance.now()>=hold&&dismissed!==i&&(!st.after||shownAt===i||st.after());if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
-  setTimeout(()=>{if(!on||i!==n)return;tick();const r=(st.at||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
+  setTimeout(()=>{if(!on||i!==n)return;tick();const r=(atOf(st)||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
  function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
  function start(){if(G&&G.demo)stopDemo();pickDay=0;newGame(0,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
  // Ok on a step the player still has to do puts the bubble (and the dimming) away; the next step comes when it's done
