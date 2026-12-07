@@ -2292,7 +2292,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
    todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
-  {view:"play",at:["#scrollHolder",".poemCard"],enter:()=>{g.tutBoxes=true;renderBoxes();
+  {view:"play",at:["#boxes .kbox","#boxes .kdef"],aim:"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
    g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from the haiku. The tag beside each one is its word type.`},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
@@ -2306,7 +2306,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"end",at:["#full","#tally"],h:"Your haiku",t:()=>`Find more hidden words to unveil the whole poem and score higher.`},
   {view:"end",at:["#hangBtn","#shareBtn"],h:"Keep it",t:()=>`Hang it, plant it in your garden, or send it to a friend.`,last:1}];
  const els=()=>({ring:$("coachRing"),box:$("coachBox")});
- function rectOf(sels){const rs=(sels||[]).map(s=>document.querySelector(s)).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+ function rectOf(sels){const rs=(sels||[]).flatMap(s=>[...document.querySelectorAll(s)]).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
  function render(){const st=S[i],hh=typeof st.h==="function"?st.h():st.h;if($("coachH").textContent!==hh)$("coachH").textContent=hh;$("coachN").textContent=`${i+1} of ${S.length}`;const tt=st.t();if($("coachT").innerHTML!==tt)$("coachT").innerHTML=tt;
   const d=$("coachDo"),td=st.todo?st.todo():"";d.hidden=!td;if(d.innerHTML!==td)d.innerHTML=td;
@@ -2326,7 +2326,10 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
    const SIDES=["below","above","right","left"],pref=SIDES.indexOf(st.side),k=pref>=0&&fits(opts[pref])?pref:opts.findIndex(fits);[x,y]=k>=0?opts[k]:cl(opts[room.indexOf(Math.max(...room))]);
    // the arrow on the bubble's edge points at the middle of the lit part
    box.dataset.side=k<0?"":SIDES[k];
-   box.style.setProperty("--ax",clamp(r.left+r.width/2-x,22,bw-22)+"px");box.style.setProperty("--ay",clamp(r.top+r.height/2-y,22,bh-22)+"px")}
+   // with `aim`, the arrow points at whichever of those elements is nearest the bubble, not the middle of the lit area
+    let a=r;if(st.aim){const bx=x+bw/2,by=y+bh/2,c=[...document.querySelectorAll(st.aim)].map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.height);
+     if(c.length)a=c.reduce((p,q)=>Math.hypot(q.left+q.width/2-bx,q.top+q.height/2-by)<Math.hypot(p.left+p.width/2-bx,p.top+p.height/2-by)?q:p)}
+    box.style.setProperty("--ax",clamp(a.left+a.width/2-x,22,bw-22)+"px");box.style.setProperty("--ay",clamp(a.top+a.height/2-y,22,bh-22)+"px")}
   if(!r)box.dataset.side="";
   box.style.left=x+"px";box.style.top=y+"px"}
  function vis(show){const {ring,box}=els();ring.classList.toggle("gone",!show);box.classList.toggle("gone",!show)}
