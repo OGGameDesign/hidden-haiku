@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hidden Haiku — Karma Garden</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -334,15 +334,23 @@ body.coloring .sheet{cursor:crosshair}
    and the clues sit on the painting under their boxes. */
 @media(max-width:860px){
  html:has(body[data-view=play]){overflow:hidden;overscroll-behavior:none}
- body[data-view=play]{height:100dvh;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
+ body[data-view=play]{height:var(--appH,100dvh);overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
  body[data-view=play] .top{flex:none;width:100%;box-sizing:border-box;padding:8px 12px}
  body[data-view=play] .logo{font-size:20px;gap:7px}
  body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
- body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px 10px}
+ body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
  #play.on{height:100%}
  .play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;
-  grid-template-areas:"paint bar next" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter";
+  grid-template-areas:"bar bar bar" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter";
   grid-template-rows:auto minmax(0,1fr) auto auto auto}
+ /* the top row: the ink bar, with Paint on the right once it's earned and Finish on the left once it's available */
+ .play.hasBrush{grid-template-areas:"bar bar paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play.hasNext{grid-template-areas:"next bar bar" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play.hasBrush.hasNext{grid-template-areas:"next bar paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play:not(.hasBrush) #brushBtn{display:none}
+ .play.hasBrush #brushBtn{background:var(--red);border-color:var(--red2);color:#fbefe0}
+ .play.hasBrush #brushBtn::after{background:var(--ink)}
+ .play .progress{min-height:40px;display:flex;flex-direction:column;justify-content:center}
  .poemCard,.wheelCard,.wordPanel,.play .scrollCol,.play .nextSlot{display:contents}
  .play .wordCtl{display:contents!important}
  body.coloring .play .wordCtl{display:none!important}
@@ -394,7 +402,7 @@ body.coloring .sheet{cursor:crosshair}
  body[data-view=end] .logo{font-size:20px;gap:7px}
  body[data-view=end] .pill{min-height:34px;padding:0 10px;font-size:14px}
  body[data-view=end] main{padding:0 12px 8px}
- #end .end{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:calc(100dvh - 66px);text-align:center}
+ #end .end{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:calc(var(--appH,100dvh) - 66px);text-align:center}
  #end .scroll{margin:0 auto}
  #end .card{display:contents}
  #endSeason{order:1}
@@ -1700,15 +1708,21 @@ function undoColor(all){if(!G||!G.colorUndo.length)return;
 function paintAt(cx,cy){const r=$("sheet").getBoundingClientRect(),o=bloomAt((cx-r.left)/r.width*W,(cy-r.top)/r.height*H),p=G.pots[G.pot];
  if(!o){toast("Tap right on a flower to colour it");return false}
  recolor(o,p);G.rec.push([G.found.length,painter.log.indexOf(o),PAINTS.indexOf(p)]);FX.burst(cx,cy,10,.6,p.cols);FX.sparkle(cx,cy,4);return true}
-function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canFinish());b.hidden=!show;$("helpLine").hidden=show;
+function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canFinish());b.hidden=!show;$("helpLine").hidden=show;$("play").querySelector(".play").classList.toggle("hasNext",show);
  b.innerHTML=`Finish<span class="lg"> the scroll</span> →`;
  $("helpLine").textContent="";
  $("doneC").innerHTML=`Done<span class="lg"> · back to the words</span>`}
 // the earned helpers stay grey until earned, and show how many are waiting
+// phones: the play screen is sized to the height the browser really shows. On iPhone, Safari's floating address bar
+// sits over the bottom of 100dvh, but innerHeight / the visual viewport stop above it
+const fitApp=()=>{const vv=window.visualViewport,h=Math.round(Math.min(innerHeight,vv?vv.height:innerHeight));document.documentElement.style.setProperty("--appH",h+"px")};
+addEventListener("resize",fitApp);window.visualViewport&&visualViewport.addEventListener("resize",fitApp);addEventListener("orientationchange",()=>setTimeout(fitApp,300));fitApp();
 function renderTools(){if(!G)return;const f=G.found.length;
  const set=(id,n,tip)=>{const b=$(id);b.disabled=n<=0||G.over;b.dataset.n=n>0?n:"";b.title=tip};
  set("hint",hintsLeft(),hintsLeft()>0?"Reveal a letter in a box"+(bank()&&!G.demo?` (${bank()} saved from sharing)`:""):`Earn a hint every 5 words (${5-f%5} to go)`);
- set("brushBtn",G.brush,G.brush>0?"Paint your flowers":"Find a hidden word to earn the paint brush")}
+ set("brushBtn",G.brush,G.brush>0?"Paint your flowers":"Find a hidden word to earn the paint brush");
+ const pl=$("play").querySelector(".play"),had=pl.classList.contains("hasBrush");pl.classList.toggle("hasBrush",G.brush>0&&!G.over);
+ if(!had&&G.brush>0&&!reduced.matches)$("brushBtn").animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.08)",opacity:1,offset:.6},{transform:"none"}],{duration:500,easing:"ease-out"})}
 function renderPots(){const p=G.pots[G.pot];$("wheel").querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",+t.dataset.i===G.pot));
  const c=$("current");c.classList.add("paint");c.style.setProperty("--pc",p.base);c.style.setProperty("--pd",p.deep);c.innerHTML=`<i></i>${p.n}`}
 // a few flowers on the painting for the letters to land on
