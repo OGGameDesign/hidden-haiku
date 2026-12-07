@@ -244,8 +244,7 @@ body.sharing #giftCompare,body.sharing #endMsg{display:none}
 .menuBtns{display:grid;gap:10px;max-width:380px;margin-top:26px}
 .btn.big{min-height:58px;font-size:17px;justify-content:flex-start;padding:0 20px;text-align:left}
 .btn.big small{font-weight:400;font-size:13px;opacity:.72;margin-left:auto;padding-left:12px}
-.menuRow{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:10px}
-.btn.big.gear{padding:0;justify-content:center}.gear svg{transition:transform .4s}.gear:hover svg{transform:rotate(60deg)}
+.gearBtn{padding:0 10px;color:var(--ink2);display:inline-grid;place-items:center}.gearBtn svg{transition:transform .4s;display:block}.gearBtn:hover svg{transform:rotate(60deg)}
 .setWrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#15130f8c;padding:16px}
 .setCard{width:min(340px,100%);display:grid;gap:14px}.setCard h3{font-size:22px}
 .setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -253,6 +252,8 @@ body.sharing #giftCompare,body.sharing #endMsg{display:none}
 .switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
 .switch[aria-checked=true]{background:var(--red)}.switch[aria-checked=true] i{transform:translateX(22px)}
 .setCard .row{display:flex;justify-content:flex-end}
+.setLink{width:100%;text-align:left;border-top:0;margin-top:-14px;color:var(--ink)}.setLink small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.setLink>span:last-child{color:var(--red);font-size:14px}
+.setLink:hover>span:first-child{color:var(--red2)}
 /* preview (demo) play */
 .demoBar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:var(--ink);color:#f6efe2;border-radius:8px;padding:6px 8px 6px 16px;flex:1;max-width:860px}
 body.demo .nav{display:none}
@@ -433,6 +434,7 @@ body.coloring .sheet{cursor:crosshair}
  #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 }
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
+@media(max-width:600px){.nav{gap:0}.nav .pill{white-space:nowrap;padding:0 8px;font-size:14px}.nav .gearBtn{padding:0 6px}}
 /* play: the poem and the words made share one scrolling panel */
 .wordPanel{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
 .wordPanel .poem{background:none;border:0;border-radius:0;padding:0}
@@ -478,7 +480,7 @@ body.coloring .sheet{cursor:crosshair}
     <button class="btn red" id="demoTake">Play it myself</button>
     <button class="btn ghost" id="demoStop">Stop preview</button>
   </div>
-  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button><button class="pill sndBtn" id="sndBtn" aria-label="Sound" aria-pressed="true">♪ <span>On</span></button></nav>
+  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button><button class="pill sndBtn" id="sndBtn" aria-label="Sound" aria-pressed="true">♪ <span>On</span></button><button class="pill gearBtn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
 </header>
 <main>
 <section class="view on" id="menu">
@@ -490,7 +492,7 @@ body.coloring .sheet{cursor:crosshair}
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
-        <div class="menuRow"><button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button><button class="btn ghost big gear" id="mSet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button>
       </div>
     </div>
     <div class="heroScroll"><div class="scroll"><div class="sheet" id="menuSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
@@ -625,6 +627,7 @@ body.coloring .sheet{cursor:crosshair}
 <div class="setWrap" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
  <div class="card setCard"><h3 id="setH">Settings</h3>
   <div class="setRow"><span id="setSoundL">Music &amp; sound</span><button class="switch" id="setSound" role="switch" aria-checked="true" aria-labelledby="setSoundL"><i></i></button></div>
+  <button class="setRow setLink" id="setPreview"><span>Play preview<small>Watch today’s scroll get solved</small></span><span aria-hidden="true">▶</span></button>
   <div class="row"><button class="btn red" id="setClose">Done</button></div></div></div>
 <div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
 <div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
@@ -2232,7 +2235,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  $("coachSkip").onclick=skip;
  addEventListener("resize",()=>on&&tick());
  addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))$("coachNext").click()}); // Esc closes the bubble like Ok, it never ends the tutorial
- return{start,sync:()=>on&&tick(),get on(){return on}}})();
+ return{start,sync:()=>on&&tick(),skipQuiet:()=>stop(false),get on(){return on}}})();
 $("mTut").onclick=TUT.start;
 
 /* ================= navigation ================= */
@@ -2241,10 +2244,13 @@ function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.text
  $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
 $("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
-/* settings: a small panel from the gear on the main menu. Sound mirrors the ♪ button in the top bar. */
+/* settings: a small panel from the gear in the top bar. Sound mirrors the ♪ button in the top bar. */
 function renderSettings(){$("setSound").setAttribute("aria-checked",$("sndBtn").getAttribute("aria-pressed"))}
-const setOpen=o=>{$("settings").hidden=!o;if(o){renderSettings();$("setClose").focus()}else $("mSet").focus()};
-$("mSet").onclick=()=>setOpen(true);$("setClose").onclick=()=>setOpen(false);
+const setOpen=(o,keepFocus)=>{$("settings").hidden=!o;if(o){renderSettings();$("setClose").focus()}else if(!keepFocus)$("setBtn").focus()};
+$("setBtn").onclick=()=>setOpen(true);
+// Play preview: close Settings and watch today's scroll be solved (a game in progress would be replaced, so ask first)
+$("setPreview").onclick=()=>{if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!confirm("Start the preview? The scroll you’re painting will be set aside."))return;
+ setOpen(false,true);if(TUT.on)TUT.skipQuiet();pickDay=todayIdx;newGame(todayIdx,true)};$("setClose").onclick=()=>setOpen(false);
 $("settings").addEventListener("click",e=>{if(e.target.id==="settings")setOpen(false)});
 $("setSound").onclick=()=>{$("sndBtn").click();renderSettings()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("settings").hidden)setOpen(false)});
