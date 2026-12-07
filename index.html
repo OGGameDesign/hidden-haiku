@@ -355,7 +355,21 @@ body.coloring .sheet{cursor:crosshair}
  .play .wordCtl{display:contents!important}
  body.coloring .play .wordCtl{display:none!important}
  body.coloring .play .colorCtl{display:contents}
- .play .poem,.play .wordsHead,.play .wordList,.play .clues,#helpLine{display:none!important}
+ .play .poem,.play .wordsHead,.play .wordList,#helpLine{display:none!important}
+ /* the hidden words in play, listed big enough to read, to the left of the painting; numbers match the boxes on the tree */
+ .play .clues{grid-area:scroll;justify-self:start;align-self:center;width:calc(100% - var(--sheetW,200px) - 26px);max-height:100%;overflow-y:auto;
+  margin:0;padding:0;background:none;border:0;border-radius:0;display:grid;gap:7px;align-content:safe center}
+ .play .clues[hidden]{display:none}
+ .play .clues p{margin:0;padding:6px 7px 7px;font:500 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fffaf0;border:1px solid #c8361d55;border-left:3px solid var(--red);border-radius:4px;animation:none}
+ .play .clues p b{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 5px 0 0;vertical-align:middle;border-radius:50%;background:var(--red);color:#fbefe0;font-size:11px}
+ .play .clues .cw{display:inline-flex;flex-wrap:wrap;gap:2px;vertical-align:middle}
+ .play .clues .cd{margin-top:4px}
+ .play .clues .cw i{width:17px;height:19px;display:grid;place-items:center;font:400 13px/1 "Yuji Boku",serif;font-style:normal;text-transform:uppercase;color:var(--ink);background:#fbf6ea;border:1.5px dashed var(--red);border-radius:2px}
+ .play .clues p.got{border-left-color:var(--mute);background:#f6efe1}
+ .play .clues p.got b{background:var(--mute)}
+ .play .clues p.got .cw i{border-style:solid;border-color:#c8361d88}
+ .play .clues .cd{display:block}
+ .play .clues p.got .cd{display:none}
  /* top row: Paint, the ink bar, and Finish when it's earned */
  .play .controls .btn{min-height:40px;padding:0 4px;font-size:13px;width:100%}
  #brushBtn{grid-area:paint}
@@ -365,7 +379,7 @@ body.coloring .sheet{cursor:crosshair}
  #nextBtn{grid-area:next;width:100%;min-height:40px;padding:0 4px;font-size:13px}
  #nextBtn .lg,#doneC .lg{display:none}
  /* the tree: as tall as the space allows, centred */
- .play .scrollHolder{grid-area:scroll;min-height:0;width:auto!important;justify-self:center;align-self:center}
+ .play .scrollHolder{grid-area:scroll;min-height:0;width:auto!important;justify-self:end;align-self:center}
  .play .scroll{width:max-content;padding:8px 8px 9px;box-sizing:border-box}
  .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
  /* the painting's width is set by fitTree() from the height its row really has (WebKit won't size it from a percentage height) */
@@ -588,8 +602,8 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
       <div class="progress" id="progress">
         <div class="barRow"><span id="barLabel">Ink</span><span id="barPct">0/6</span></div>
         <div class="bar"><i id="barFill"></i></div>
-        <div class="clues" id="clues" hidden></div>
       </div>
+      <div class="clues" id="clues" hidden></div>
     </div>
   </div>
 </section>
@@ -1352,11 +1366,11 @@ function renderPoem(){const keys=G.d.keys,shown=shownKeys();
 }
 function renderBoxes(){
  if(G.over){$("boxes").innerHTML="";$("clues").hidden=true;return}
- const narrow=$("sheet").clientWidth<150,shown=shownKeys();let h="",cl="";
+ const narrow=matchMedia("(max-width:860px)").matches||$("sheet").clientWidth<150,shown=shownKeys();let h="",cl="";
  G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length}
   const [x,y,rot]=feat(k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[k]||[],isNew=G.fresh===k;
   const clue=got?"":clueText(k),hasDef=!!clue&&!narrow;
-  if(clue&&narrow)cl+=`<p><b>${ki+1}</b>${clue}</p>`;
+  if(narrow)cl+=`<p class="${got?"got":""}"><b>${ki+1}</b><span class="cw">${[...k].map((ch,i)=>`<i>${got||rev.includes(i)?ch:""}</i>`).join("")}</span>${clue?`<span class="cd">${clue}</span>`:""}</p>`;
   h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${isNew?"new":""} ${appear&&G.found.length?"appear":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
    (got?"":`<b class="num">${ki+1}</b>`)+
    [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
@@ -1735,7 +1749,7 @@ function fitTree(){const pl=document.querySelector("#play .play"),m=document.que
  const row1=Math.max(hgt($("progress")),hgt($("brushBtn")),hgt($("nextBtn"))),cur=hgt($("current")),wheel=hgt($("wheel")),
   shuf=Math.max(hgt($("shuffle")),hgt($("resetC")),Math.max(hgt($("hint")),hgt($("undoC")))-wheel);
  const row=h-row1-cur-wheel-shuf-4*gap;
- const w=Math.max(100,Math.min((row-17-8)*.75,pl.clientWidth-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px");dbg()}
+ const w=Math.max(100,Math.min((row-17-8)*.75,(pl.clientWidth-10)*.58-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px");dbg()}
 // ?debug in the address shows the sizes the phone layout is working from, plus a red line at the bottom of the window
 const DBG=/[?&]debug\b/.test(location.search);
 function dbg(){if(!DBG)return;let b=$("dbgBox");if(!b){b=document.createElement("div");b.id="dbgBox";b.style.cssText="position:fixed;left:4px;top:4px;z-index:999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";document.body.appendChild(b);
@@ -2292,9 +2306,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
    todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
-  {view:"play",at:["#boxes .kbox","#boxes .kdef"],aim:"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();
+  {view:"play",at:()=>phoneMQ.matches?["#clues"]:["#boxes .kbox","#boxes .kdef"],aim:()=>phoneMQ.matches?"#clues p":"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
-   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from the haiku. The tag beside each one is its word type.`},
+   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>phoneMQ.matches?`These hide words from the haiku. Each shows its word type, and its number matches a box on the tree.`:`These boxes hide words from the haiku. The tag beside each one is its word type.`},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
    todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
   {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap Hint to reveal a letter.`,done:()=>g.hintsUsed>=1},
@@ -2327,7 +2341,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
    // the arrow on the bubble's edge points at the middle of the lit part
    box.dataset.side=k<0?"":SIDES[k];
    // with `aim`, the arrow points at whichever of those elements is nearest the bubble, not the middle of the lit area
-    let a=r;if(st.aim){const bx=x+bw/2,by=y+bh/2,c=[...document.querySelectorAll(st.aim)].map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.height);
+    let a=r;if(st.aim){const bx=x+bw/2,by=y+bh/2,c=[...document.querySelectorAll(typeof st.aim==="function"?st.aim():st.aim)].map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.height);
      if(c.length)a=c.reduce((p,q)=>Math.hypot(q.left+q.width/2-bx,q.top+q.height/2-by)<Math.hypot(p.left+p.width/2-bx,p.top+p.height/2-by)?q:p)}
     box.style.setProperty("--ax",clamp(a.left+a.width/2-x,22,bw-22)+"px");box.style.setProperty("--ay",clamp(a.top+a.height/2-y,22,bh-22)+"px")}
   if(!r)box.dataset.side="";
