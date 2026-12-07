@@ -34,7 +34,7 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .btn.red{background:var(--red)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn[disabled]{opacity:.4;pointer-events:none}
-.wordCtl{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;max-width:360px}
+.wordCtl{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%;max-width:360px}
 .wordCtl .btn{grid-column:auto!important;padding:0 6px}
 .controls .btn{position:relative}
 .controls .btn[disabled]{filter:grayscale(1)}
@@ -94,6 +94,10 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .kbox.ping{animation:ping 1.2s 2}
 /* clue for a hidden word, written on the painting under its boxes until the word is found */
 .kdef{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;max-width:40cqw;font:500 clamp(10px,2.45cqw,13px)/1.32 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fbf6eaf0;border:1px solid #c8361d70;border-left:3px solid var(--red);border-radius:3px;padding:3px 7px;box-shadow:0 1px 3px #0002;text-align:left;animation:inkIn .5s both}
+.kdef .pos,.clues .pos{font-style:italic;font-weight:700;color:var(--red2)}
+.current{position:relative}
+.delKey{display:inline-grid;place-items:center;vertical-align:middle;margin-left:.45em;width:44px;height:34px;border-radius:6px;font:400 22px/1 system-ui,sans-serif;letter-spacing:0;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line);background:#fffaf0}
+.delKey:hover{color:var(--red2);box-shadow:inset 0 0 0 1.5px var(--red)}
 .kdef.l{left:0;transform:none}.kdef.r{left:auto;right:0;transform:none}
 .kdef.up{top:auto;bottom:calc(100% + 5px)}
 /* on a small painting the clues are listed under it instead, so they never cover the boxes */
@@ -300,7 +304,7 @@ body.coloring .sheet{cursor:crosshair}
  .wheel{width:min(100%,calc(100dvh - 410px),340px)}
  .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:340px}
  .controls .btn{grid-column:span 2;padding:0 6px}
- .controls #defBtn,.controls #enter,.controls #undoC,.controls #resetC{grid-column:span 3}
+ .controls #undoC,.controls #resetC{grid-column:span 3}
  .controls #doneC{grid-column:span 6}
  .end .scrollHolder{width:calc(var(--sheetH) * .75 + 32px)}
 }
@@ -339,7 +343,7 @@ body.coloring .sheet{cursor:crosshair}
  .play .banner{font-size:26px}
  .play .toast{grid-area:toast;font-size:13px;line-height:1.3;height:5.2em;align-self:start;place-items:start center}
  .play .controls{grid-area:ctl;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
- .play .wordCtl{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+ .play .wordCtl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
  .play .colorCtl{grid-template-columns:repeat(3,minmax(0,1fr))}
  .play .controls .btn{min-height:40px;padding:0 2px;font-size:13px}
  .play .nextSlot{grid-area:next;height:42px;max-width:none}
@@ -491,7 +495,7 @@ body.coloring .sheet{cursor:crosshair}
         <summary>How to play</summary>
         <p>A haiku is hidden in each painting, and each day has one wheel of letters: swipe or tap letters to make words of three or more.</p>
         <p>Every word grows a new branch, and the way you swipe is the way it grows: from the first letter to the last, up, sideways or down. Swiping down while the roots are growing spreads them along the ground. The letter boxes on the tree are words of the poem: find one and a branch grows out to it and bursts into bloom.</p>
-        <p>Words fill the ink bar, and the tree climbs from its roots to its branches and crown. Every 5 words earn a Hint (a letter) and every 10 a Definition (a clue); each hidden word earns the paint brush, to colour your flowers. Find enough hidden words and the haiku is written onto your scroll.</p>
+        <p>Words fill the ink bar, and the tree climbs from its roots to its branches and crown. Each box has a clue that grows clearer as you make more words: first the word type, then a hint of its meaning, then its definition. Every 5 words earn a Hint (a letter); each hidden word earns the paint brush, to colour your flowers. Find enough hidden words and the haiku is written onto your scroll.</p>
       </details>
       <p class="tutLink">New here? <button id="mTut2">Take the guided tutorial →</button></p>
     </div>
@@ -530,10 +534,8 @@ body.coloring .sheet{cursor:crosshair}
       <div class="toast" id="toast" aria-live="polite"></div>
       <div class="controls wordCtl">
         <button class="btn ghost" id="hint">Hint</button>
-        <button class="btn ghost" id="defBtn">Definition</button>
         <button class="btn ghost" id="brushBtn"><span aria-hidden="true">🖌</span> Paint</button>
         <button class="btn ghost" id="shuffle">Shuffle</button>
-        <button class="btn ghost" id="del">Delete</button>
         <button class="btn" id="enter">Enter</button>
       </div>
       <div class="controls colorCtl">
@@ -644,6 +646,19 @@ const DAYS=[
  {"id":"winter","season":"Deep Winter","kanji":"雪","species":"plum","seed":7741,"weather":"snow","bonus":true,"lines":["white winter morning","a wren on the thin plum twig","then a first blossom"],"letters":"EHINRTW","keys":["white","winter","wren","thin","then"],"defs":{"white":"The colour of fresh snow or milk.","winter":"The coldest season of the year, between autumn and spring.","wren":"A tiny brown songbird with a short tail that often points up.","thin":"Narrow and slender; not thick.","then":"After that; next in time."},words:["ern","eth","hen","her","het","hew","hie","hin","hit","ire","net","new","nit","nth","rei","ret","rin","ten","tew","the","tie","tin","wen","wet","win","wit","heir","hent","hern","hewn","hint","hire","newt","nite","rein","rent","rite","tern","then","thew","thin","thir","tier","tine","tire","twin","weir","went","wert","when","whet","whin","whir","whit","wine","wire","wite","with","wren","writ","inert","inter","ither","niter","nitre","rewin","thein","their","thine","threw","trine","twier","twine","whine","white","withe","write","hinter","twiner","whiner","whiten","whiter","winter","wither","writhe","writhen"]}
 ];
 /*END*/
+// Clues grow clearer as you play, so there is no Definition button. Each hidden word's box shows its word type the
+// moment it appears, a vague clue CLUE_AT[1] words later, and its dictionary definition (d.defs) CLUE_AT[2] words later.
+// Kept outside the DATA block so the word-list tools leave it alone: [word type, vague clue].
+const CLUES={
+ plum:{old:["adj.","Not born yesterday."],snow:["n.","Winter’s quiet blanket."],lone:["adj.","Without company."],down:["adv.","The way rain falls."],new:["adj.","Fresh out of the box."],slow:["adj.","A snail’s pace."]},
+ wisteria:{heron:["n.","A patient fisher on stilts."],rest:["v.","What tired things do."],stone:["n.","Found in a riverbed, hard and cold."],others:["pron.","Not these ones."],shore:["n.","Where the waves give up."]},
+ maple:{glen:["n.","A hollow tucked among hills."],golden:["adj.","The colour of treasure."],long:["adj.","On and on and on."],song:["n.","A bird might give you one."],gone:["adj.","Vanished from sight."],done:["adj.","Nothing left to do."]},
+ willow:{rain:["n.","Puddles begin with it."],road:["n.","Carts and travellers follow it."],drop:["n.","One small bead of a storm."],drip:["v.","What a leaky tap does."],drain:["v.","Where the bathwater goes."],pond:["n.","Home to frogs and lilies."]},
+ persimmon:{frost:["n.","A cold morning’s sparkle."],forest:["n.","Trees, trees and more trees."],short:["adj.","Over before you know it."],soft:["adj.","Like a pillow."],others:["pron.","Not these ones."]},
+ camellia:{red:["n.","Stop-sign colour."],old:["adj.","Not born yesterday."],held:["v.","Gripped, a moment ago."],low:["adj.","Near the floor."],whole:["adj.","Every piece still there."]},
+ palm:{last:["adj.","At the back of the line."],pale:["adj.","Washed out, like a ghost."],palm:["n.","A tropical tree, or the inside of your hand."],past:["prep.","Beyond; gone by."],salt:["n.","Sprinkled on chips, found in the sea."]},
+ winter:{white:["n.","The colour of snow."],winter:["n.","When the year turns cold."],wren:["n.","A tiny brown singer."],thin:["adj.","Not much around the middle."],then:["adv.","What comes next in a story."]}};
+const CLUE_AT=[0,4,8];
 const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then the Finish button; the full haiku is unveiled once two thirds of the hidden words are found
 const TIERS=[{name:"Roots"},{name:"Branches"},{name:"Crown"}];
 const NUMW=["No","One","Two","Three","Four","Five","Six"];
@@ -1218,7 +1233,7 @@ let gallery=store.get("hh.gallery",[]);
 // the daily scrolls take turns; a bonus scroll (bonus:true) is unlocked by sharing a finished scroll
 const REG=DAYS.filter(d=>!d.bonus).length,todayIdx=Math.floor(Date.now()/864e5)%REG;
 const bonusOpen=()=>!!store.get("hh.bonus",false),locked=i=>!!DAYS[i].bonus&&!bonusOpen();
-// Definitions earned by sharing wait in this browser until they are used, on any scroll
+// Hints earned by sharing wait in this browser until they are used, on any scroll (the key's name is from when they were Definitions)
 const bank=()=>store.get("hh.bankDef",0)|0;
 let pickDay=todayIdx,G=null,sel=[],drag=false,gestureAdds=0;
 let painter=new Painter($("sheet"));const hero=new Painter($("heroSheet")),menuP=new Painter($("menuSheet"));hero.speed=1.7;menuP.speed=.8;
@@ -1237,7 +1252,7 @@ const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i&&(!G.tut||TUT.on); 
 // one wheel a day: the words found in order and their swipe directions; growth decides which part of the tree is
 // growing (stage 0 roots, 1 branches, 2 crown); brush: paint visits banked; rec: the flowers recoloured, as
 // [words found so far, position in the painting log, paint] (for share links)
-function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},defs:[],anch:{},seen:[],gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[],ms:0,t:0}}
+function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},anch:{},seen:[],seenAt:{},gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[],ms:0,t:0}}
 function newGame(i,isDemo,tut){demo=null;
  G={...freshState(i),demo:!!isDemo,tut:!!tut};document.body.classList.remove("coloring");
  $("scrollHolder").parentNode!==$("playScrollCol")&&$("playScrollCol").prepend($("scrollHolder"));
@@ -1253,16 +1268,20 @@ const feat=k=>{const si=ladderSlots(G.d.keys.length)[G.d.keys.indexOf(k)];return
 const keysTotal=()=>G.d.keys.filter(keyFound).length;
 // the boxes showing: every hidden word found, and the next two still to find (lowest first), up to the crown
 const shownKeys=()=>{if(G.tut&&!G.tutBoxes)return G.d.keys.filter(keyFound);const un=G.d.keys.filter(k=>!keyFound(k)).slice(0,2);return G.d.keys.filter(k=>keyFound(k)||un.includes(k))};
-// Hint and Definition are earned: one hint for every 5 words, one definition for every 10
-// (the tutorial lends one of each: G.tutH, G.tutD)
-const hintsLeft=()=>Math.floor(G.found.length/5)+(G.tutH|0)-G.hintsUsed,defsEarned=()=>Math.floor(G.found.length/10)+(G.tutD|0)-G.defsUsed,defsLeft=()=>defsEarned()+(G.demo?0:bank());
+// Hints are earned, one for every 5 words, plus any saved from sharing.
+// Earned ones are used first; G.bankUsed counts the saved ones spent.
+const hintsEarned=()=>Math.floor(G.found.length/5)-(G.hintsUsed-(G.bankUsed|0)),hintsLeft=()=>hintsEarned()+(G.demo?0:bank());
+// how clear a box's clue is: 0 word type, 1 vague clue, 2 definition, counted in words made since the box appeared
+const clueLevel=k=>{const n=G.found.length-(G.seenAt[k]??G.found.length);return n>=CLUE_AT[2]?2:n>=CLUE_AT[1]?1:0};
+function clueText(k){const c=(CLUES[G.d.id]||{})[k]||["",""],l=clueLevel(k),txt=l===2?(G.d.defs||{})[k]||c[1]:l===1?c[1]:"";
+ return`<em class="pos">${c[0]}</em>${txt?" "+txt:""}`}
 const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN||!!G.tutFin;
 /* ---- score ----
    Words: 10 for a 3-letter word, +5 for each letter more. Hidden words: 50 each, +500 for finding them all.
-   +150 for using no Hints, +150 for using no Definitions (saved ones count too).
+   +150 for using no Hints (saved ones count too).
    Time bonus: 300 if the scroll is finished within 3 minutes, falling to 0 at 15. The clock is never shown
    during play (no stress); it only runs while the player is on the words, so painting, a hidden tab or the menu pause it. */
-const SC={hidden:50,all:500,noHint:150,noDef:150,time:300,fast:180,slow:900};
+const SC={hidden:50,all:500,noHint:150,time:300,fast:180,slow:900};
 const wordPts=w=>10+5*(w.length-3);
 function clock(){if(!G||G.demo||G.tut)return;const now=performance.now(),on=!G.over&&!G.coloring&&!document.hidden&&document.body.dataset.view==="play";
  if(on&&!G.t)G.t=now;else if(!on&&G.t){G.ms+=now-G.t;G.t=0}}
@@ -1270,19 +1289,18 @@ document.addEventListener("visibilitychange",clock);
 const playSecs=()=>Math.round((G.ms+(G.t?performance.now()-G.t:0))/1000);
 const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,"0")}`;
 const timePts=s=>Math.round(SC.time*clamp((SC.slow-s)/(SC.slow-SC.fast))/5)*5;
-function scoreRows(){const d=G.d,ord=G.found.filter(w=>!d.keys.includes(w)),n=keysTotal(),tot=d.keys.length,h=G.hintsUsed,df=G.defs.length,rows=[
+function scoreRows(){const d=G.d,ord=G.found.filter(w=>!d.keys.includes(w)),n=keysTotal(),tot=d.keys.length,h=G.hintsUsed,rows=[
   ["Words",`${ord.length} found`,ord.reduce((a,w)=>a+wordPts(w),0)],
   ["Hidden words",`${n} of ${tot}`,n*SC.hidden],
   ["Every hidden word",n===tot?"the whole haiku":`${tot-n} still in mist`,n===tot?SC.all:0],
-  ["No hints",h?`${h} used`:"unaided",h?0:SC.noHint],
-  ["No definitions",df?`${df} used`:"unaided",df?0:SC.noDef]];
+  ["No hints",h?`${h} used`:"unaided",h?0:SC.noHint]];
  if(!G.demo&&!G.tut){const s=playSecs();rows.push(["Time",mmss(s),timePts(s),"time"])}
  return rows}
 const scoreTotal=rows=>rows.reduce((a,r)=>a+r[2],0);
 const fmt=n=>n.toLocaleString("en-US");
 function startGame(fresh){WX.kick();sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
  if(fresh)introOut();
- if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Definition${bank()>1?"s":""} saved from sharing`)},900)}
+ if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Hint${bank()>1?"s":""} saved from sharing`)},900)}
 function bannerOut(t){const b=$("banner");b.innerHTML=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
 // the play screen has no title bar: the scroll's name floats over the painting when a game starts, then fades away
 function renderHead(){}
@@ -1296,9 +1314,9 @@ function renderPoem(){const keys=G.d.keys,shown=shownKeys();
 function renderBoxes(){
  if(G.over){$("boxes").innerHTML="";$("clues").hidden=true;return}
  const narrow=$("sheet").clientWidth<330,shown=shownKeys();let h="",cl="";
- G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear)G.seen.push(k);
+ G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length}
   const [x,y,rot]=feat(k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[k]||[],isNew=G.fresh===k;
-  const clue=!got&&G.defs.includes(k)?(G.d.defs||{})[k]||"No clue for this word yet.":"",hasDef=!!clue&&!narrow;
+  const clue=got?"":clueText(k),hasDef=!!clue&&!narrow;
   if(clue&&narrow)cl+=`<p><b>${ki+1}</b>${clue}</p>`;
   h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${isNew?"new":""} ${appear&&G.found.length?"appear":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
    (got?"":`<b class="num">${ki+1}</b>`)+
@@ -1333,7 +1351,7 @@ function drawSel(){
  if(G&&G.coloring&&G.pots){$("trail").innerHTML="";return renderPots()}
  const dir=sel.length>1?swipeDir(sel,G.order.length):-1;
  document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("sel",sel.includes(+t.dataset.i)));
- $("current").innerHTML=sel.length?sel.map(i=>G.order[i]).join("")+(dir>=0?`<span class="dir" title="Your branch grows this way">${ARROWS[dir]}</span>`:""):"&nbsp;";$("current").classList.remove("bad");
+ $("current").innerHTML=sel.length?sel.map(i=>G.order[i]).join("")+(dir>=0?`<span class="dir" title="Your branch grows this way">${ARROWS[dir]}</span>`:"")+(G.demo?"":`<button class="delKey" aria-label="Delete the last letter" title="Delete the last letter">⌫</button>`):"&nbsp;";$("current").classList.remove("bad");
  const Wh=$("wheel"),box=Wh.getBoundingClientRect(),pts=sel.map(i=>{const t=Wh.querySelector(`.tile[data-i="${i}"]`);return[parseFloat(t.style.left)*box.width/100,parseFloat(t.style.top)*box.height/100]});
  $("trail").setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);
  // and a faint ink arrow from the first letter to the last: the way the new branch will grow
@@ -1547,22 +1565,23 @@ function submit(bot){
  const w=sel.map(i=>G.order[i]).join("").toLowerCase();if(!w||G.over||G.coloring)return;
  const d=G.d;
  const fail=m=>{const c=$("current");c.classList.remove("bad");void c.offsetWidth;c.classList.add("bad");toast(m,true);setTimeout(()=>{sel=[];drawSel()},380)};
- if(w.length<3)return fail("Words need 3+ letters");
+ if(w.length<3){G.short=true;return fail("Words need 3+ letters")}
  if(G.found.includes(w))return fail("Already painted");
  if(!d.words.includes(w)&&!d.keys.includes(w))return fail("Not a word in today’s letters");
- lastWord=w;const before={h:hintsLeft(),d:defsLeft(),fin:canFinish()},dir=swipeDir(sel,G.order.length),{ki,landAt,filled,stageUp}=growWord(w,dir),msg=[];
+ lastWord=w;const lv=Object.fromEntries(shownKeys().map(k=>[k,clueLevel(k)])),before={h:hintsLeft(),fin:canFinish()},dir=swipeDir(sel,G.order.length),{ki,landAt,filled,stageUp}=growWord(w,dir),msg=[];
  if(ki>=0){G.fresh=w;G.brush++;msg.push(`Hidden word! “${w.toUpperCase()}” blooms`,"the paint brush is yours");pulse("brushBtn")}
  else if(G.found.length===1&&!G.demo)msg.push(dir>=3&&dir<=5?"A root spreads: swipe down for roots, up or sideways for branches":`A branch grows ${DIRN[dir]}, the way you swiped ${ARROWS[dir]}`);
  else if(filled&&!G.fillTold){G.fillTold=true;msg.push("The tree is grown: more words fill its branches with colour")}
  else if(!stageUp)msg.push(["A new stroke","The ink flows","Lovely","A quiet stroke","Well found"][G.found.length%5]);
  if(stageUp){msg.unshift(`The tree climbs: the ${TIERS[stageUp].name.toLowerCase()}`);const g=G;setTimeout(()=>{if(G===g&&!G.over)bannerOut(TIERS[stageUp].name)},(ki>=0?1300:600)/(G.demo?demoSpeed:1))}
  if(hintsLeft()>before.h){msg.push("you earned a Hint");pulse("hint")}
- if(defsLeft()>before.d){msg.push("you earned a Definition");pulse("defBtn")}
+ const clearer=Object.keys(lv).filter(k=>!keyFound(k)&&clueLevel(k)>lv[k]);if(clearer.length)msg.push("a clue grows clearer");
  toast(msg.join(" · "));
  if(canFinish()&&!before.fin){const g=G,all=d.keys.every(keyFound);setTimeout(()=>{if(G===g&&!G.over&&!G.coloring)toast(all?"Every hidden word is found! Press Finish to unveil the haiku.":"The tree has grown its crown. Keep hunting, or press Finish.")},(ki>=0?1800:700)/(G.demo?demoSpeed:1))}
  // a hidden word lands where its big blooms open; an ordinary word where the tree grows or flowers
  celebrate(w,ki>=0,()=>sheetPt(...landAt));
  sel=[];drawSel();renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();
+ clearer.forEach(k=>{const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping")});
 }
 function pulse(id){const b=$(id);if(!b)return;b.classList.remove("earned");void b.offsetWidth;b.classList.add("earned")}
 // bloom bookkeeping: every colour op painted this game, and how far it has grown
@@ -1622,8 +1641,7 @@ function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canF
 // the earned helpers stay grey until earned, and show how many are waiting
 function renderTools(){if(!G)return;const f=G.found.length;
  const set=(id,n,tip)=>{const b=$(id);b.disabled=n<=0||G.over;b.dataset.n=n>0?n:"";b.title=tip};
- set("hint",hintsLeft(),hintsLeft()>0?"Reveal a letter in a box":`Earn a hint every 5 words (${5-f%5} to go)`);
- set("defBtn",defsLeft(),defsLeft()>0?"Show a clue for a box"+(bank()&&!G.demo?` (${bank()} saved from sharing)`:""):`Earn a definition every 10 words (${10-f%10} to go)`);
+ set("hint",hintsLeft(),hintsLeft()>0?"Reveal a letter in a box"+(bank()&&!G.demo?` (${bank()} saved from sharing)`:""):`Earn a hint every 5 words (${5-f%5} to go)`);
  set("brushBtn",G.brush,G.brush>0?"Paint your flowers":"Find a hidden word to earn the paint brush")}
 function renderPots(){const p=G.pots[G.pot];$("wheel").querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",+t.dataset.i===G.pot));
  const c=$("current");c.classList.add("paint");c.style.setProperty("--pc",p.base);c.style.setProperty("--pd",p.deep);c.innerHTML=`<i></i>${p.n}`}
@@ -1663,7 +1681,7 @@ Wh.addEventListener("pointermove",e=>{if(!drag)return;const i=tileAt(e.clientX,e
  if(!sel.includes(i)){sel.push(i);gestureAdds++;drawSel()}else if(sel.length>1&&sel[sel.length-2]===i){sel.pop();gestureAdds--;drawSel()}});
 addEventListener("pointerup",()=>{if(drag&&gestureAdds>1)submit();drag=false});
 $("enter").onclick=human(submit);
-$("del").onclick=human(()=>{sel.pop();drawSel()});
+$("current").addEventListener("click",e=>{if(e.target.closest(".delKey")&&G&&!G.demo&&!G.coloring){sel.pop();drawSel()}});
 $("shuffle").onclick=()=>{if(!G||G.demo||G.coloring)return;const l=G.order;for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}sel=[];renderWheel()};
 // Hint (earned): reveal one correct letter, in a random empty box showing, of the hidden word with the fewest letters showing (always leaves one letter to find)
 $("hint").onclick=human(doHint);
@@ -1672,15 +1690,9 @@ function doHint(){if(!G||G.over||G.coloring)return null;
  const h=G.hints,n=k=>(h[k]||[]).length,left=shownKeys().filter(k=>!keyFound(k)&&n(k)<k.length-1);
  if(!left.length){toast("No letter hints left in the boxes showing");return null}
  const fewest=Math.min(...left.map(n)),pool=left.filter(k=>n(k)===fewest),k=pool[Math.random()*pool.length|0];
- const empty=[...k].map((_,i)=>i).filter(i=>!(h[k]||[]).includes(i));h[k]=[...(h[k]||[]),empty[Math.random()*empty.length|0]];G.hintsUsed++;renderBoxes();renderTools();
+ const empty=[...k].map((_,i)=>i).filter(i=>!(h[k]||[]).includes(i));h[k]=[...(h[k]||[]),empty[Math.random()*empty.length|0]];
+ if(hintsEarned()<=0){G.bankUsed=(G.bankUsed|0)+1;store.set("hh.bankDef",Math.max(0,bank()-1))}G.hintsUsed++;renderBoxes();renderTools();
  const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast("A letter appears on the tree");return k}
-// Definition: show the clue for a box showing that has no clue yet
-$("defBtn").onclick=human(doDef);
-function doDef(){if(!G||G.over||G.coloring)return null;
- if(defsLeft()<=0){toast(`Earn a definition every 10 words (${10-G.found.length%10} to go)`);return null}
- const k=shownKeys().find(k=>!keyFound(k)&&!G.defs.includes(k));
- if(!k){toast("The clues for the boxes showing are already up");return null}
- G.defs.push(k);if(defsEarned()>0)G.defsUsed++;else store.set("hh.bankDef",Math.max(0,bank()-1));renderClues();renderTools();const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping");toast(`Clue added for hidden word ${G.d.keys.indexOf(k)+1}`);return k}
 // clues are drawn on the painting by renderBoxes
 function renderClues(){if(G&&!G.over)renderBoxes()}
 // all words made so far: hidden words first, then the rest in the order found
@@ -1698,7 +1710,7 @@ addEventListener("resize",()=>{if(G&&$("play").classList.contains("on")){drawSel
 
 /* ================= preview play (demo) ================= */
 // A simple solver plays the scroll on its own: it traces words on the wheel letter by letter,
-// mixes ordinary words with the hidden ones, and shows off Hint and Definition once each.
+// mixes ordinary words with the hidden ones, and shows off a Hint once.
 let demo=null;
 const SPEEDS=[.5,1,1.5,2,3];let demoSpeed=1;
 function setDemoSpeed(i){demoSpeed=SPEEDS[i];const lbl=(demoSpeed===.5?".5":demoSpeed)+"×";
@@ -1726,11 +1738,10 @@ async function runDemo(){
   const i=G.order.findIndex((c,k)=>c===ch&&!sel.includes(k));if(i<0)return false;sel.push(i);drawSel();
   const t=$("wheel").querySelector(`.tile[data-i="${i}"]`);t&&(t.classList.remove("tap"),void t.offsetWidth,t.classList.add("tap"));await wait(230)}return true};
  await wait(900);if(!alive())return;say("growing the roots");
- const plan=demoPlan();let usedHint=false,usedDef=false,painted=false;
+ const plan=demoPlan();let usedHint=false,painted=false;
  for(let si=0;si<plan.length;si++){const st=plan[si];if(!alive())return;
   let k=null;
   if(st.key&&!usedHint&&hintsLeft()>0){usedHint=true;say("using an earned hint");k=doHint();await wait(1500)}
-  else if(st.key&&!usedDef&&defsLeft()>0){usedDef=true;say("reading an earned definition");k=doDef();await wait(2200)}
   // spell the word that was just hinted, and swap it with the planned one
   if(k&&k!==st.w){const j=plan.findIndex((x,n)=>n>si&&x.w===k);if(j>0)plan[j]={...plan[j],w:st.w};st.w=k}
   if(!alive())return;say(st.key?"spotting a hidden word":"finding a word");
@@ -1821,10 +1832,10 @@ $("shareName").oninput=updateShare;
 $("nativeShare").onclick=async()=>{updateShare();const nm=myName();
  try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value});shareReward()}catch(e){}};
 $("emailLink").addEventListener("click",()=>shareReward());
-// the thank-you for sharing a finished scroll: +1 Definition saved for the next scroll, and (the first time) the bonus scroll
+// the thank-you for sharing a finished scroll: +1 Hint saved for the next scroll, and (the first time) the bonus scroll
 function rewardText(){const b=DAYS.find(d=>d.bonus);
- if(G&&G.shared)return`Thank you for sharing! +1 Definition is saved for your next scroll${G.unlockedNow&&b?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`;
- return`Share your scroll to earn <b>+1 Definition</b> for your next one${b&&!bonusOpen()?` and unlock a <b>bonus scroll</b>`:""}.`}
+ if(G&&G.shared)return`Thank you for sharing! +1 Hint is saved for your next scroll${G.unlockedNow&&b?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`;
+ return`Share your scroll to earn <b>+1 Hint</b> for your next one${b&&!bonusOpen()?` and unlock a <b>bonus scroll</b>`:""}.`}
 function shareReward(){if(!G||G.demo||G.shared)return;G.shared=true;store.set("hh.bankDef",bank()+1);
  if(!bonusOpen()){store.set("hh.bonus",true);G.unlockedNow=true}
  $("shareReward").innerHTML=rewardText();$("shareReward").classList.add("got");FX.burst(...centerOf($("shareReward")),18,.8,PETALS[G.d.species]||PETALS.plum)}
@@ -1853,12 +1864,12 @@ function giftSteps(g){const out=[];let prev=false;
 function openGift(){const m=location.hash.match(/^#g=(.+)$/);if(!m)return false;const g=decodeGift(m[1]);
  if(g&&g.old){location.replace("3wheels.html#g="+m[1]);return true}
  if(!g){show("menu");toast("That scroll link looks broken or incomplete.",true);return true}gift=g;g.code=m[1];giftWelcome(g);show("gift");return true}
-// a welcome gift for opening a friend's scroll: +1 Definition saved for any scroll, and the bonus scroll opens.
+// a welcome gift for opening a friend's scroll: +1 Hint saved for any scroll, and the bonus scroll opens.
 // Once per link, so reopening the same link gives nothing more.
 function giftWelcome(g){const seen=store.get("hh.gifts",[]),id=g.code.slice(0,200);g.welcome=null;if(seen.includes(id))return;
  store.set("hh.gifts",[...seen,id].slice(-50));store.set("hh.bankDef",bank()+1);
  const b=DAYS.find(d=>d.bonus),opened=b&&!bonusOpen();if(opened)store.set("hh.bonus",true);
- g.welcome=`A gift from ${esc(g.name)||"your friend"}: <b>+1 Definition</b> saved for your scrolls${opened?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`}
+ g.welcome=`A gift from ${esc(g.name)||"your friend"}: <b>+1 Hint</b> saved for your scrolls${opened?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`}
 function renderGift(){if(!gift)return show("menu");$("giftGift").hidden=!gift.welcome;$("giftGift").innerHTML=gift.welcome||"";const d=gift.d,n=d.keys.filter(k=>gift.found.includes(k)).length;
  $("giftSeason").textContent=`${d.season} · ${NAMES[d.species]} ${d.kanji}`;
  $("giftTitle").textContent=`${gift.name||"A friend"} painted a scroll for you`;
@@ -2155,35 +2166,37 @@ $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]")
 // A guided first scroll. A coach bubble points at each part of the game in turn, with the rest of the page dimmed.
 // Steps with `done` wait until the player has done the thing (checked a few times a second, so it never misses an
 // action however it was made: swipe, tap or keyboard); the others have a Next button. The tutorial is an ordinary game
-// on the first scroll with G.tut set: untimed, kept off the best scores, it lends one Hint and one Definition
-// (G.tutH, G.tutD) and lets the player Finish early (G.tutFin) so the whole loop fits in a few minutes.
+// on the first scroll with G.tut set: untimed and kept off the best scores. Most steps are play: they wait for words.
+// The hidden-word boxes stay hidden until the first strokes are down (G.tutBoxes), and Finish comes early (G.tutFin).
 // The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
 const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
- const easy=()=>{const d=g.d,l=(DEMO_WORDS[d.id]||"").split(" ").filter(w=>d.words.includes(w)&&!d.keys.includes(w)&&!g.found.includes(w));return(l[0]||d.words.find(w=>!d.keys.includes(w)&&!g.found.includes(w))||"").toUpperCase()};
- const k0=()=>g.d.keys[0],rich=()=>{const sp=g.d.species;return sp==="persimmon"||sp==="palm"?"hangs its fruit":"bursts into bloom"};
+ // words made since the step began (set by `enter`), for the "Stuck?" nudge that only comes after a few tries
+ const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length};
+ const nextKey=()=>(shownKeys().find(k=>!keyFound(k))||"").toUpperCase();
+ const stuck=n=>since()>=n&&nextKey()?`<span style="font-weight:500;color:var(--mute)">Stuck? Try <b>${nextKey()}</b>.</span>`:"";
  const S=[
-  {view:"play",at:["#current","#wheel"],side:"left",h:"Make a word",t:()=>`Swipe across the letters, then let go. Words need 3+ letters.`,
-   todo:()=>easy()?`Try <b>${easy()}</b>.`:"",done:()=>g.found.length>=1},
-  {view:"play",at:["#scrollHolder"],h:"Your tree grows",t:()=>`Every word paints a new stroke, in the direction you swiped.`},
-  {view:"play",at:["#scrollHolder"],enter:()=>{g.tutBoxes=true;renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from today’s haiku. Find them to bring the tree into bloom.`},
-  {view:"play",at:[".poemCard"],h:"The haiku",t:()=>`The hidden words complete this poem. Your words collect below it.`},
-  {view:"play",at:["#hint","#defBtn"],h:"Earn clues",t:()=>`The more words you make, the more clues you earn: a <b>Hint</b> every 5 words, a <b>Definition</b> every 10.`},
-  {view:"play",at:["#hint"],enter:()=>{g.tutH=1;renderTools()},h:"Hint",t:()=>`Here’s a free one. It reveals a letter.`,todo:()=>`Tap Hint.`,done:()=>g.hintsUsed>=1},
-  {view:"play",at:["#defBtn"],enter:()=>{g.tutD=1;renderTools()},h:"Definition",t:()=>`And a free clue.`,todo:()=>`Tap Definition.`,done:()=>g.defs.length>=1},
-  {view:"play",at:["#wheel","#scrollHolder"],h:"Find a hidden word",t:()=>`Spell the word in box 1.`,
-   todo:()=>`<span style="font-weight:500;color:var(--mute)">Stuck? It’s <b>${k0().toUpperCase()}</b>.</span>`,done:()=>keysTotal()>=1},
+  {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>`Swipe across the letters, then let go.`,
+   todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
+  {view:"play",at:["#scrollHolder","#wheel","#toast"],h:"Your tree grows",t:()=>`Every word paints a stroke, the way you swiped it.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
+  {view:"play",at:["#scrollHolder",".poemCard"],enter:()=>{g.tutBoxes=true;renderBoxes();
+   // count the clues from the first word, so they sharpen at word 5, together with the first Hint
+   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>`These boxes hide words from the haiku. The tag beside each one is its word type.`},
+  {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Keep going",t:()=>`Make more words. They grow the tree and sharpen the clues.`,
+   todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
+  {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap Hint to reveal a letter.`,done:()=>g.hintsUsed>=1},
+  {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Find a hidden word",t:()=>`Use the clues to spell a word from a box.`,todo:()=>stuck(3),done:()=>keysTotal()>=1},
   {view:"play",at:["#brushBtn"],h:"Paint",t:()=>`Each hidden word earns the paint brush.`,todo:()=>`Tap Paint.`,done:()=>g.coloring||g.visits>0},
   {view:"play",at:["#wheel","#scrollHolder"],h:"Colour",t:()=>`Pick a paint pot, then tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
   {view:"play",at:[".colorCtl"],h:"Done painting?",t:()=>`Head back to the words.`,todo:()=>`Tap Done.`,done:()=>!g.coloring},
-  {view:"play",at:["#progress"],h:"The ink bar",t:()=>`Words fill it, and the tree climbs from roots to branches to crown.`},
-  {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Normally this appears at the crown. Keep playing, or finish now.`,todo:()=>`Tap Finish.`,done:()=>g.over},
+  {view:"play",at:["#playScrollCol","#wheel","#toast"],enter:mark,h:"Climb the tree",t:()=>`Words fill the ink bar, and the tree climbs: roots, branches, crown.`,todo:()=>`Find another hidden word. ${stuck(4)}`,done:()=>keysTotal()>=2},
+  {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Keep playing as long as you like, then finish to reveal the haiku.`,todo:()=>`Tap Finish when you’re ready.`,done:()=>g.over},
   {view:"end",at:["#full","#tally"],h:"Your haiku",t:()=>`Find more hidden words to unveil the whole poem and score higher.`},
   {view:"end",at:["#hangBtn","#shareBtn"],h:"Keep it",t:()=>`Hang it, plant it in your garden, or send it to a friend.`,last:1}];
  const els=()=>({ring:$("coachRing"),box:$("coachBox")});
  function rectOf(sels){const rs=(sels||[]).map(s=>document.querySelector(s)).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
- function render(){const st=S[i];$("coachH").textContent=st.h;$("coachN").textContent=`${i+1} of ${S.length}`;$("coachT").innerHTML=st.t();
-  const d=$("coachDo");d.hidden=!st.todo;d.innerHTML=st.todo?st.todo():"";
+ function render(){const st=S[i];$("coachH").textContent=st.h;$("coachN").textContent=`${i+1} of ${S.length}`;const tt=st.t();if($("coachT").innerHTML!==tt)$("coachT").innerHTML=tt;
+  const d=$("coachDo"),td=st.todo?st.todo():"";d.hidden=!td;if(d.innerHTML!==td)d.innerHTML=td;
   $("coachNext").hidden=!!st.done;$("coachNext").textContent=st.last?"Done":i?"Next":"Let’s begin";$("coachSkip").textContent=st.last?"":"Leave tutorial";$("coachSkip").hidden=!!st.last;shownAt=i}
  // the ring around the step's part of the page, and the bubble on whichever side of it has room
  function place(){const st=S[i],{ring,box}=els(),r=rectOf(st.at),vw=innerWidth,vh=innerHeight,m=10,p=8;
@@ -2207,7 +2220,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
  function tick(){if(!on)return;if(G!==g)return stop(false);
   const st=S[i],here=document.body.dataset.view===st.view&&$(st.view).classList.contains("on");
   if(st.done&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
-  const show=here&&performance.now()>=hold;if(show){if(shownAt!==i)render();place()}vis(show)}
+  const show=here&&performance.now()>=hold;if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
   setTimeout(()=>{if(!on||i!==n)return;tick();const r=(st.at||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
  function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
