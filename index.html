@@ -365,10 +365,11 @@ body.coloring .sheet{cursor:crosshair}
  #nextBtn{grid-area:next;width:100%;min-height:40px;padding:0 4px;font-size:13px}
  #nextBtn .lg,#doneC .lg{display:none}
  /* the tree: as tall as the space allows, centred */
- .play .scrollHolder{grid-area:scroll;height:100%;min-height:0;width:auto!important;justify-self:center;align-self:stretch}
- .play .scroll{height:100%;width:max-content;padding:8px 8px 9px;box-sizing:border-box}
+ .play .scrollHolder{grid-area:scroll;min-height:0;width:auto!important;justify-self:center;align-self:center}
+ .play .scroll{width:max-content;padding:8px 8px 9px;box-sizing:border-box}
  .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
- .play .sheet{height:100%;width:auto}
+ /* the painting's width is set by fitTree() from the height its row really has (WebKit won't size it from a percentage height) */
+ .play .sheet{width:var(--sheetW,200px);height:auto}
  .kdef{max-width:78cqw}
  /* messages float over the foot of the painting instead of taking a row */
  .play .toast{grid-area:scroll;align-self:end;justify-self:center;z-index:6;height:auto;max-width:92%;margin-bottom:16px;padding:5px 12px;border-radius:999px;
@@ -377,7 +378,7 @@ body.coloring .sheet{cursor:crosshair}
  .play .current{grid-area:cur;min-height:28px;font-size:20px;line-height:28px;text-align:center}
  .play .current.paint{font-size:15px}
  /* the wheel, with Hint and Enter in the lower corners and Shuffle under it */
- .play .wheel{grid-area:wheel;width:clamp(170px,min(52vw,30dvh),260px);justify-self:center}
+ .play .wheel{grid-area:wheel;width:clamp(170px,min(52vw,calc(var(--appH,100dvh) * .3)),260px);justify-self:center}
  .play .tile{font-size:clamp(18px,5.4vw,26px)}
  .play .banner{font-size:26px}
  #hint,#undoC{grid-area:hint;align-self:end}
@@ -1722,7 +1723,17 @@ function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canF
 // phones: the play screen is sized to the height the browser really shows. On iPhone, Safari's floating address bar
 // sits over the bottom of 100dvh, but innerHeight / the visual viewport stop above it
 const fitApp=()=>{const vv=window.visualViewport,h=Math.round(Math.min(innerHeight,vv?vv.height:innerHeight));document.documentElement.style.setProperty("--appH",h+"px")};
-addEventListener("resize",fitApp);window.visualViewport&&visualViewport.addEventListener("resize",fitApp);addEventListener("orientationchange",()=>setTimeout(fitApp,300));fitApp();
+// phones: the play grid gets an explicit pixel height, and the painting is sized to fit the row left for it.
+// iPhone browsers (all WebKit) don't size the painting from percentage heights, so it's done here in pixels
+const phoneMQ=matchMedia("(max-width:860px)");
+function fitTree(){const pl=document.querySelector("#play .play"),m=document.querySelector("main");if(!pl||!m)return;
+ if(!phoneMQ.matches||document.body.dataset.view!=="play"){pl.style.height="";pl.style.removeProperty("--sheetW");return}
+ const cs=getComputedStyle(m),h=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);pl.style.height=Math.floor(h)+"px";
+ const rows=getComputedStyle(pl).gridTemplateRows.split(" ").map(parseFloat),row=rows[1]||0;
+ const w=Math.max(110,Math.min((row-17-14)*.75,pl.clientWidth-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px")}
+const fitAll=()=>{fitApp();requestAnimationFrame(fitTree)};
+new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe(document.querySelector("main"));
+addEventListener("resize",fitAll);window.visualViewport&&visualViewport.addEventListener("resize",fitAll);addEventListener("orientationchange",()=>setTimeout(fitAll,300));fitApp();
 function renderTools(){if(!G)return;const f=G.found.length;
  const set=(id,n,tip)=>{const b=$(id);b.disabled=n<=0||G.over;b.dataset.n=n>0?n:"";b.title=tip};
  set("hint",hintsLeft(),hintsLeft()>0?"Reveal a letter in a box"+(bank()&&!G.demo?` (${bank()} saved from sharing)`:""):`Earn a hint every 5 words (${5-f%5} to go)`);
@@ -2342,7 +2353,7 @@ $("setPreview").onclick=()=>{if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!co
 $("settings").addEventListener("click",e=>{if(e.target.id==="settings")setOpen(false)});
 $("setSound").onclick=()=>{$("sndBtn").click();renderSettings()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("settings").hidden)setOpen(false)});
-function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.dataset.view=v;
+function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.dataset.view=v;requestAnimationFrame(fitTree);
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
  if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
