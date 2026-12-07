@@ -89,7 +89,7 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .flyWord{position:fixed;left:0;top:0;z-index:61;pointer-events:none;font:700 28px/1 "Shippori Mincho",serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap;will-change:transform,opacity}
 .flyWord.key{font:400 40px/1 "Yuji Boku",serif;letter-spacing:.06em;color:var(--red2);text-shadow:0 0 12px #fffaf0,0 0 3px #fffaf0}
 .center.pulse{animation:cpulse .9s ease-out}
-@keyframes cpulse{35%{transform:translate(-50%,-50%) scale(1.18);box-shadow:inset 0 0 0 3px #fbefe044,0 0 0 10px #c8361d22}}
+@keyframes cpulse{35%{transform:translate(-50%,-50%) scale(1.18) rotate(12deg);opacity:.95}}
 @keyframes inkIn{from{opacity:0;transform:scale(.5) rotate(-12deg)}}
 .kbox.ping{animation:ping 1.2s 2}
 /* clue for a hidden word, written on the painting under its boxes until the word is found */
@@ -154,9 +154,14 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .wheel>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .tile{position:absolute;z-index:2;width:23%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fffdf7,#efe4cc);border:2px solid var(--ink);font:700 clamp(22px,5.6vw,29px)/1 "Shippori Mincho",serif;display:grid;place-items:center;transition:background .12s,color .12s}
 .tile.sel{background:var(--red);border-color:var(--red2);color:#fbefe0}
-.center{position:absolute;z-index:2;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:5px;background:var(--red);color:#fbefe0;display:grid;place-items:center;font:400 clamp(24px,6vw,32px)/1 "Yuji Boku",serif;box-shadow:inset 0 0 0 3px #fbefe044}
+/* the wheel's centre is a flower traced in thin vermilion lines, under the swipe trail so the trail shows through it */
+.center{position:absolute;z-index:0;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;color:var(--red);opacity:.5}
+.center svg{display:block;width:100%;height:100%;overflow:visible}
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .controls .btn{min-height:42px;padding:0 14px}
+/* Done glows once a flower has been recoloured, so it's clear how to get back to the words */
+#doneC.glow{box-shadow:0 0 0 3px #f7c94a;animation:doneGlow 1.6s ease-in-out infinite}
+@keyframes doneGlow{50%{box-shadow:0 0 0 5px #f7c94a,0 0 18px 4px #f7c94a99}}
 .toast{height:2.8em;line-height:1.4;overflow:hidden;font-weight:700;color:var(--ink2);text-align:center;display:grid;place-items:center}
 .progress{width:min(100%,520px)}
 .bar{height:8px;border-radius:4px;background:#e4d9c2;overflow:hidden}
@@ -323,44 +328,65 @@ body.coloring .sheet{cursor:crosshair}
  .menu{min-height:0;gap:18px}
  .heroScroll{max-width:300px}
 }
-/* phones and small tablets: the play screen fits one screen. Poem on top, painting beside the wheel, buttons below.
-   --pw (painting width) is set by whichever is tighter: the screen height or leaving the wheel ~200px */
+/* phones and small tablets, portrait: the play screen is one fixed, full-height screen that never scrolls.
+   Paint and the ink bar sit above the tree, the tree fills whatever height is left, then the word being made and the
+   wheel, with Hint and Enter in the lower corners and Shuffle under the wheel. The haiku stays hidden until the reveal,
+   and the clues sit on the painting under their boxes. */
 @media(max-width:860px){
- body[data-view=play] .top{flex-wrap:nowrap;padding:8px 12px}
+ html:has(body[data-view=play]){overflow:hidden;overscroll-behavior:none}
+ body[data-view=play]{height:100dvh;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
+ body[data-view=play] .top{flex:none;width:100%;box-sizing:border-box;padding:8px 12px}
  body[data-view=play] .logo{font-size:20px;gap:7px}
  body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
- body[data-view=play] main{padding:0 12px 8px}
- .play{--pw:clamp(140px,min(calc((100dvh - 380px) * .75),calc(100vw - 210px)),520px);grid-template-columns:var(--pw) minmax(0,1fr);
-  grid-template-areas:"poem poem" "scroll cur" "scroll wheel" "scroll toast" "ctl ctl" "next next" "words words";
-  grid-template-rows:auto auto auto auto auto auto minmax(0,1fr);height:calc(100dvh - 66px);gap:6px 10px;align-items:center}
- .poemCard,.wheelCard,.wordPanel{display:contents}
- .wordPanel .poem{grid-area:poem;font-size:14px;line-height:1.75;padding:4px 8px;background:#fffaf0;border:1px solid var(--line);border-radius:6px}
- .wordsHead,.wordList{display:none}
- .play .scrollCol{grid-area:scroll;gap:6px;align-self:start}
- .play .scrollHolder,.play .progress{width:100%}
- .play .scroll{padding:8px 8px 9px}
- .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
+ body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px 10px}
+ #play.on{height:100%}
+ .play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;
+  grid-template-areas:"paint bar next" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter";
+  grid-template-rows:auto minmax(0,1fr) auto auto auto}
+ .poemCard,.wheelCard,.wordPanel,.play .scrollCol,.play .nextSlot{display:contents}
+ .play .wordCtl{display:contents!important}
+ body.coloring .play .wordCtl{display:none!important}
+ body.coloring .play .colorCtl{display:contents}
+ .play .poem,.play .wordsHead,.play .wordList,.play .clues,#helpLine{display:none!important}
+ /* top row: Paint, the ink bar, and Finish when it's earned */
+ .play .controls .btn{min-height:40px;padding:0 4px;font-size:13px;width:100%}
+ #brushBtn{grid-area:paint}
+ .play .progress{grid-area:bar;width:100%;min-width:0}
  .play .barRow{font-size:11px;margin-bottom:2px;gap:6px}
  #barLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- .play .current{grid-area:cur;min-height:30px;font-size:20px;line-height:30px;text-align:center}
- .play .current.paint{font-size:15px}
- .play .wheel{grid-area:wheel;width:100%;max-width:250px;justify-self:center}
- .play .tile{font-size:clamp(18px,5.4vw,26px)}
- .play .center{font-size:clamp(18px,5vw,28px)}
- .play .banner{font-size:26px}
- .play .toast{grid-area:toast;font-size:13px;line-height:1.3;height:5.2em;align-self:start;place-items:start center}
- .play .controls{grid-area:ctl;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
- .play .wordCtl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
- .play .colorCtl{grid-template-columns:repeat(3,minmax(0,1fr))}
- .play .controls .btn{min-height:40px;padding:0 2px;font-size:13px}
- .play .nextSlot{grid-area:next;height:42px;max-width:none}
- #helpLine{font-size:12px}
- #nextBtn{width:100%;min-height:42px}
+ #nextBtn{grid-area:next;width:100%;min-height:40px;padding:0 4px;font-size:13px}
+ #nextBtn .lg,#doneC .lg{display:none}
+ /* the tree: as tall as the space allows, centred */
+ .play .scrollHolder{grid-area:scroll;height:100%;min-height:0;width:auto!important;justify-self:center;align-self:stretch}
+ .play .scroll{height:100%;width:max-content;padding:8px 8px 9px;box-sizing:border-box}
+ .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
+ .play .sheet{height:100%;width:auto}
  .kdef{max-width:78cqw}
+ /* messages float over the foot of the painting instead of taking a row */
+ .play .toast{grid-area:scroll;align-self:end;justify-self:center;z-index:6;height:auto;max-width:92%;margin-bottom:16px;padding:5px 12px;border-radius:999px;
+  background:#fffaf0ee;box-shadow:0 2px 10px #2a201522;font-size:13px;line-height:1.3;pointer-events:none}
+ .play .toast:empty{display:none}
+ .play .current{grid-area:cur;min-height:28px;font-size:20px;line-height:28px;text-align:center}
+ .play .current.paint{font-size:15px}
+ /* the wheel, with Hint and Enter in the lower corners and Shuffle under it */
+ .play .wheel{grid-area:wheel;width:clamp(170px,min(52vw,30dvh),260px);justify-self:center}
+ .play .tile{font-size:clamp(18px,5.4vw,26px)}
+ .play .banner{font-size:26px}
+ #hint,#undoC{grid-area:hint;align-self:end}
+ #enter,#doneC{grid-area:enter;align-self:end}
+ .play .controls #shuffle,.play .controls #resetC{grid-area:shuf;justify-self:center;width:auto;min-height:34px;padding:0 16px;border-radius:999px;font-size:13px}
+ #doneC{white-space:normal;line-height:1.15}
  body.demo .speed,body.demo .logo{display:none}
  body.demo .demoBar{flex-wrap:nowrap;padding:4px 4px 4px 10px;gap:6px}
  body.demo .demoBar .msg{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.demo .demoBar .btn{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
+}
+/* phones held sideways: the game is played upright */
+.turnPhone{display:none}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ body[data-view=play] .turnPhone{display:grid;position:fixed;inset:0;z-index:90;place-content:center;justify-items:center;gap:10px;background:var(--paper);text-align:center;padding:20px}
+ .turnPhone b{font:700 22px/1.2 "Shippori Mincho",serif}.turnPhone span{color:var(--mute)}
+ .turnPhone i{font-style:normal;font-size:44px;line-height:1;display:inline-block;transform:rotate(90deg)}
 }
 /* phones: the end screen fits one screen. The painting takes whatever height is left, so it shrinks when the share panel opens */
 @media(max-width:860px){
@@ -406,15 +432,6 @@ body.coloring .sheet{cursor:crosshair}
  #giftCompare img{display:none}#giftCompare{padding:4px 8px}#giftCompare b{display:inline;margin-right:6px}
  #end .end{gap:4px}
 }
-/* taller phones: the spare space at the bottom shows the words found so far */
-@media(max-width:860px) and (min-height:700px){
- .play .wordList{display:block;grid-area:words;height:auto;min-height:0;align-self:stretch;margin-top:4px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:#fffaf0;padding:6px 8px}
-}
-/* short phones: only the current line of the poem shows */
-@media(max-width:860px) and (max-height:620px){
- .play .pline:not(.cur){display:none}
- .play{--pw:clamp(140px,min(calc((100dvh - 330px) * .75),calc(100vw - 210px)),520px)}
-}
 /* phones: a received scroll fits one screen with the painting in view (title, tree, then the buttons) */
 @media(max-width:860px){
  body[data-view=gift] .top{flex-wrap:nowrap;padding:8px 12px}
@@ -434,8 +451,17 @@ body.coloring .sheet{cursor:crosshair}
  #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 }
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
-@media(max-width:600px){.nav{gap:0}.nav .pill{white-space:nowrap;padding:0 8px;font-size:14px}.nav .gearBtn{padding:0 6px}}
-body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px}
+@media(max-width:600px){
+ .top,body[data-view] .top{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:center;padding:8px 12px}
+ .top .logo,body[data-view] .logo{grid-column:1/5;grid-row:1;font-size:19px;white-space:nowrap}
+ .nav{display:contents}
+ .nav .pill{white-space:nowrap;padding:0 6px;font-size:14px}
+ body[data-view] .nav .pill[data-go]{grid-row:2;grid-column:span 2;min-height:32px;padding:0 4px}
+ .nav #sndBtn{grid-column:5;grid-row:1;justify-self:end}
+ .nav #setBtn{grid-column:6;grid-row:1;justify-self:end;padding:0 6px}
+ .top .demoBar{grid-column:1/-1;grid-row:2}
+}
+body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;border-color:var(--line)}
 @media(max-width:600px){body .nav .sndBtn{font-size:16px;min-width:60px;padding:0 10px}}
 /* play: the poem and the words made share one scrolling panel */
 .wordPanel{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
@@ -518,6 +544,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px}
 </section>
 
 <section class="view" id="play">
+  <div class="turnPhone" role="note"><i aria-hidden="true">📱</i><b>Turn your phone upright</b><span>Hidden Haiku is played in portrait.</span></div>
   <div class="play">
     <div class="card poemCard">
       <div class="wordPanel" id="wordPanel">
@@ -1316,7 +1343,7 @@ function renderPoem(){const keys=G.d.keys,shown=shownKeys();
 }
 function renderBoxes(){
  if(G.over){$("boxes").innerHTML="";$("clues").hidden=true;return}
- const narrow=$("sheet").clientWidth<330,shown=shownKeys();let h="",cl="";
+ const narrow=$("sheet").clientWidth<150,shown=shownKeys();let h="",cl="";
  G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length}
   const [x,y,rot]=feat(k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[k]||[],isNew=G.fresh===k;
   const clue=got?"":clueText(k),hasDef=!!clue&&!narrow;
@@ -1343,11 +1370,16 @@ function renderProgress(){const g=G.growth,s=G.stage,lo=STAGES[s],hi=s<2?STAGES[
  renderWords();
  $("progress").classList.toggle("moving",canFinish());$("progress").classList.toggle("near",!canFinish()&&p>=.7);
 }
+// the wheel's centre: eight thin traced petals with a smaller ring between them
+const FLOWER=(()=>{const big="M0 -7C9 -16 9 -36 0 -47C-9 -36 -9 -16 0 -7Z",small="M0 -7C5 -12 5 -22 0 -28C-5 -22 -5 -12 0 -7Z",r=[0,1,2,3,4,5,6,7];
+ return`<svg viewBox="-50 -50 100 100" aria-hidden="true" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">`+
+  r.map(i=>`<path d="${big}" transform="rotate(${i*45})"/>`).join("")+r.map(i=>`<path d="${small}" transform="rotate(${i*45+22.5})" opacity=".7"/>`).join("")+
+  `<circle r="5.5" fill-opacity=".22"/></svg>`})();
 function renderWheel(fresh){
  const n=G.order.length,Wh=$("wheel");Wh.querySelectorAll(".tile,.center").forEach(e=>e.remove());
  G.order.forEach((ch,i)=>{const a=i/n*2*Math.PI-Math.PI/2,b=document.createElement("div");b.className="tile";
   if(fresh&&!reduced.matches){b.classList.add("in");b.style.setProperty("--d",i);b.addEventListener("animationend",()=>b.classList.remove("in"),{once:true})}b.dataset.i=i;b.textContent=ch;b.style.left=50+37*Math.cos(a)+"%";b.style.top=50+37*Math.sin(a)+"%";Wh.appendChild(b)});
- const c=document.createElement("div");c.className="center";c.textContent=G.d.kanji;
+ const c=document.createElement("div");c.className="center";c.innerHTML=FLOWER;
  if(fresh&&!reduced.matches){c.classList.add("in");c.addEventListener("animationend",()=>c.classList.remove("in"),{once:true})}Wh.appendChild(c);drawSel();
 }
 function drawSel(){
@@ -1661,16 +1693,17 @@ function bloomAt(x,y){let best=null,bd=1e9;
 // repaint a flower (every size it has been painted at) in a new colour
 function recolor(o,paint){const same=painter.log.filter(q=>q.k===o.k&&q.seed===o.seed);
  G.colorUndo.push(same.map(q=>[q,q.pal,q.cols]));
- same.forEach(q=>{if(q.k==="mp"){q.cols=paint.cols;q._p=undefined}else q.pal=paint});painter.replay()}
+ same.forEach(q=>{if(q.k==="mp"){q.cols=paint.cols;q._p=undefined}else q.pal=paint});painter.replay();glowDone()}
+function glowDone(){$("doneC").classList.toggle("glow",!!(G&&G.coloring&&G.colorUndo.length))}
 function undoColor(all){if(!G||!G.colorUndo.length)return;
- do{G.rec.pop();G.colorUndo.pop().forEach(([q,pal,cols])=>{q.pal=pal;if(q.k==="mp"&&q.cols!==cols){q.cols=cols;q._p=undefined}})}while(all&&G.colorUndo.length);painter.replay()}
+ do{G.rec.pop();G.colorUndo.pop().forEach(([q,pal,cols])=>{q.pal=pal;if(q.k==="mp"&&q.cols!==cols){q.cols=cols;q._p=undefined}})}while(all&&G.colorUndo.length);painter.replay();glowDone()}
 function paintAt(cx,cy){const r=$("sheet").getBoundingClientRect(),o=bloomAt((cx-r.left)/r.width*W,(cy-r.top)/r.height*H),p=G.pots[G.pot];
  if(!o){toast("Tap right on a flower to colour it");return false}
  recolor(o,p);G.rec.push([G.found.length,painter.log.indexOf(o),PAINTS.indexOf(p)]);FX.burst(cx,cy,10,.6,p.cols);FX.sparkle(cx,cy,4);return true}
 function renderNext(){const b=$("nextBtn"),show=!!(G&&!G.over&&!G.coloring&&canFinish());b.hidden=!show;$("helpLine").hidden=show;
- b.textContent="Finish the scroll →";
+ b.innerHTML=`Finish<span class="lg"> the scroll</span> →`;
  $("helpLine").textContent="";
- $("doneC").textContent="Done · back to the words"}
+ $("doneC").innerHTML=`Done<span class="lg"> · back to the words</span>`}
 // the earned helpers stay grey until earned, and show how many are waiting
 function renderTools(){if(!G)return;const f=G.found.length;
  const set=(id,n,tip)=>{const b=$(id);b.disabled=n<=0||G.over;b.dataset.n=n>0?n:"";b.title=tip};
@@ -1689,7 +1722,7 @@ function startPaint(){if(!G||G.over||G.coloring||G.brush<=0)return;
  const tiles=[...$("wheel").querySelectorAll(".tile")],spots=colorSpots(tiles.length),gap=reduced.matches?0:110/(G.demo?demoSpeed:1);
  tiles.forEach((t,i)=>{const p=G.pots[+t.dataset.i];t.style.setProperty("--pc",p.base);t.style.setProperty("--pd",p.deep);
   flyLetter(t,spots[i],i*gap,p);setTimeout(()=>t.classList.add("pot"),i*gap)});
- renderPots();renderNext();renderTools();toast("Your letters became paint. Colour the flowers, then press Done.")}
+ glowDone();renderPots();renderNext();renderTools();toast("Your letters became paint. Colour the flowers, then press Done.")}
 function flyLetter(tile,[sx,sy],delay,paint){if(reduced.matches)return;
  const from=tile.getBoundingClientRect(),[tx,ty]=sheetPt(sx,sy),el=document.createElement("div");el.className="flyLetter";el.textContent=tile.textContent;document.body.appendChild(el);
  const r=el.getBoundingClientRect(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
@@ -1697,7 +1730,7 @@ function flyLetter(tile,[sx,sy],delay,paint){if(reduced.matches)return;
   {transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:0}],{duration:flyMs(false)*1.15,delay,easing:"cubic-bezier(.4,0,.3,1)",fill:"backwards"}).onfinish=()=>{el.remove();FX.burst(tx,ty,7,.55,paint.cols);FX.sparkle(tx,ty,3)}}
 function doneColoring(){if(!G||!G.coloring)return;G.coloring=false;clock();G.brush=Math.max(0,G.brush-1);document.body.classList.remove("coloring");
  const c=$("current");c.classList.remove("paint");c.style.cssText="";
- renderWheel();renderNext();renderTools();toast(G.brush?`Back to the words · ${G.brush} more paint visit${G.brush>1?"s":""} saved`:"Back to the words")}
+ glowDone();renderWheel();renderNext();renderTools();toast(G.brush?`Back to the words · ${G.brush} more paint visit${G.brush>1?"s":""} saved`:"Back to the words")}
 function finish(){if(!G||G.over||G.coloring||!canFinish())return;closeAll();unveil()}
 $("nextBtn").onclick=human(finish);
 $("brushBtn").onclick=human(startPaint);
@@ -2223,8 +2256,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Find a hidden word",t:()=>`Use the clues to spell a word from a box.`,todo:()=>stuck(3),done:()=>keysTotal()>=1},
   {view:"play",at:["#brushBtn"],h:"Paint",t:()=>`Each hidden word earns the paint brush.`,todo:()=>`Tap Paint.`,done:()=>g.coloring||g.visits>0},
   {view:"play",at:["#wheel","#scrollHolder"],h:"Colour",t:()=>`Pick a paint pot, then tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
-  {view:"play",at:[".colorCtl"],h:"Done painting?",t:()=>`Head back to the words.`,todo:()=>`Tap Done.`,done:()=>!g.coloring},
-  {view:"play",at:["#playScrollCol","#wheel","#toast"],enter:mark,h:"Climb the tree",t:()=>`Words fill the ink bar, and the tree climbs: roots, branches, crown.`,todo:()=>`Find another hidden word. ${stuck(4)}`,done:()=>keysTotal()>=2},
+  {view:"play",at:["#playScrollCol","#progress","#wheel"],enter:mark,after:()=>!g.coloring&&since()>=3,h:"Climb the tree",t:()=>`Words fill the ink bar, and the tree climbs: roots, branches, crown.`,todo:()=>`Find another hidden word. ${stuck(7)}`,done:()=>keysTotal()>=2},
   {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Keep playing as long as you like, then finish to reveal the haiku.`,todo:()=>`Tap Finish when you’re ready.`,done:()=>g.over},
   {view:"end",at:["#full","#tally"],h:"Your haiku",t:()=>`Find more hidden words to unveil the whole poem and score higher.`},
   {view:"end",at:["#hangBtn","#shareBtn"],h:"Keep it",t:()=>`Hang it, plant it in your garden, or send it to a friend.`,last:1}];
@@ -2255,8 +2287,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  function vis(show){const {ring,box}=els();ring.classList.toggle("gone",!show);box.classList.toggle("gone",!show)}
  function tick(){if(!on)return;if(G!==g)return stop(false);
   const st=S[i],here=document.body.dataset.view===st.view&&$(st.view).classList.contains("on");
-  if(st.done&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
-  const show=here&&performance.now()>=hold&&dismissed!==i;if(show){render();place()}vis(show)}
+  // a step with `after` waits for it before showing, and only counts as done once it has been seen
+  if(st.done&&(!st.after||shownAt===i)&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
+  const show=here&&performance.now()>=hold&&dismissed!==i&&(!st.after||shownAt===i||st.after());if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
   setTimeout(()=>{if(!on||i!==n)return;tick();const r=(st.at||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
  function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
