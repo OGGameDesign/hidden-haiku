@@ -369,6 +369,13 @@ body.coloring .sheet{cursor:crosshair}
  .play .clues p.got b{background:var(--mute)}
  .play .clues p.got .cw i{border-style:solid;border-color:#c8361d88}
  .play .clues .cd{display:block}
+ /* on the tree, each hidden word is just its number; the letters live in the list */
+ .play .kbox{gap:0}
+ .play .kbox i{display:none}
+ .play .kbox .num{position:static;width:28px;height:28px;font:700 15px/28px "Zen Kaku Gothic New",sans-serif;box-shadow:0 0 0 2px #fbf6ea,0 2px 6px #0005}
+ .play .kbox.got .num{background:#b88a2a}
+ .play .clues p.flash{animation:clueFlash 1.4s ease-out}
+ @keyframes clueFlash{0%,20%{background:#fde7a6;box-shadow:0 0 0 3px #f7c94a,0 0 16px #f7c94a}100%{background:#f6efe1;box-shadow:none}}
  .play .clues p.got .cd{display:none}
  /* top row: Paint, the ink bar, and Finish when it's earned */
  .play .controls .btn{min-height:40px;padding:0 4px;font-size:13px;width:100%}
@@ -1370,9 +1377,9 @@ function renderBoxes(){
  G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length}
   const [x,y,rot]=feat(k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[k]||[],isNew=G.fresh===k;
   const clue=got?"":clueText(k),hasDef=!!clue&&!narrow;
-  if(narrow)cl+=`<p class="${got?"got":""}"><b>${ki+1}</b><span class="cw">${[...k].map((ch,i)=>`<i>${got||rev.includes(i)?ch:""}</i>`).join("")}</span>${clue?`<span class="cd">${clue}</span>`:""}</p>`;
+  if(narrow)cl+=`<p class="${got?"got":""}" data-k="${k}"><b>${ki+1}</b><span class="cw">${[...k].map((ch,i)=>`<i>${got||rev.includes(i)?ch:""}</i>`).join("")}</span>${clue?`<span class="cd">${clue}</span>`:""}</p>`;
   h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${isNew?"new":""} ${appear&&G.found.length?"appear":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
-   (got?"":`<b class="num">${ki+1}</b>`)+
+   (got&&!narrow?"":`<b class="num">${ki+1}</b>`)+
    [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
    (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.78?"up":""}">${clue}</span>`:"")+`</div>`});
  $("boxes").innerHTML=h;G.fresh=null;fitDefs();
@@ -1608,14 +1615,17 @@ const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
 const sheetPt=(x,y)=>{const r=$("sheet").getBoundingClientRect();return[r.left+x/W*r.width,r.top+y/H*r.height]};
 // the found word lifts off the word line, arcs to the tree and fades into it, then petals
 function celebrate(w,key,target){
- const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{const [x,y]=target();
+ const li=key&&matchMedia("(max-width:860px)").matches?$("clues").querySelector(`p[data-k="${w}"]`):null,
+  dest=()=>{if(li&&li.isConnected){const q=li.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2]}return target()},
+  flash=()=>{const q=$("clues").querySelector(`p[data-k="${w}"]`);if(!q)return;q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash");const r=q.getBoundingClientRect();FX.sparkle(r.left+r.width/2,r.top+r.height/2,10)};
+ const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{if(li)flash();const [x,y]=target();
   if(key){FX.burst(x,y,46,1.6,cols);FX.sparkle(x,y,22);FX.ring(x,y,90,"#c8361d",4,.8);FX.ring(x,y,140,"#f7c94a",3,1.1);
    FX.shower($("sheet").getBoundingClientRect(),40,cols);const b=$("boxes").querySelector(`[data-k="${w}"]`);b&&(b.classList.remove("glow"),void b.offsetWidth,b.classList.add("glow"));
    const ce=$("wheel").querySelector(".center");ce&&(ce.classList.remove("pulse"),void ce.offsetWidth,ce.classList.add("pulse"))}
   else{FX.burst(x,y,15,.7,cols);FX.sparkle(x,y,5)}};
- if(reduced.matches)return;
+ if(reduced.matches){if(li)flash();return}
  const from=$("current").getBoundingClientRect(),el=document.createElement("div");el.className="flyWord"+(key?" key":"");el.textContent=w;document.body.appendChild(el);
- const r=el.getBoundingClientRect(),[tx,ty]=target(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
+ const r=el.getBoundingClientRect(),[tx,ty]=dest(),x0=from.left+from.width/2-r.width/2,y0=from.top+from.height/2-r.height/2,x1=tx-r.width/2,y1=ty-r.height/2;
  const mx=x0+(x1-x0)*.5,my=Math.min(y0,y1)-(key?130:70);
  el.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:1},{transform:`translate(${mx}px,${my}px) scale(${key?1.4:.85})`,opacity:1,offset:.5},
   {transform:`translate(${x1}px,${y1}px) scale(${key?.75:.3})`,opacity:0}],{duration:flyMs(key),easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>{el.remove();land()};
@@ -2296,7 +2306,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length;g.tutK=keysTotal()};
  // a hidden word found before the tutorial asks for one gets its own moment
  // the box of the hidden word found most recently, so its bubble can point right at it
- const keyBox=()=>{const k=[...g.found].reverse().find(w=>g.d.keys.includes(w));return k?[`.kbox[data-k="${k}"]`]:[]};
+ const keyBox=()=>{const k=[...g.found].reverse().find(w=>g.d.keys.includes(w));return k?[phoneMQ.matches?`#clues p[data-k="${k}"]`:`.kbox[data-k="${k}"]`]:[]};
  const atOf=st=>typeof st.at==="function"?st.at():st.at;
  const early=()=>keysTotal()>(g.tutK|0),HID=["You found a Hidden Word!","These really help your tree blossom, and they fill in your daily haiku."];
  const touch=()=>matchMedia("(pointer:coarse)").matches;
