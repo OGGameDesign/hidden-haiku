@@ -529,7 +529,6 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
-        <button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button>
       </div>
     </div>
     <div class="heroScroll"><div class="scroll"><div class="sheet" id="menuSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
@@ -2274,7 +2273,7 @@ $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]")
 // A guided first scroll. A coach bubble points at each part of the game in turn, with the rest of the page dimmed.
 // Steps with `done` wait until the player has done the thing (checked a few times a second, so it never misses an
 // action however it was made: swipe, tap or keyboard); the others have a Next button. The tutorial is an ordinary game
-// on the first scroll with G.tut set: untimed and kept off the best scores. Most steps are play: they wait for words.
+// on today’s scroll with G.tut set: untimed and kept off the best scores. Most steps are play: they wait for words.
 // The hidden-word boxes stay hidden until the first strokes are down (G.tutBoxes), and Finish comes early (G.tutFin).
 // The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
 const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-1; // dismissed: the step whose bubble Ok put away
@@ -2337,8 +2336,8 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   const show=here&&performance.now()>=hold&&dismissed!==i&&(!st.after||shownAt===i||st.after());if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
   setTimeout(()=>{if(!on||i!==n)return;tick();const r=(atOf(st)||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
- function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
- function start(){if(G&&G.demo)stopDemo();pickDay=0;newGame(0,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
+ function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like."}}
+ function start(day=todayIdx){if(G&&G.demo)stopDemo();pickDay=day;newGame(day,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
  // Ok on a step the player still has to do puts the bubble (and the dimming) away; the next step comes when it's done
  $("coachNext").onclick=()=>{if(!on)return;if(S[i].done){dismissed=i;vis(false)}else go(i+1)};
  function skip(){stop(false);store.set("hh.tut",true);if(document.body.dataset.view==="play"){G=null;show("menu")}}
@@ -2346,14 +2345,14 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  addEventListener("resize",()=>on&&tick());
  addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))$("coachNext").click()}); // Esc closes the bubble like Ok, it never ends the tutorial
  return{start,sync:()=>on&&tick(),skipQuiet:()=>stop(false),get on(){return on}}})();
-$("mTut").onclick=TUT.start;
 
 /* ================= navigation ================= */
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
  $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
-$("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
+// Play today's scroll runs the tutorial on it until the tutorial has been finished or skipped (hh.tut)
+$("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");if(!store.get("hh.tut",false))return TUT.start(todayIdx);pickDay=todayIdx;newGame(todayIdx)};
 /* settings: a small panel from the gear in the top bar. Sound mirrors the ♪ button in the top bar. */
 function renderSettings(){$("setSound").setAttribute("aria-checked",$("sndBtn").getAttribute("aria-pressed"))}
 const setOpen=(o,keepFocus)=>{$("settings").hidden=!o;if(o){renderSettings();$("setClose").focus()}else if(!keepFocus)$("setBtn").focus()};
