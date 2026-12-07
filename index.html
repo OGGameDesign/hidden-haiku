@@ -244,9 +244,15 @@ body.sharing #giftCompare,body.sharing #endMsg{display:none}
 .menuBtns{display:grid;gap:10px;max-width:380px;margin-top:26px}
 .btn.big{min-height:58px;font-size:17px;justify-content:flex-start;padding:0 20px;text-align:left}
 .btn.big small{font-weight:400;font-size:13px;opacity:.72;margin-left:auto;padding-left:12px}
-.how{max-width:56ch;margin-top:20px;color:var(--ink2)}
-.how summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
-.how p{margin:.4em 0 0}
+.menuRow{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:10px}
+.btn.big.gear{padding:0;justify-content:center}.gear svg{transition:transform .4s}.gear:hover svg{transform:rotate(60deg)}
+.setWrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#15130f8c;padding:16px}
+.setCard{width:min(340px,100%);display:grid;gap:14px}.setCard h3{font-size:22px}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.switch{width:52px;height:30px;border-radius:999px;background:#d9ccb2;position:relative;transition:background .2s;flex:none}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.switch[aria-checked=true]{background:var(--red)}.switch[aria-checked=true] i{transform:translateX(22px)}
+.setCard .row{display:flex;justify-content:flex-end}
 /* preview (demo) play */
 .demoBar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;background:var(--ink);color:#f6efe2;border-radius:8px;padding:6px 8px 6px 16px;flex:1;max-width:860px}
 body.demo .nav{display:none}
@@ -427,7 +433,6 @@ body.coloring .sheet{cursor:crosshair}
  #gift .row{order:6;margin:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 }
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
-.tutLink{margin:10px 0 0;font-size:15px;color:var(--ink2)}.tutLink button{font-weight:700;color:var(--red2);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 /* play: the poem and the words made share one scrolling panel */
 .wordPanel{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
 .wordPanel .poem{background:none;border:0;border-radius:0;padding:0}
@@ -441,7 +446,6 @@ body.coloring .sheet{cursor:crosshair}
 .intro.on{animation:introFloat 3.4s ease both}
 @keyframes introFloat{0%{opacity:0;transform:translateY(14px)}16%,64%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-46px)}}
 @media(prefers-reduced-motion:reduce){.intro.on{animation:none!important;opacity:0}}
-.menuPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menuPair .btn{padding:6px 16px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.2}.menuPair .btn small{margin:0;padding:0}
 /* tutorial: a lit ring around the part being explained (the rest of the page dims) and a coach bubble beside it */
 .coachRing{position:fixed;z-index:70;pointer-events:none;border-radius:14px;box-shadow:0 0 0 3px #e9b44c,0 0 0 9999px #15130fb8;transition:left .35s,top .35s,width .35s,height .35s}
 .coachRing.none{box-shadow:0 0 0 9999px #15130fb8}
@@ -485,18 +489,9 @@ body.coloring .sheet{cursor:crosshair}
       <p class="tagline">Find the words. Paint the tree. Unveil the poem.</p>
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
-        <div class="menuPair"><button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button><button class="btn ghost big" id="mPreview">Preview play<small>watch it solved</small></button></div>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
-        <button class="btn ghost big" data-go="gallery">My scrolls<small id="mGal"></small></button>
-        <button class="btn ghost big" data-go="garden">My garden<small id="mGar"></small></button>
+        <div class="menuRow"><button class="btn ghost big" id="mTut">Learn to play<small>a guided first scroll</small></button><button class="btn ghost big gear" id="mSet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
       </div>
-      <details class="how">
-        <summary>How to play</summary>
-        <p>A haiku is hidden in each painting, and each day has one wheel of letters: swipe or tap letters to make words of three or more.</p>
-        <p>Every word grows a new branch, and the way you swipe is the way it grows: from the first letter to the last, up, sideways or down. Swiping down while the roots are growing spreads them along the ground. The letter boxes on the tree are words of the poem: find one and a branch grows out to it and bursts into bloom.</p>
-        <p>Words fill the ink bar, and the tree climbs from its roots to its branches and crown. Each box has a clue that grows clearer as you make more words: first the word type, then a hint of its meaning, then its definition. Every 5 words earn a Hint (a letter); each hidden word earns the paint brush, to colour your flowers. Find enough hidden words and the haiku is written onto your scroll.</p>
-      </details>
-      <p class="tutLink">New here? <button id="mTut2">Take the guided tutorial →</button></p>
     </div>
     <div class="heroScroll"><div class="scroll"><div class="sheet" id="menuSheet"><canvas class="paper"></canvas><canvas class="ink"></canvas></div></div></div>
   </div>
@@ -627,9 +622,13 @@ body.coloring .sheet{cursor:crosshair}
 </section>
 </main>
 
+<div class="setWrap" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
+ <div class="card setCard"><h3 id="setH">Settings</h3>
+  <div class="setRow"><span id="setSoundL">Music &amp; sound</span><button class="switch" id="setSound" role="switch" aria-checked="true" aria-labelledby="setSoundL"><i></i></button></div>
+  <div class="row"><button class="btn red" id="setClose">Done</button></div></div></div>
 <div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
 <div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
- <div class="row"><button class="btn ghost" id="coachSkip">Skip</button><button class="btn red" id="coachNext">Next</button></div></div>
+ <div class="row"><button class="btn ghost" id="coachSkip">Skip tutorial</button><button class="btn red" id="coachNext">Next</button></div></div>
 <script>
 {
 /* ================= content ================= */
@@ -2168,7 +2167,7 @@ $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]")
 // on the first scroll with G.tut set: untimed and kept off the best scores. Most steps are play: they wait for words.
 // The hidden-word boxes stay hidden until the first strokes are down (G.tutBoxes), and Finish comes early (G.tutFin).
 // The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
-const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
+const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-1; // dismissed: the step whose bubble Ok put away
  // words made since the step began (set by `enter`), for the "Stuck?" nudge that only comes after a few tries
  const since=()=>g.found.length-(g.tutF|0),mark=()=>{g.tutF=g.found.length;g.tutK=keysTotal()};
  // a hidden word found before the tutorial asks for one gets its own moment
@@ -2199,7 +2198,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
  function render(){const st=S[i],hh=typeof st.h==="function"?st.h():st.h;if($("coachH").textContent!==hh)$("coachH").textContent=hh;$("coachN").textContent=`${i+1} of ${S.length}`;const tt=st.t();if($("coachT").innerHTML!==tt)$("coachT").innerHTML=tt;
   const d=$("coachDo"),td=st.todo?st.todo():"";d.hidden=!td;if(d.innerHTML!==td)d.innerHTML=td;
-  $("coachNext").hidden=!!st.done;$("coachNext").textContent=st.last?"Done":i?"Next":"Let’s begin";$("coachSkip").hidden=!!st.last;$("coachSkip").title="Skip the tutorial";shownAt=i}
+  $("coachNext").textContent=st.last?"Done":st.done?"Ok":"Next";$("coachSkip").hidden=!!st.last;shownAt=i}
  // the ring around the step's part of the page, and the bubble on whichever side of it has room
  function place(){const st=S[i],{ring,box}=els(),r=rectOf(st.at),vw=innerWidth,vh=innerHeight,m=10,p=8;
   ring.className="coachRing"+(r?"":" none");
@@ -2222,27 +2221,33 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1;
  function tick(){if(!on)return;if(G!==g)return stop(false);
   const st=S[i],here=document.body.dataset.view===st.view&&$(st.view).classList.contains("on");
   if(st.done&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
-  const show=here&&performance.now()>=hold;if(show){render();place()}vis(show)}
+  const show=here&&performance.now()>=hold&&dismissed!==i;if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
   setTimeout(()=>{if(!on||i!==n)return;tick();const r=(st.at||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
  function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like, then try today’s scroll."}}
  function start(){if(G&&G.demo)stopDemo();pickDay=0;newGame(0,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
- $("coachNext").onclick=()=>{if(on&&!S[i].done)go(i+1)};
+ // Ok on a step the player still has to do puts the bubble (and the dimming) away; the next step comes when it's done
+ $("coachNext").onclick=()=>{if(!on)return;if(S[i].done){dismissed=i;vis(false)}else go(i+1)};
  function skip(){stop(false);store.set("hh.tut",true);if(document.body.dataset.view==="play"){G=null;show("menu")}}
  $("coachSkip").onclick=skip;
  addEventListener("resize",()=>on&&tick());
- addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))skip()});
+ addEventListener("keydown",e=>{if(on&&e.key==="Escape"&&!$("coachBox").classList.contains("gone"))$("coachNext").click()}); // Esc closes the bubble like Ok, it never ends the tutorial
  return{start,sync:()=>on&&tick(),get on(){return on}}})();
-$("mTut").onclick=TUT.start;$("mTut2").onclick=TUT.start;
+$("mTut").onclick=TUT.start;
 
 /* ================= navigation ================= */
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
  $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
- $("mGal").textContent=gallery.length?`${gallery.length} hung`:"";$("mGar").textContent=plantedIds().size?`${plantedIds().size} planted`:"";
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
 $("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");pickDay=todayIdx;newGame(todayIdx)};
-$("mPreview").onclick=()=>{pickDay=todayIdx;newGame(todayIdx,true)};
+/* settings: a small panel from the gear on the main menu. Sound mirrors the ♪ button in the top bar. */
+function renderSettings(){$("setSound").setAttribute("aria-checked",$("sndBtn").getAttribute("aria-pressed"))}
+const setOpen=o=>{$("settings").hidden=!o;if(o){renderSettings();$("setClose").focus()}else $("mSet").focus()};
+$("mSet").onclick=()=>setOpen(true);$("setClose").onclick=()=>setOpen(false);
+$("settings").addEventListener("click",e=>{if(e.target.id==="settings")setOpen(false)});
+$("setSound").onclick=()=>{$("sndBtn").click();renderSettings()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("settings").hidden)setOpen(false)});
 function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.dataset.view=v;
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
