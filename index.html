@@ -25,7 +25,7 @@ h1,h2,h3{font-family:"Shippori Mincho",Georgia,serif;font-weight:700;margin:0;li
 .nav{display:flex;gap:6px}
 .pill{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;color:var(--ink2);border:1px solid transparent}
 .pill[aria-current=true]{border-color:var(--ink);color:var(--ink)}
-.sndBtn{padding:0 12px;color:var(--mute);font-weight:500}.sndBtn[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.sndBtn{padding:0 16px;min-width:76px;color:var(--ink2);font-weight:700;font-size:18px;border-color:var(--line)}.sndBtn:hover{border-color:var(--ink2)}.sndBtn[aria-pressed=false]{opacity:.6;text-decoration:line-through}
 main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 0 #fff8 inset,0 8px 22px #5a46280f;padding:18px 20px}
@@ -435,6 +435,8 @@ body.coloring .sheet{cursor:crosshair}
 }
 @media(max-width:600px){.days{grid-template-columns:minmax(0,1fr)}.card{padding:14px}.top{flex-wrap:wrap}}
 @media(max-width:600px){.nav{gap:0}.nav .pill{white-space:nowrap;padding:0 8px;font-size:14px}.nav .gearBtn{padding:0 6px}}
+body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px}
+@media(max-width:600px){body .nav .sndBtn{font-size:16px;min-width:60px;padding:0 10px}}
 /* play: the poem and the words made share one scrolling panel */
 .wordPanel{overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 4px}
 .wordPanel .poem{background:none;border:0;border-radius:0;padding:0}
@@ -1391,15 +1393,22 @@ const FX=(()=>{const cv=document.createElement("canvas");cv.id="fx";cv.setAttrib
 // Falling rain while a rain scroll is played: brushed streaks drop over the painting and fade with a small ripple.
 // It lives on its own canvas above the ink, so it never becomes part of the saved painting.
 /* ================= sound ================= */
-// The Zen music loops quietly on every screen; rain joins it on a rainy scroll (while playing it, on its end screen,
-// and while a friend's rainy scroll replays). Browsers block sound until the first tap or key, so it starts then.
-// It fades out when the tab is hidden, and the header button turns it all off (remembered in hh.sound).
-// Music loops gaplessly; the rain loop crossfades into itself so its seam can't be heard.
-const SND=(()=>{const TR={music:{src:"music/ZenMusic.mp3",vol:.3,xf:0},rain:{src:"music/RainSFX.mp3",vol:.5,xf:2.5}};
- const st={music:{},rain:{}};let ac=null,master=null,on=store.get("hh.sound",true),started=false,susT=0;
- const AC=window.AudioContext||window.webkitAudioContext;
- function want(k){if(!on||document.hidden)return false;if(k==="music")return true;const v=document.body.dataset.view;
+// Menu music (MainMenuMusic) loops on every screen except the game itself, and starts as soon as the page loads.
+// Browsers often block sound until the first tap or key; when they do, it starts then.
+// Starting a scroll fades the music out. During play there is no music: now and then a gust of wind blows through
+// (WindGust or WindAmbient2, picked at random), played once and never looped, with 30–60 s of quiet between them.
+// Rain joins on a rainy scroll (while playing it, on its end screen, and while a friend's rainy scroll replays).
+// Everything fades out when the tab is hidden, and the header ♪ button turns it all off (remembered in hh.sound).
+// The music streams from an <audio> element (it's long); the rain loop crossfades into itself so its seam can't be heard.
+const SND=(()=>{const TR={menu:{src:"music/MainMenuMusic.m4a",vol:.3,stream:true},rain:{src:"music/RainSFX.mp3",vol:.5,xf:2.5}};
+ const AMB={srcs:["music/WindGust.mp3","music/WindAmbient2.mp3"],vol:.55,gap:[30,60],first:[6,14]};
+ const st={menu:{},rain:{}},amb={bufs:[],timer:0,cur:null,last:-1,loading:false};
+ let ac=null,master=null,on=store.get("hh.sound",true),started=false,susT=0;
+ const AC=window.AudioContext||window.webkitAudioContext,web=()=>!!ac&&location.protocol!=="file:";
+ const view=()=>document.body.dataset.view,R=(a,b)=>a+Math.random()*(b-a);
+ function want(k){if(!on||document.hidden)return false;const v=view();if(k==="menu")return v!=="play";
   try{return!!((G&&G.d.weather==="rain"&&(v==="play"||v==="end"))||(v==="gift"&&gift&&gift.d.weather==="rain"))}catch(e){return false}}
+ const wantAmb=()=>on&&!document.hidden&&view()==="play";
  function run(k){const s=st[k];if(s.running)return;s.running=true;
   if(s.el)return;
   if(!TR[k].xf){const src=ac.createBufferSource();src.buffer=s.buf;src.loop=true;src.connect(s.gain);src.start();return}
@@ -1408,23 +1417,46 @@ const SND=(()=>{const TR={music:{src:"music/ZenMusic.mp3",vol:.3,xf:0},rain:{src
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+xf);g.gain.setValueAtTime(1,t+d-xf);g.gain.linearRampToValueAtTime(0,t+d);src.start(t);src.stop(t+d+.05);t+=d-xf}};
   sched();setInterval(()=>{if(ac.state==="running")sched()},1000)}
  function load(k){const s=st[k];if(s.loading)return;s.loading=true;
-  if(AC){s.gain=ac.createGain();s.gain.gain.value=0;s.gain.connect(master)}
-  const fallback=()=>{// pages opened from a file can't fetch: a plain looping <audio> instead
+  const plain=()=>{// pages opened from a file can't fetch: a plain looping <audio> instead
    const a=new Audio(TR[k].src);a.loop=true;a.volume=0;s.el=a;if(s.gain){s.gain.disconnect();s.gain=null}update()};
-  if(!AC||location.protocol==="file:")return fallback();
-  fetch(TR[k].src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(buf=>{s.buf=buf;run(k)}).catch(fallback)}
- function fade(k,to,sec){const s=st[k];
-  if(s.gain){const g=s.gain.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+sec)}
-  if(s.el){const a=s.el;cancelAnimationFrame(s.raf);if(document.hidden&&!to){a.pause();return}if(to&&a.paused)a.play().catch(()=>{});
+  if(!web())return plain();
+  s.gain=ac.createGain();s.gain.gain.value=0;s.gain.connect(master);
+  if(TR[k].stream){const a=new Audio(TR[k].src);a.loop=true;a.preload="auto";s.el=a;
+   try{ac.createMediaElementSource(a).connect(s.gain)}catch(e){s.gain.disconnect();s.gain=null;a.volume=0}return}
+  fetch(TR[k].src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(buf=>{s.buf=buf;run(k)}).catch(plain)}
+ function fade(k,to,sec){const s=st[k];clearTimeout(s.pt);
+  if(s.el&&to&&s.el.paused)s.el.play().catch(()=>{});
+  if(s.gain){const g=s.gain.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+sec);
+   if(s.el&&!to)s.pt=setTimeout(()=>s.el.pause(),sec*1000+80);return}
+  if(s.el){const a=s.el;cancelAnimationFrame(s.raf);if(document.hidden&&!to){a.pause();return}
    const v0=a.volume,t0=performance.now(),step=now=>{const u=clamp((now-t0)/(sec*1000));a.volume=v0+(to-v0)*u;if(u<1)s.raf=requestAnimationFrame(step);else if(!to)a.pause()};s.raf=requestAnimationFrame(step)}}
+ // wind: one gust at a time, then a quiet spell before the next
+ function loadAmb(){if(amb.loading||!web())return;amb.loading=true;
+  AMB.srcs.forEach((u,i)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(buf=>{amb.bufs[i]=buf}).catch(()=>{}))}
+ function nextAmb(sec){clearTimeout(amb.timer);amb.timer=setTimeout(playAmb,sec*1000)}
+ function playAmb(){amb.timer=0;if(!wantAmb()||amb.cur)return;
+  const i=amb.last<0?Math.floor(Math.random()*AMB.srcs.length):(Math.random()<.65?(amb.last+1)%AMB.srcs.length:amb.last);amb.last=i;
+  const done=()=>{if(amb.cur!==cur)return;amb.cur=null;if(wantAmb())nextAmb(R(...AMB.gap))};let cur;
+  if(web()&&amb.bufs[i]){const buf=amb.bufs[i],src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=buf.duration,fi=Math.min(2.5,d/4),fo=Math.min(3,d/4);
+   src.buffer=buf;src.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(AMB.vol,t+fi);g.gain.setValueAtTime(AMB.vol,t+d-fo);g.gain.linearRampToValueAtTime(0,t+d);
+   cur={stop(){const n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.8);try{src.stop(n+.9)}catch(e){}}};
+   src.onended=done;src.start(t)}
+  else{const a=new Audio(AMB.srcs[i]);a.volume=AMB.vol;cur={stop(){a.pause()}};a.onended=done;a.onerror=done;a.play().catch(done)}
+  amb.cur=cur}
+ function ambUpdate(){if(wantAmb()){loadAmb();if(!amb.cur&&!amb.timer)nextAmb(R(...AMB.first));return}
+  clearTimeout(amb.timer);amb.timer=0;if(amb.cur){const c=amb.cur;amb.cur=null;c.stop()}}
  function update(){if(!started)return;let any=false;
-  for(const k in TR){const w=want(k);any=any||w;if(w)load(k);if(st[k].gain||st[k].el)fade(k,w?TR[k].vol:0,w?1.6:.8)}
-  clearTimeout(susT);if(ac){if(any&&ac.state==="suspended")ac.resume();if(!any)susT=setTimeout(()=>{if(ac.state==="running")ac.suspend()},1000)}}
- function start(){if(started)return;started=true;if(AC){ac=new AC();master=ac.createGain();master.connect(ac.destination)}update()}
+  for(const k in TR){const w=want(k);any=any||w;if(w)load(k);if(st[k].gain||st[k].el)fade(k,w?TR[k].vol:0,w?1.6:k==="menu"?2.2:.8)}
+  ambUpdate();any=any||wantAmb();
+  clearTimeout(susT);if(ac){if(any&&ac.state==="suspended")ac.resume().catch(()=>{});if(!any)susT=setTimeout(()=>{if(ac.state==="running")ac.suspend()},2500)}}
+ function start(){if(started)return;started=true;if(AC){try{ac=new AC();master=ac.createGain();master.connect(ac.destination)}catch(e){ac=null}}update()}
+ // the first tap or key unlocks sound if the browser held it back at load
+ const unlock=()=>{start();if(ac&&ac.state!=="running"&&!document.hidden)ac.resume().catch(()=>{});update();
+  if(!ac||ac.state==="running")["pointerdown","keydown"].forEach(ev=>removeEventListener(ev,unlock,true))};
+ ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,unlock,true));
  function render(){const b=$("sndBtn");b.setAttribute("aria-pressed",on);b.title=on?"Sound on: tap to mute":"Sound off: tap to play music";b.querySelector("span").textContent=on?"On":"Off"}
  $("sndBtn").onclick=()=>{on=!on;store.set("hh.sound",on);render();start();update()};
- ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,start,{once:true,capture:true}));
- document.addEventListener("visibilitychange",update);render();
+ document.addEventListener("visibilitychange",update);render();start();
  return{update}})();
 // Weather over the painting while a scroll is played. It lives on its own canvas above the ink, so it never becomes
 // part of the saved painting. Rain: brushed streaks that land in small ripples, and once in a long while a flash of
