@@ -374,6 +374,11 @@ body.coloring .sheet{cursor:crosshair}
  .play .kbox i{display:none}
  .play .kbox .num{position:static;width:28px;height:28px;font:700 15px/28px "Zen Kaku Gothic New",sans-serif;box-shadow:0 0 0 2px #fbf6ea,0 2px 6px #0005}
  .play .kbox.got .num{background:#b88a2a}
+ .play .kbox .num{opacity:0;transition:none}
+ .play .kbox.pinOn .num{animation:pinShow 3.6s linear var(--pd,0ms) both}
+ @keyframes pinShow{0%{opacity:0;transform:scale(.6)}7%{opacity:1;transform:scale(1.12)}13%{transform:none}70%{opacity:1}100%{opacity:0}}
+ .play .clues p[data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .play .clues p[data-k]:active{transform:scale(.98)}
  .play .clues p.flash{animation:clueFlash 1.4s ease-out}
  @keyframes clueFlash{0%,20%{background:#fde7a6;box-shadow:0 0 0 3px #f7c94a,0 0 16px #f7c94a}100%{background:#f6efe1;box-shadow:none}}
  .play .clues p.got .cd{display:none}
@@ -523,6 +528,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
 .coachBox .btn{min-height:38px;padding:0 14px}
 .coachRing.gone,.coachBox.gone{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.play .kbox.pinOn .num{opacity:1}}
 </style>
 </head>
 <body>
@@ -1371,14 +1377,21 @@ function renderPoem(){const keys=G.d.keys,shown=shownKeys();
   if(keys.includes(w)){if(keyFound(w))return`<span class="kw got">${tok}</span>`;if(shown.includes(w))return`<span class="kw todo mist" style="width:${w.length*.62}em"></span>`}
   return`<span class="mist" style="width:${Math.max(1,w.length)*.55}em"></span>`}).join(" ")+`</span>`).join("");
 }
+// phones: a hidden word's number shows on the tree briefly, then fades so it doesn't hide the painting. It shows when the
+// word first appears, when it's found, and when its entry in the list is tapped. Rendered with a negative animation
+// delay, so re-rendering the boxes mid-fade doesn't restart it
+const PIN_MS=3600;let pinAt={},pinG=null,pinT=0;
+function pinShow(k,wait=0){pinAt[k]=performance.now()+wait;clearTimeout(pinT);pinT=setTimeout(()=>{if(G&&!G.over)renderBoxes()},wait+PIN_MS+60)}
 function renderBoxes(){
  if(G.over){$("boxes").innerHTML="";$("clues").hidden=true;return}
  const narrow=matchMedia("(max-width:860px)").matches||$("sheet").clientWidth<150,shown=shownKeys();let h="",cl="";
- G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length}
+ if(pinG!==G){pinG=G;pinAt={};shown.forEach(k=>pinShow(k,2600))} // after the title card clears
+ G.d.keys.forEach((k,ki)=>{if(!shown.includes(k))return;const got=keyFound(k),appear=!G.seen.includes(k);if(appear){G.seen.push(k);G.seenAt[k]=G.found.length;pinShow(k)}
   const [x,y,rot]=feat(k).box,half=(k.length*Math.max(5.4,1400/($("sheet").clientWidth||400))+2)/2/100*W,bxx=clamp(x,half+8,W-half-8),rev=G.hints[k]||[],isNew=G.fresh===k;
   const clue=got?"":clueText(k),hasDef=!!clue&&!narrow;
-  if(narrow)cl+=`<p class="${got?"got":""}" data-k="${k}"><b>${ki+1}</b><span class="cw">${[...k].map((ch,i)=>`<i>${got||rev.includes(i)?ch:""}</i>`).join("")}</span>${clue?`<span class="cd">${clue}</span>`:""}</p>`;
-  h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${isNew?"new":""} ${appear&&G.found.length?"appear":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
+  if(narrow)cl+=`<p class="${got?"got":""}" data-k="${k}" role="button" tabindex="0" aria-label="Show hidden word ${ki+1} on the tree"><b>${ki+1}</b><span class="cw">${[...k].map((ch,i)=>`<i>${got||rev.includes(i)?ch:""}</i>`).join("")}</span>${clue?`<span class="cd">${clue}</span>`:""}</p>`;
+  const pe=performance.now()-(pinAt[k]??-1e9),pin=pe<PIN_MS;
+  h+=`<div class="kbox ${hasDef?"hasdef":""} ${got?"got":""} ${isNew?"new":""} ${appear&&G.found.length?"appear":""} ${pin?"pinOn":""}" data-k="${k}" style="left:${bxx/W*100}%;top:${y/H*100}%;--r:${rot}deg;${pin?`--pd:${-Math.round(pe)}ms;`:""}${isNew?`--land:${Math.round(flyMs(true)*.9)}ms`:""}" aria-label="${got?k:"hidden word "+(ki+1)+", "+k.length+" letters"}">`+
    (got&&!narrow?"":`<b class="num">${ki+1}</b>`)+
    [...k].map((ch,i)=>{const show=got||rev.includes(i);return`<i style="--d:${i}" class="${!got&&show?"h":""}">${show?ch:""}</i>`}).join("")+
    (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.78?"up":""}">${clue}</span>`:"")+`</div>`});
@@ -1386,6 +1399,10 @@ function renderBoxes(){
  const cs=$("clues");if(cs.innerHTML!==cl)cs.innerHTML=cl;cs.hidden=!cl;
 }
 // a clue must never cover a letter box: try the other side, then other alignments, and keep the first that is clear
+// tapping a hidden word in the phone list shows its number on the tree for a moment
+$("clues").addEventListener("click",e=>{const p=e.target.closest("p[data-k]");if(!p||!G||G.over)return;pinShow(p.dataset.k);renderBoxes();
+ const n=$("boxes").querySelector(`[data-k="${p.dataset.k}"] .num`);if(n){const r=n.getBoundingClientRect();FX.ring(r.left+r.width/2,r.top+r.height/2,40,"#c8361d",2,.6)}});
+$("clues").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("p[data-k]")){e.preventDefault();e.target.click()}});
 function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("sheet").getBoundingClientRect(),placed=[];
  for(const b of all){const d=b.querySelector(".kdef");if(!d)continue;d.style.animation="none";
   const rs=[...all.filter(o=>o!==b).map(o=>o.getBoundingClientRect()),...placed],cl=d.className,up=d.classList.contains("up");
@@ -1618,7 +1635,7 @@ function celebrate(w,key,target){
  const li=key&&matchMedia("(max-width:860px)").matches?$("clues").querySelector(`p[data-k="${w}"]`):null,
   dest=()=>{if(li&&li.isConnected){const q=li.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2]}return target()},
   flash=()=>{const q=$("clues").querySelector(`p[data-k="${w}"]`);if(!q)return;q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash");const r=q.getBoundingClientRect();FX.sparkle(r.left+r.width/2,r.top+r.height/2,10)};
- const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{if(li)flash();const [x,y]=target();
+ const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{if(li){flash();pinShow(w);renderBoxes()}const [x,y]=target();
   if(key){FX.burst(x,y,46,1.6,cols);FX.sparkle(x,y,22);FX.ring(x,y,90,"#c8361d",4,.8);FX.ring(x,y,140,"#f7c94a",3,1.1);
    FX.shower($("sheet").getBoundingClientRect(),40,cols);const b=$("boxes").querySelector(`[data-k="${w}"]`);b&&(b.classList.remove("glow"),void b.offsetWidth,b.classList.add("glow"));
    const ce=$("wheel").querySelector(".center");ce&&(ce.classList.remove("pulse"),void ce.offsetWidth,ce.classList.add("pulse"))}
@@ -2318,7 +2335,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
   {view:"play",at:()=>phoneMQ.matches?["#clues"]:["#boxes .kbox","#boxes .kdef"],aim:()=>phoneMQ.matches?"#clues p":"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
-   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>phoneMQ.matches?`These hide words from the haiku. Each shows its word type, and its number matches a box on the tree.`:`These boxes hide words from the haiku. The tag beside each one is its word type.`},
+   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>phoneMQ.matches?`These hide words from the haiku. Each shows its word type. Tap one to see its spot on the tree.`:`These boxes hide words from the haiku. The tag beside each one is its word type.`},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
    todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
   {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap Hint to reveal a letter.`,done:()=>g.hintsUsed>=1},
