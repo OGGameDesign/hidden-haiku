@@ -161,6 +161,7 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .controls .btn{min-height:42px;padding:0 14px}
 .controls .icoBtn{display:inline-grid;place-items:center;padding:0;min-width:46px}
 .controls .btn .ico,.current .okKey{display:none}
+#brushBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px}#brushBtn .pal{flex:none}
 /* Done glows once a flower has been recoloured, so it's clear how to get back to the words */
 #doneC.glow{box-shadow:0 0 0 3px #f7c94a;animation:doneGlow 1.6s ease-in-out infinite}
 @keyframes doneGlow{50%{box-shadow:0 0 0 5px #f7c94a,0 0 18px 4px #f7c94a99}}
@@ -334,8 +335,8 @@ body.coloring .sheet{cursor:crosshair}
 }
 /* phones and small tablets, portrait: the play screen is one fixed, full-height screen that never scrolls.
    Top row: Finish | the hidden-word pills (they open the drawer) | Paint. Then the painting, full width and zoomed in:
-   PAN slides it up and down so the view climbs with the tree, and it can be dragged. Then the ink bar, the word being made
-   (⌫ ✓), and the big wheel with Hint and Shuffle icons in its lower corners. Sizes come from fitTree() in pixels
+   PAN slides it up and down so the view climbs with the tree, and it can be dragged. Then the ink bar, the big wheel right under it
+   with Hint and Shuffle icons in its lower corners, and the word being made (⌫ ✓) below the wheel. Sizes come from fitTree() in pixels
    (WebKit ignores percentage heights). The wheel stays big: don't shrink it to make room. */
 @media(max-width:860px){
  html:has(body[data-view=play]){overflow:hidden;overscroll-behavior:none}
@@ -346,11 +347,9 @@ body.coloring .sheet{cursor:crosshair}
  body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
  #play.on{height:100%}
  .play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;position:relative;
-  grid-template-areas:"next pills paint" "scroll scroll scroll" "prog prog prog" "cur cur cur" "hint wheel shuf";
+  grid-template-areas:"next pills paint" "scroll scroll scroll" "prog prog prog" "hint wheel shuf" "cur cur cur";
   grid-template-rows:auto minmax(0,1fr) auto auto auto}
  .play:not(.hasBrush) #brushBtn{visibility:hidden}
- .play.hasBrush #brushBtn{background:var(--red);border-color:var(--red2);color:#fbefe0}
- .play.hasBrush #brushBtn::after{background:var(--ink)}
  .play .progress{display:block}
  .poemCard,.wheelCard,.wordPanel,.play .scrollCol,.play .nextSlot{display:contents}
  .play .wordCtl{display:contents!important}
@@ -359,13 +358,15 @@ body.coloring .sheet{cursor:crosshair}
  body.coloring .play .keyPills{visibility:hidden}
  .play .poem,.play .wordsHead,#helpLine,#enter{display:none!important}
  /* the drawer pills: one per hidden word showing (gold once found), then your words */
- .play .keyPills{grid-area:pills;display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap;min-width:0}
- .keyPills .kp{display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:0;background:var(--red);color:#fbefe0;
+ .play .keyPills{grid-area:pills;grid-column:1/4;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap;min-width:0;
+  padding:0 56px;overflow-x:auto;scrollbar-width:none}
+ .play.hasNext .keyPills{padding-left:86px;justify-content:flex-start}
+ .keyPills .kp{flex:none;display:grid;place-items:center;min-width:28px;height:28px;padding:0 5px;border-radius:14px;border:0;background:var(--red);color:#fbefe0;
   font:700 14px/1 "Zen Kaku Gothic New",sans-serif;box-shadow:0 1px 3px #0003;cursor:pointer;-webkit-tap-highlight-color:transparent}
  .keyPills .kp.got{background:#b88a2a}
  .keyPills .kp.on{box-shadow:0 0 0 2px #fbf6ea,0 0 0 4px var(--ink)}
  .keyPills .kp.flash{animation:clueFlash 1.4s ease-out}
- .keyPills .kw{background:#fffaf0;color:var(--ink2);border:1px solid var(--line);box-shadow:none;font-size:12px;padding:0 9px;white-space:nowrap}
+ .keyPills .kw{display:inline-flex;gap:3px;background:#fffaf0;color:var(--ink2);border:1px solid var(--line);box-shadow:none;font-size:12px;padding:0 7px;white-space:nowrap}
  .keyPills .kw.on{box-shadow:0 0 0 2px var(--ink)}
  /* the drawer: the hidden-word list or your words, as a card over the top of the painting */
  .play .clues,.play .wordPanel .wordList{grid-area:scroll;align-self:start;justify-self:stretch;z-index:9;margin:8px 8px 0;max-height:calc(var(--viewH,300px) * .72);
@@ -400,10 +401,11 @@ body.coloring .sheet{cursor:crosshair}
  @keyframes pinShow{0%{opacity:0;transform:scale(.6)}7%{opacity:1;transform:scale(1.12)}13%{transform:none}70%{opacity:1}100%{opacity:0}}
  /* top row: Finish on the left, Paint on the right (Done takes the row while painting) */
  .play .controls .btn{min-height:36px;padding:0 4px;font-size:13px;width:100%}
- #brushBtn{grid-area:paint;max-width:96px;justify-self:end;font-size:0!important}
- #brushBtn span{font-size:17px}
+ #brushBtn{grid-area:paint;justify-self:end;position:relative;z-index:2}
+ .play .controls #brushBtn{width:48px;min-height:40px;padding:0;display:inline-grid;place-items:center}
+ .play #brushBtn .lbl{display:none}
  .play .wordCtl #brushBtn,.play .wordCtl #shuffle{grid-column:3!important}.play .wordCtl #hint{grid-column:1!important}
- #nextBtn{grid-area:next;width:100%;max-width:110px;min-height:36px;padding:0 4px;font-size:13px;justify-self:start}
+ #nextBtn{grid-area:next;width:100%;max-width:80px;position:relative;z-index:2;min-height:36px;padding:0 4px;font-size:13px;justify-self:start}
  #nextBtn .lg,#doneC .lg{display:none}
  /* the ink bar, full width under the painting */
  .play .progress{grid-area:prog;width:100%;min-width:0}
@@ -628,7 +630,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
       <div class="toast" id="toast" aria-live="polite"></div>
       <div class="controls wordCtl">
         <button class="btn ghost icoBtn" id="hint" aria-label="Hint" title="Hint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.2.9 1.9V17h6v-.9c0-.7.3-1.4.9-1.9A6.5 6.5 0 0 0 12 2.5z"/></svg></button>
-        <button class="btn ghost" id="brushBtn"><span aria-hidden="true">🖌</span> Paint</button>
+        <button class="btn ghost" id="brushBtn" aria-label="Paint" title="Paint"><svg class="pal" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3C6.8 3 3 6.6 3 11.1c0 4.3 3.5 7.9 7.9 7.9 1.2 0 1.6-.8 1.3-1.7-.4-1.1.2-2.3 1.5-2.3h1.4"/><circle cx="7.6" cy="10.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><path d="M21.5 9.5l-6.8 6.8"/><path d="M14.7 16.3c-1.1-.2-2.2.6-2.3 1.8-.1.9-.6 1.6-1.4 1.9 2.2.9 4.6-.1 4.6-2.4"/></svg><span class="lbl">Paint</span></button>
         <button class="btn ghost icoBtn" id="shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
         <button class="btn" id="enter">Enter</button>
       </div>
@@ -1449,7 +1451,7 @@ function renderBoxes(){
  $("boxes").innerHTML=h;G.fresh=null;fitDefs();
  const cs=$("clues");if(cs.innerHTML!==cl)cs.innerHTML=cl;cs.hidden=!cl;
  const open=drawerOpen(),sel_=$("keyPills").querySelector(".kp.on:not(.kw)"),pk=G.d.keys.map((k,ki)=>shown.includes(k)?`<button class="kp ${keyFound(k)?"got":""} ${open==="keys"&&sel_&&sel_.dataset.k===k?"on":""}" data-k="${k}" aria-label="Hidden word ${ki+1}${keyFound(k)?", found":""}">${ki+1}</button>`:"").join("")+
-  `<button class="kp kw ${open==="words"?"on":""}" data-w="1" aria-label="Your words">Words · ${G.found.length}</button>`;
+  `<button class="kp kw ${open==="words"?"on":""}" data-w="1" aria-label="Your words, ${G.found.length}" title="Your words"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>${G.found.length}</button>`;
  if($("keyPills").innerHTML!==pk)$("keyPills").innerHTML=pk;
 }
 // a clue must never cover a letter box: try the other side, then other alignments, and keep the first that is clear
