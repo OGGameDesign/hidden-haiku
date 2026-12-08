@@ -450,6 +450,23 @@ body.coloring .sheet{cursor:crosshair}
  body.demo .demoBar .btn{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
 }
 .keyPills{display:none}
+/* phones: the main menu is one fixed screen like play (no page scroll). The title, the one-line tagline and the buttons
+   keep their size; the painting is sized by fitMenu() in pixels to the height left under them */
+@media(max-width:860px){
+ html:has(body[data-view=menu]){overflow:hidden;overscroll-behavior:none}
+ body[data-view=menu]{height:var(--appH,100dvh);overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
+ body[data-view=menu] .top{flex:none;width:100%;box-sizing:border-box}
+ body[data-view=menu] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px))}
+ #menu .menu{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:0}
+ #menu .kicker{display:none}
+ #menu .title{font-size:clamp(34px,10.5vw,48px);margin:.1em 0 .14em}
+ #menu .tagline{white-space:nowrap;font-size:clamp(11px,3.9vw,18px)}
+ #menu .menuBtns{margin-top:14px;max-width:none}
+ #menu .heroScroll{max-width:none;display:flex;justify-content:center;padding:18px 0 0}
+ #menu .scroll{width:max-content;padding:8px 8px 9px;box-sizing:border-box}
+ #menu .scroll::before,#menu .scroll::after{height:10px;left:-6px;right:-6px}
+ #menu .sheet{width:var(--menuW,200px)}
+}
 /* phones held sideways: the game is played upright */
 .turnPhone{display:none}
 @media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
@@ -1831,7 +1848,14 @@ const fitApp=()=>{const vv=window.visualViewport,h=Math.round(Math.min(innerHeig
 // phones: the play grid gets an explicit pixel height, and the painting is sized to fit the row left for it.
 // iPhone browsers (all WebKit) don't size the painting from percentage heights, so it's done here in pixels
 const phoneMQ=matchMedia("(max-width:860px)");
-function fitTree(){const pl=document.querySelector("#play .play"),m=document.querySelector("main");if(!pl||!m)return;
+// phones: the menu painting gets a pixel width from the height left under the title and buttons
+function fitMenu(){const mm=document.querySelector("#menu .menu");if(!mm)return;
+ if(!phoneMQ.matches||document.body.dataset.view!=="menu"){mm.style.removeProperty("--menuW");return}
+ const vv=window.visualViewport,appH=Math.min(innerHeight,vv?vv.height:innerHeight),m=document.querySelector("main"),cs=getComputedStyle(m),
+  top=document.querySelector(".top").offsetHeight,txt=mm.firstElementChild.offsetHeight;
+ const avail=appH-top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-txt-18-17-8;
+ mm.style.setProperty("--menuW",Math.max(90,Math.floor(Math.min(avail*.75,mm.clientWidth-16)))+"px")}
+function fitTree(){fitMenu();const pl=document.querySelector("#play .play"),m=document.querySelector("main");if(!pl||!m)return;
  if(!phoneMQ.matches||document.body.dataset.view!=="play"){pl.style.height="";["--sheetW","--viewH"].forEach(v=>pl.style.removeProperty(v));PAN.fit();return}
  // plain arithmetic from measured parts, so it doesn't depend on how the browser reports grid tracks
  const vv=window.visualViewport,appH=Math.min(innerHeight,vv?vv.height:innerHeight),cs=getComputedStyle(m),top=document.querySelector(".top").offsetHeight;
