@@ -341,24 +341,31 @@ body.coloring .sheet{cursor:crosshair}
  body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
  #play.on{height:100%}
  .play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;
-  grid-template-areas:"bar bar bar" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter";
+  grid-template-areas:". . ." "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter";
   grid-template-rows:auto minmax(0,1fr) auto auto auto}
  /* the top row: the ink bar, with Paint on the right once it's earned and Finish on the left once it's available */
- .play.hasBrush{grid-template-areas:"bar bar paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
- .play.hasNext{grid-template-areas:"next bar bar" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
- .play.hasBrush.hasNext{grid-template-areas:"next bar paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play.hasBrush{grid-template-areas:". . paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play.hasNext{grid-template-areas:"next . ." "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
+ .play.hasBrush.hasNext{grid-template-areas:"next . paint" "scroll scroll scroll" "cur cur cur" "hint wheel enter" "hint shuf enter"}
  .play:not(.hasBrush) #brushBtn{display:none}
  .play.hasBrush #brushBtn{background:var(--red);border-color:var(--red2);color:#fbefe0}
  .play.hasBrush #brushBtn::after{background:var(--ink)}
- .play .progress{min-height:40px;display:flex;flex-direction:column;justify-content:center}
+ .play .progress{display:block}
  .poemCard,.wheelCard,.wordPanel,.play .scrollCol,.play .nextSlot{display:contents}
  .play .wordCtl{display:contents!important}
  body.coloring .play .wordCtl{display:none!important}
  body.coloring .play .colorCtl{display:contents}
- .play .poem,.play .wordsHead,.play .wordList,#helpLine{display:none!important}
+ .play .poem,.play .wordsHead,#helpLine{display:none!important}
+ .play .wordPanel .wordList{grid-area:scroll;justify-self:start;align-self:end;width:calc(100% - var(--sheetW,200px) - 26px);height:var(--wlH,120px);box-sizing:border-box;
+  margin:0;padding:6px 7px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:4px;background:#fffaf0}
+ .play .wordPanel .wordList.tight{display:none}
+ .play .wordPanel .wordList::before{content:"Your words · " attr(data-n);display:block;font:700 11px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-bottom:4px}
+ .play .wordPanel .wordList[data-n="0"]::before{content:"Your words"}
+ .play .wordList .wl{gap:4px;padding:0}
+ .play .wordList .chip{font-size:12px;padding:1px 7px}
  /* the hidden words in play, listed big enough to read, to the left of the painting; numbers match the boxes on the tree */
- .play .clues{grid-area:scroll;justify-self:start;align-self:center;width:calc(100% - var(--sheetW,200px) - 26px);max-height:100%;overflow-y:auto;
-  margin:0;padding:0;background:none;border:0;border-radius:0;display:grid;gap:7px;align-content:safe center}
+ .play .clues{grid-area:scroll;justify-self:start;align-self:start;width:calc(100% - var(--sheetW,200px) - 26px);max-height:100%;overflow-y:auto;
+  margin:0;padding:0;background:none;border:0;border-radius:0;display:grid;gap:7px;align-content:start}
  .play .clues[hidden]{display:none}
  .play .clues p{margin:0;padding:6px 7px 7px;font:500 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fffaf0;border:1px solid #c8361d55;border-left:3px solid var(--red);border-radius:4px;animation:none}
  .play .clues p b{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 5px 0 0;vertical-align:middle;border-radius:50%;background:var(--red);color:#fbefe0;font-size:11px}
@@ -385,13 +392,14 @@ body.coloring .sheet{cursor:crosshair}
  /* top row: Paint, the ink bar, and Finish when it's earned */
  .play .controls .btn{min-height:40px;padding:0 4px;font-size:13px;width:100%}
  #brushBtn{grid-area:paint}
- .play .progress{grid-area:bar;width:100%;min-width:0}
+ /* the ink bar sits under the painting, as wide as it */
+ .play .progress{grid-area:scroll;justify-self:end;align-self:end;width:calc(var(--sheetW,200px) + 16px);min-width:0}
  .play .barRow{font-size:11px;margin-bottom:2px;gap:6px}
  #barLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  #nextBtn{grid-area:next;width:100%;min-height:40px;padding:0 4px;font-size:13px}
  #nextBtn .lg,#doneC .lg{display:none}
  /* the tree: as tall as the space allows, centred */
- .play .scrollHolder{grid-area:scroll;min-height:0;width:auto!important;justify-self:end;align-self:center}
+ .play .scrollHolder{grid-area:scroll;min-height:0;width:auto!important;justify-self:end;align-self:start}
  .play .scroll{width:max-content;padding:8px 8px 9px;box-sizing:border-box}
  .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
  /* the painting's width is set by fitTree() from the height its row really has (WebKit won't size it from a percentage height) */
@@ -1773,10 +1781,12 @@ function fitTree(){const pl=document.querySelector("#play .play"),m=document.que
  const vv=window.visualViewport,appH=Math.min(innerHeight,vv?vv.height:innerHeight),cs=getComputedStyle(m),top=document.querySelector(".top").offsetHeight;
  const h=Math.floor(appH-top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));pl.style.height=h+"px";
  const hgt=el=>el&&getComputedStyle(el).display!=="none"?el.offsetHeight:0,gap=parseFloat(getComputedStyle(pl).rowGap)||6;
- const row1=Math.max(hgt($("progress")),hgt($("brushBtn")),hgt($("nextBtn"))),cur=hgt($("current")),wheel=hgt($("wheel")),
+ const row1=Math.max(hgt($("brushBtn")),hgt($("nextBtn"))),cur=hgt($("current")),wheel=hgt($("wheel")),
   shuf=Math.max(hgt($("shuffle")),hgt($("resetC")),Math.max(hgt($("hint")),hgt($("undoC")))-wheel);
- const row=h-row1-cur-wheel-shuf-4*gap;
- const w=Math.max(100,Math.min((row-17-8)*.75,(pl.clientWidth-10)*.58-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px");dbg()}
+ const row=h-row1-cur-wheel-shuf-4*gap,prog=hgt($("progress"));
+ const w=Math.max(100,Math.min((row-prog-6-17-8)*.75,(pl.clientWidth-10)*.58-16,520));pl.style.setProperty("--sheetW",Math.floor(w)+"px");
+ const cl=$("clues"),ch=cl.hidden?0:Math.min(cl.scrollHeight,row),wl=$("wordList"),wh=Math.floor(row-ch-(ch?8:0));
+ pl.style.setProperty("--wlH",wh+"px");wl.classList.toggle("tight",wh<44);dbg()}
 // ?debug in the address shows the sizes the phone layout is working from, plus a red line at the bottom of the window
 const DBG=/[?&]debug\b/.test(location.search);
 function dbg(){if(!DBG)return;let b=$("dbgBox");if(!b){b=document.createElement("div");b.id="dbgBox";b.style.cssText="position:fixed;left:4px;top:4px;z-index:999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";document.body.appendChild(b);
@@ -1784,6 +1794,7 @@ function dbg(){if(!DBG)return;let b=$("dbgBox");if(!b){b=document.createElement(
  const vv=window.visualViewport,m=document.querySelector("main"),pl=document.querySelector("#play .play"),e=$("enter").getBoundingClientRect(),t=document.querySelector(".top");
  b.textContent=`screen ${screen.width}x${screen.height} dpr ${devicePixelRatio}\ninner ${innerWidth}x${innerHeight} docEl ${document.documentElement.clientHeight}\nvv ${vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" top "+Math.round(vv.offsetTop):"-"}\nappH ${getComputedStyle(document.documentElement).getPropertyValue("--appH")} body ${document.body.offsetHeight} top ${t.offsetHeight}\nmain ${m.clientHeight} play ${pl.offsetHeight} rows ${getComputedStyle(pl).gridTemplateRows}\nprog ${$("progress").offsetHeight} cur ${$("current").offsetHeight} wheel ${$("wheel").offsetHeight} shuf ${$("shuffle").offsetHeight} sheetH ${$("sheet").offsetHeight}\nsheetW ${pl.style.getPropertyValue("--sheetW")} enter.bottom ${Math.round(e.bottom)} scrollY ${scrollY}`}
 const fitAll=()=>{fitApp();requestAnimationFrame(fitTree)};
+new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe($("clues"));
 new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe(document.querySelector("main"));
 addEventListener("resize",fitAll);window.visualViewport&&visualViewport.addEventListener("resize",fitAll);addEventListener("orientationchange",()=>setTimeout(fitAll,300));fitApp();
 function renderTools(){if(!G)return;const f=G.found.length;
@@ -1849,7 +1860,7 @@ let lastWord="";
 function renderWords(){
  const box=$("wordList"),f=G.found,keys=G.d.keys,chip=w=>`<span class="chip ${keys.includes(w)?"k":""} ${w===lastWord?"new":""}">${w}</span>`;
  box.innerHTML=`<div class="wl cur">${f.length?f.filter(w=>keys.includes(w)).map(chip).join("")+f.filter(w=>!keys.includes(w)).map(chip).join(""):`<span class="none">Words you make appear here</span>`}</div>`;
- $("wordCount").textContent=f.length?`Your words · ${f.length}`:"";const pn=$("wordPanel");pn.scrollTop=pn.scrollHeight;
+ $("wordCount").textContent=f.length?`Your words · ${f.length}`:"";box.dataset.n=f.length;const pn=$("wordPanel");pn.scrollTop=pn.scrollHeight;box.scrollTop=box.scrollHeight;
 }
 addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||!G||G.demo||e.metaKey||e.ctrlKey||e.altKey)return;
  if(G.coloring){const n=+e.key;if(n>=1&&n<=G.pots.length){G.pot=n-1;renderPots()}return}
