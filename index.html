@@ -333,21 +333,22 @@ body.coloring .sheet{cursor:crosshair}
  .heroScroll{max-width:300px}
 }
 /* phones and small tablets, portrait: the play screen is one fixed, full-height screen that never scrolls.
-   The painting fills the whole left side, top to bottom, zoomed in (PAN glides it to each new growth, and it can be dragged
-   sideways), with the ink bar under it. The right side stacks Finish | Paint, the hidden-word list, your words, the word being
-   made, the wheel, and the Hint / Shuffle icons. Sizes come from fitTree() in pixels (WebKit ignores percentage heights). */
+   Top row: Finish | the hidden-word pills (they open the drawer) | Paint. Then the painting, full width and zoomed in:
+   PAN slides it up and down so the view climbs with the tree, and it can be dragged. Then the ink bar, the word being made
+   (⌫ ✓), and the big wheel with Hint and Shuffle icons in its lower corners. Sizes come from fitTree() in pixels
+   (WebKit ignores percentage heights). The wheel stays big: don't shrink it to make room. */
 @media(max-width:860px){
  html:has(body[data-view=play]){overflow:hidden;overscroll-behavior:none}
  body[data-view=play]{height:var(--appH,100dvh);overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
  body[data-view=play] .top{flex:none;width:100%;box-sizing:border-box;padding:8px 12px}
  body[data-view=play] .logo{font-size:20px;gap:7px}
  body[data-view=play] .pill{min-height:34px;padding:0 10px;font-size:14px}
- body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+ body[data-view=play] main{flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
  #play.on{height:100%}
- .play{height:100%;display:grid;grid-template-columns:var(--leftW,58%) minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;
-  grid-template-areas:"scroll next paint" "scroll clues clues" "scroll words words" "scroll cur cur" "scroll wheel wheel" "prog hint shuf";
-  grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
- .play:not(.hasBrush) #brushBtn{display:none}
+ .play{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;position:relative;
+  grid-template-areas:"next pills paint" "scroll scroll scroll" "prog prog prog" "cur cur cur" "hint wheel shuf";
+  grid-template-rows:auto minmax(0,1fr) auto auto auto}
+ .play:not(.hasBrush) #brushBtn{visibility:hidden}
  .play.hasBrush #brushBtn{background:var(--red);border-color:var(--red2);color:#fbefe0}
  .play.hasBrush #brushBtn::after{background:var(--ink)}
  .play .progress{display:block}
@@ -355,28 +356,41 @@ body.coloring .sheet{cursor:crosshair}
  .play .wordCtl{display:contents!important}
  body.coloring .play .wordCtl{display:none!important}
  body.coloring .play .colorCtl{display:contents}
+ body.coloring .play .keyPills{visibility:hidden}
  .play .poem,.play .wordsHead,#helpLine,#enter{display:none!important}
- /* your words: under the hidden-word list, scrolling in whatever height is left (hidden when there's too little) */
- .play .wordPanel .wordList{grid-area:words;align-self:stretch;width:100%;height:var(--wlH,120px);box-sizing:border-box;
-  margin:0;padding:6px 7px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:4px;background:#fffaf0}
- .play .wordPanel .wordList.tight{display:none}
- .play .wordPanel .wordList::before{content:"Your words · " attr(data-n);display:block;font:700 11px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-bottom:4px}
+ /* the drawer pills: one per hidden word showing (gold once found), then your words */
+ .play .keyPills{grid-area:pills;display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap;min-width:0}
+ .keyPills .kp{display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:0;background:var(--red);color:#fbefe0;
+  font:700 14px/1 "Zen Kaku Gothic New",sans-serif;box-shadow:0 1px 3px #0003;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .keyPills .kp.got{background:#b88a2a}
+ .keyPills .kp.on{box-shadow:0 0 0 2px #fbf6ea,0 0 0 4px var(--ink)}
+ .keyPills .kp.flash{animation:clueFlash 1.4s ease-out}
+ .keyPills .kw{background:#fffaf0;color:var(--ink2);border:1px solid var(--line);box-shadow:none;font-size:12px;padding:0 9px;white-space:nowrap}
+ .keyPills .kw.on{box-shadow:0 0 0 2px var(--ink)}
+ /* the drawer: the hidden-word list or your words, as a card over the top of the painting */
+ .play .clues,.play .wordPanel .wordList{grid-area:scroll;align-self:start;justify-self:stretch;z-index:9;margin:8px 8px 0;max-height:calc(var(--viewH,300px) * .72);
+  overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;background:#fbf6eaf7;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #2a201540}
+ .play .clues{display:none!important;gap:6px;align-content:start}
+ .play.drawer-keys .clues:not([hidden]){display:grid!important}
+ .play .wordPanel .wordList{display:none}
+ .play.drawer-words .wordPanel .wordList{display:block}
+ .play .wordPanel .wordList::before{content:"Your words · " attr(data-n);display:block;font:700 11px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-bottom:6px}
  .play .wordPanel .wordList[data-n="0"]::before{content:"Your words"}
  .play .wordList .wl{gap:4px;padding:0}
- .play .wordList .chip{font-size:12px;padding:1px 7px}
- /* the hidden words in play, listed big enough to read; numbers match the pins on the tree */
- .play .clues{grid-area:clues;align-self:start;width:100%;max-height:var(--clH,none);overflow-y:auto;overscroll-behavior:contain;
-  margin:0;padding:0;background:none;border:0;border-radius:0;display:grid;gap:6px;align-content:start}
- .play .clues[hidden]{display:none}
- .play .clues p{margin:0;padding:5px 6px 6px;font:500 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fffaf0;border:1px solid #c8361d55;border-left:3px solid var(--red);border-radius:4px;animation:none}
- .play .clues p b{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 4px 0 0;vertical-align:middle;border-radius:50%;background:var(--red);color:#fbefe0;font-size:11px}
+ .play .wordList .chip{font-size:13px;padding:1px 8px}
+ .play .clues p{margin:0;padding:6px 7px 7px;font:500 13px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fffaf0;border:1px solid #c8361d55;border-left:3px solid var(--red);border-radius:4px;animation:none}
+ .play .clues p b{display:inline-grid;place-items:center;width:20px;height:20px;margin:0 6px 0 0;vertical-align:middle;border-radius:50%;background:var(--red);color:#fbefe0;font-size:12px}
  .play .clues .cw{display:inline-flex;flex-wrap:wrap;gap:2px;vertical-align:middle}
- .play .clues .cw i{width:15px;height:17px;display:grid;place-items:center;font:400 12px/1 "Yuji Boku",serif;font-style:normal;text-transform:uppercase;color:var(--ink);background:#fbf6ea;border:1.5px dashed var(--red);border-radius:2px}
+ .play .clues .cw i{width:19px;height:21px;display:grid;place-items:center;font:400 14px/1 "Yuji Boku",serif;font-style:normal;text-transform:uppercase;color:var(--ink);background:#fbf6ea;border:1.5px dashed var(--red);border-radius:2px}
  .play .clues p.got{border-left-color:var(--mute);background:#f6efe1}
- .play .clues p.got b{background:var(--mute)}
+ .play .clues p.got b{background:#b88a2a}
  .play .clues p.got .cw i{border-style:solid;border-color:#c8361d88}
  .play .clues .cd{display:block;margin-top:4px}
- /* on the tree, each hidden word is just its number; the letters live in the list */
+ .play .clues p.got .cd{display:none}
+ .play .clues p[data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .play .clues p.flash{animation:clueFlash 1.4s ease-out}
+ @keyframes clueFlash{0%,20%{background:#fde7a6;box-shadow:0 0 0 3px #f7c94a,0 0 16px #f7c94a}100%{box-shadow:none}}
+ /* on the tree, each hidden word is just its number; the letters live in the drawer */
  .play .kbox{gap:0}
  .play .kbox i{display:none}
  .play .kbox .num{position:static;width:28px;height:28px;font:700 15px/28px "Zen Kaku Gothic New",sans-serif;box-shadow:0 0 0 2px #fbf6ea,0 2px 6px #0005}
@@ -384,62 +398,56 @@ body.coloring .sheet{cursor:crosshair}
  .play .kbox .num{opacity:0;transition:none}
  .play .kbox.pinOn .num{animation:pinShow 3.6s linear var(--pd,0ms) both}
  @keyframes pinShow{0%{opacity:0;transform:scale(.6)}7%{opacity:1;transform:scale(1.12)}13%{transform:none}70%{opacity:1}100%{opacity:0}}
- .play .clues p[data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent}
- .play .clues p[data-k]:active{transform:scale(.98)}
- .play .clues p.flash{animation:clueFlash 1.4s ease-out}
- @keyframes clueFlash{0%,20%{background:#fde7a6;box-shadow:0 0 0 3px #f7c94a,0 0 16px #f7c94a}100%{background:#f6efe1;box-shadow:none}}
- .play .clues p.got .cd{display:none}
- /* top right: Finish and Paint, once earned (Done takes the whole row while painting) */
- .play .controls .btn{min-height:38px;padding:0 4px;font-size:13px;width:100%}
- #brushBtn{grid-area:paint}
- #nextBtn{grid-area:next;width:100%;min-height:38px;padding:0 4px;font-size:13px}
+ /* top row: Finish on the left, Paint on the right (Done takes the row while painting) */
+ .play .controls .btn{min-height:36px;padding:0 4px;font-size:13px;width:100%}
+ #brushBtn{grid-area:paint;max-width:96px;justify-self:end;font-size:0!important}
+ #brushBtn span{font-size:17px}
+ .play .wordCtl #brushBtn,.play .wordCtl #shuffle{grid-column:3!important}.play .wordCtl #hint{grid-column:1!important}
+ #nextBtn{grid-area:next;width:100%;max-width:110px;min-height:36px;padding:0 4px;font-size:13px;justify-self:start}
  #nextBtn .lg,#doneC .lg{display:none}
- .play:not(.hasBrush) #nextBtn{grid-column:2/4}
- .play:not(.hasNext) #brushBtn{grid-column:2/4}
- /* the ink bar sits under the painting, as wide as it */
- .play .progress{grid-area:prog;align-self:center;width:100%;min-width:0}
+ /* the ink bar, full width under the painting */
+ .play .progress{grid-area:prog;width:100%;min-width:0}
  .play .barRow{font-size:11px;margin-bottom:2px;gap:6px}
  #barLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- /* the painting: a window as tall as the column, the sheet inside it zoomed to that height and slid sideways by PAN */
+ /* the painting: a full-width window; the sheet inside is zoomed to that width and slid up and down by PAN */
  .play .scrollHolder{grid-area:scroll;align-self:stretch;min-height:0;width:auto!important}
- .play .scroll{width:max-content;padding:8px 8px 9px;box-sizing:border-box}
+ .play .scroll{width:100%;padding:8px 8px 9px;box-sizing:border-box}
  .play .scroll::before,.play .scroll::after{height:10px;left:-6px;right:-6px}
- .play .sheetView{display:block;position:relative;width:var(--viewW,200px);height:var(--sheetH,267px);overflow:hidden;touch-action:none;box-shadow:0 0 0 2px #c9b48a;cursor:grab}
- .play .sheetView .sheet{width:var(--sheetW,200px);height:auto;box-shadow:none;transform:translateX(var(--panX,0px));transition:transform .7s ease;will-change:transform}
+ .play .sheetView{display:block;position:relative;width:100%;height:var(--viewH,300px);overflow:hidden;touch-action:none;box-shadow:0 0 0 2px #c9b48a;cursor:grab}
+ .play .sheetView .sheet{width:var(--sheetW,300px);height:auto;box-shadow:none;transform:translateY(var(--panY,0px));transition:transform .7s ease;will-change:transform}
  .play .sheetView.dragging{cursor:grabbing}
  .play .sheetView.dragging .sheet,.play .sheetView.still .sheet{transition:none}
  body.coloring .play .sheetView{cursor:crosshair}
- .play .sheetView::before,.play .sheetView::after{content:"";position:absolute;top:0;bottom:0;width:18px;z-index:7;pointer-events:none;opacity:0;transition:opacity .4s}
- .play .sheetView::before{left:0;background:linear-gradient(90deg,#2a201530,#2a201500)}
- .play .sheetView::after{right:0;background:linear-gradient(270deg,#2a201530,#2a201500)}
- .play .sheetView.moreL::before,.play .sheetView.moreR::after{opacity:1}
+ .play .sheetView::before,.play .sheetView::after{content:"";position:absolute;left:0;right:0;height:18px;z-index:7;pointer-events:none;opacity:0;transition:opacity .4s}
+ .play .sheetView::before{top:0;background:linear-gradient(180deg,#2a201530,#2a201500)}
+ .play .sheetView::after{bottom:0;background:linear-gradient(0deg,#2a201530,#2a201500)}
+ .play .sheetView.moreT::before,.play .sheetView.moreB::after{opacity:1}
  .kdef{max-width:78cqw}
  /* messages float over the foot of the painting instead of taking a row */
- .play .toast{grid-area:scroll;align-self:end;justify-self:center;z-index:8;height:auto;max-width:92%;margin-bottom:16px;padding:5px 12px;border-radius:14px;
+ .play .toast{grid-area:scroll;align-self:end;justify-self:center;z-index:8;height:auto;max-width:92%;margin-bottom:16px;padding:5px 12px;border-radius:999px;
   background:#fffaf0ee;box-shadow:0 2px 10px #2a201522;font-size:13px;line-height:1.3;pointer-events:none}
  .play .toast:empty{display:none}
- .play .current{grid-area:cur;min-height:28px;font-size:19px;line-height:28px;text-align:center;white-space:nowrap;overflow:hidden}
- .play .current.paint{font-size:13px;white-space:normal;line-height:1.25}
+ .play .current{grid-area:cur;min-height:30px;font-size:20px;line-height:30px;text-align:center;white-space:nowrap}
+ .play .current.paint{font-size:15px}
  .play .current .okKey{display:inline-grid}
- .play .current .delKey,.play .current .okKey{width:32px;height:28px;margin-left:.2em;font-size:17px}
+ .play .current .delKey,.play .current .okKey{width:40px;height:30px;margin-left:.35em;font-size:19px}
  .play .current .okKey{color:#fbefe0;background:var(--red);box-shadow:none;font-weight:700}
- .play .current .dir{font-size:.8em}
- /* the wheel fills the right column; Hint and Shuffle are small icons under it */
- .play .wheel{grid-area:wheel;width:var(--wheelW,160px);justify-self:center}
- .play .tile{font-size:calc(var(--wheelW,160px) * .11)}
- .play .banner{font-size:22px}
- .play .controls #hint,.play .controls #shuffle{width:46px;min-height:36px;padding:0;justify-self:center}
- #hint,#undoC{grid-area:hint}
- #shuffle,#resetC{grid-area:shuf}
- .play .controls #undoC,.play .controls #resetC{min-height:36px;justify-self:stretch}
- #undoC .lbl{display:inline}#resetC .lbl{display:none}#resetC::after{content:"Reset"}
- #undoC .ico,#resetC .ico{display:inline}
- #doneC{grid-area:next;grid-column:2/4;white-space:normal;line-height:1.15}
+ /* the wheel, big and centred, with Hint and Shuffle icons in its lower corners */
+ .play .wheel{grid-area:wheel;width:clamp(170px,min(56vw,calc(var(--appH,100dvh) * .31)),270px);justify-self:center}
+ .play .tile{font-size:clamp(18px,5.6vw,27px)}
+ .play .banner{font-size:26px}
+ .play .controls #hint,.play .controls #shuffle{width:48px;min-height:42px;padding:0}
+ #hint,#undoC{grid-area:hint;align-self:end;justify-self:start}
+ #shuffle,#resetC{grid-area:shuf;align-self:end;justify-self:end}
+ .play .controls #undoC,.play .controls #resetC{min-height:40px;width:auto;padding:0 12px}
+ #undoC .ico,#resetC .ico{display:inline}#resetC .lbl{display:none}#resetC::after{content:"Reset"}
+ #doneC{grid-area:next;grid-column:1/4;white-space:normal;line-height:1.15}
  body.demo .speed,body.demo .logo{display:none}
  body.demo .demoBar{flex-wrap:nowrap;padding:4px 4px 4px 10px;gap:6px}
  body.demo .demoBar .msg{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.demo .demoBar .btn{min-height:32px;padding:0 8px;font-size:13px;white-space:nowrap}
 }
+.keyPills{display:none}
 /* phones held sideways: the game is played upright */
 .turnPhone{display:none}
 @media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
@@ -606,6 +614,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
 <section class="view" id="play">
   <div class="turnPhone" role="note"><i aria-hidden="true">📱</i><b>Turn your phone upright</b><span>Hidden Haiku is played in portrait.</span></div>
   <div class="play">
+    <div class="keyPills" id="keyPills" aria-label="Hidden words"></div>
     <div class="card poemCard">
       <div class="wordPanel" id="wordPanel">
         <div class="poem" id="poem" aria-label="Hidden haiku"></div>
@@ -1344,17 +1353,23 @@ const inProgress=(i=pickDay)=>G&&!G.demo&&!G.over&&G.day===i&&(!G.tut||TUT.on); 
 // growing (stage 0 roots, 1 branches, 2 crown); brush: paint visits banked; rec: the flowers recoloured, as
 // [words found so far, position in the painting log, paint] (for share links)
 function freshState(i){const d=DAYS[i];return{day:i,d,demo:false,stage:0,growth:0,over:false,found:[],dirs:[],hints:{},anch:{},seen:[],seenAt:{},gw:newGrower(d),fresh:null,hung:false,blooms:[],coloring:false,brush:0,visits:0,hintsUsed:0,defsUsed:0,rand:rng(d.seed^0x51ed),rec:[],colorUndo:[],ms:0,t:0}}
-// phones: the painting is zoomed to the full height of its column and slid sideways. PAN.x is the target offset (px),
-// PAN.cx the sheet x (0..W) at the centre of the window, kept across resizes
-const PAN={x:0,cx:W/2,
+// phones: the painting is zoomed to the full width of the screen and slid up and down so the view climbs with the tree.
+// PAN.y is the target offset (px), PAN.cy the sheet y (0..H) at the middle of the window, kept across resizes
+const PAN={y:0,cy:H*.72,
  on(){return matchMedia("(max-width:860px)").matches&&document.body.dataset.view==="play"},
- dims(){return[$("sheetView").clientWidth,$("sheet").offsetWidth]},
- set(x,still){const v=$("sheetView"),[vw,sw]=this.dims(),lo=Math.min(0,vw-sw);x=Math.max(lo,Math.min(0,x));this.x=x;if(sw)this.cx=(vw/2-x)/sw*W;
+ dims(){return[$("sheetView").clientHeight,$("sheet").offsetHeight]},
+ set(y,still){const v=$("sheetView"),[vh,sh]=this.dims(),lo=Math.min(0,vh-sh);y=Math.max(lo,Math.min(0,y));this.y=y;if(sh)this.cy=(vh/2-y)/sh*H;
   if(still){v.classList.add("still");requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove("still")))}
-  v.style.setProperty("--panX",x+"px");v.classList.toggle("moreL",x<-1);v.classList.toggle("moreR",x>lo+1)},
- to(sx,still){if(!this.on())return;const[vw,sw]=this.dims();this.set(vw/2-sx/W*sw,still)},
- fit(){if(this.on())this.to(this.cx,true);else{const v=$("sheetView");v.style.removeProperty("--panX");v.classList.remove("moreL","moreR")}},
- reset(){this.cx=W/2;this.fit()}};
+  v.style.setProperty("--panY",y+"px");v.classList.toggle("moreT",y<-1);v.classList.toggle("moreB",y>lo+1)},
+ to(sy,still){if(!this.on())return;const[vh,sh]=this.dims();this.set(vh/2-sy/H*sh,still)},
+ fit(){if(this.on())this.to(this.cy,true);else{const v=$("sheetView");v.style.removeProperty("--panY");v.classList.remove("moreT","moreB")}},
+ reset(){this.cy=H*.72;this.fit()}};
+// phones: the hidden words and your words live in a drawer, opened from the pills in the top row
+const drawer=(which,k)=>{const pl=document.querySelector("#play .play");pl.classList.toggle("drawer-keys",which==="keys");pl.classList.toggle("drawer-words",which==="words");
+ $("keyPills").querySelectorAll(".kp").forEach(b=>b.classList.toggle("on",which==="keys"?b.dataset.k===k:which==="words"&&b.classList.contains("kw")));
+ if(which==="keys"&&k){const p=$("clues").querySelector(`p[data-k="${k}"]`);if(p){p.scrollIntoView({block:"nearest"});p.classList.remove("flash");void p.offsetWidth;p.classList.add("flash")}}
+ if(which==="words"){const wl=$("wordList");wl.scrollTop=wl.scrollHeight}};
+const drawerOpen=()=>{const pl=document.querySelector("#play .play");return pl.classList.contains("drawer-keys")?"keys":pl.classList.contains("drawer-words")?"words":""};
 function newGame(i,isDemo,tut){demo=null;
  G={...freshState(i),demo:!!isDemo,tut:!!tut};document.body.classList.remove("coloring");
  $("scrollHolder").parentNode!==$("playScrollCol")&&$("playScrollCol").prepend($("scrollHolder"));
@@ -1400,7 +1415,7 @@ function scoreRows(){const d=G.d,ord=G.found.filter(w=>!d.keys.includes(w)),n=ke
  return rows}
 const scoreTotal=rows=>rows.reduce((a,r)=>a+r[2],0);
 const fmt=n=>n.toLocaleString("en-US");
-function startGame(fresh){WX.kick();PAN.reset();sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
+function startGame(fresh){WX.kick();PAN.reset();drawer("");sel=[];G.order=[...G.d.letters];renderWheel(fresh);renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();$("toast").textContent="";
  if(fresh)introOut();
  if(fresh&&!G.demo&&bank())setTimeout(()=>{if(G&&!G.found.length)toast(`You have ${bank()} Hint${bank()>1?"s":""} saved from sharing`)},900)}
 function bannerOut(t){const b=$("banner");b.innerHTML=t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
@@ -1433,12 +1448,21 @@ function renderBoxes(){
    (hasDef?`<span class="kdef ${bxx<W*.3?"l":bxx>W*.7?"r":""} ${y>H*.78?"up":""}">${clue}</span>`:"")+`</div>`});
  $("boxes").innerHTML=h;G.fresh=null;fitDefs();
  const cs=$("clues");if(cs.innerHTML!==cl)cs.innerHTML=cl;cs.hidden=!cl;
+ const open=drawerOpen(),sel_=$("keyPills").querySelector(".kp.on:not(.kw)"),pk=G.d.keys.map((k,ki)=>shown.includes(k)?`<button class="kp ${keyFound(k)?"got":""} ${open==="keys"&&sel_&&sel_.dataset.k===k?"on":""}" data-k="${k}" aria-label="Hidden word ${ki+1}${keyFound(k)?", found":""}">${ki+1}</button>`:"").join("")+
+  `<button class="kp kw ${open==="words"?"on":""}" data-w="1" aria-label="Your words">Words · ${G.found.length}</button>`;
+ if($("keyPills").innerHTML!==pk)$("keyPills").innerHTML=pk;
 }
 // a clue must never cover a letter box: try the other side, then other alignments, and keep the first that is clear
 // tapping a hidden word in the phone list shows its number on the tree for a moment
 $("clues").addEventListener("click",e=>{const p=e.target.closest("p[data-k]");if(!p||!G||G.over)return;
- {const b=$("boxes").querySelector(`[data-k="${p.dataset.k}"]`);b&&PAN.to(parseFloat(b.style.left)/100*W)}pinShow(p.dataset.k);renderBoxes();
+ {const b=$("boxes").querySelector(`[data-k="${p.dataset.k}"]`);b&&PAN.to(parseFloat(b.style.top)/100*H)}pinShow(p.dataset.k);renderBoxes();
  const n=$("boxes").querySelector(`[data-k="${p.dataset.k}"] .num`);if(n){const r=n.getBoundingClientRect();FX.ring(r.left+r.width/2,r.top+r.height/2,40,"#c8361d",2,.6)}});
+$("keyPills").addEventListener("click",e=>{const b=e.target.closest(".kp");if(!b||!G||G.over||G.coloring)return;
+ if(b.dataset.w){drawer(drawerOpen()==="words"?"":"words");return}
+ const k=b.dataset.k;if(drawerOpen()==="keys"&&b.classList.contains("on")){drawer("");return}
+ drawer("keys",k);const bx=$("boxes").querySelector(`[data-k="${k}"]`);bx&&PAN.to(parseFloat(bx.style.top)/100*H);pinShow(k);renderBoxes();
+ setTimeout(()=>{const n=$("boxes").querySelector(`[data-k="${k}"] .num`);if(n){const r=n.getBoundingClientRect();FX.ring(r.left+r.width/2,r.top+r.height/2,40,"#c8361d",2,.6)}},reduced.matches?0:720)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.dataset.view==="play"&&drawerOpen())drawer("")});
 $("clues").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("p[data-k]")){e.preventDefault();e.target.click()}});
 function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("sheet").getBoundingClientRect(),placed=[];
  for(const b of all){const d=b.querySelector(".kdef");if(!d)continue;d.style.animation="none";
@@ -1666,13 +1690,13 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
  document.addEventListener("visibilitychange",kick);
  return{kick}})();
 const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
-const sheetPt=(x,y)=>{if(PAN.on()){const v=$("sheetView").getBoundingClientRect(),s=$("sheet");return[v.left+PAN.x+x/W*s.offsetWidth,v.top+y/H*s.offsetHeight]}
+const sheetPt=(x,y)=>{if(PAN.on()){const v=$("sheetView").getBoundingClientRect(),s=$("sheet");return[v.left+x/W*s.offsetWidth,v.top+PAN.y+y/H*s.offsetHeight]}
  const r=$("sheet").getBoundingClientRect();return[r.left+x/W*r.width,r.top+y/H*r.height]};
 // the found word lifts off the word line, arcs to the tree and fades into it, then petals
 function celebrate(w,key,target){
- const li=key&&matchMedia("(max-width:860px)").matches?$("clues").querySelector(`p[data-k="${w}"]`):null,
+ const li=key&&matchMedia("(max-width:860px)").matches?$("keyPills").querySelector(`.kp[data-k="${w}"]`):null,
   dest=()=>{if(li&&li.isConnected){const q=li.getBoundingClientRect();return[q.left+q.width/2,q.top+q.height/2]}return target()},
-  flash=()=>{const q=$("clues").querySelector(`p[data-k="${w}"]`);if(!q)return;q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash");const r=q.getBoundingClientRect();FX.sparkle(r.left+r.width/2,r.top+r.height/2,10)};
+  flash=()=>{const q=matchMedia("(max-width:860px)").matches?$("keyPills").querySelector(`.kp[data-k="${w}"]`):$("clues").querySelector(`p[data-k="${w}"]`);if(!q)return;q.classList.remove("flash");void q.offsetWidth;q.classList.add("flash");const r=q.getBoundingClientRect();FX.sparkle(r.left+r.width/2,r.top+r.height/2,10)};
  const cols=PETALS[G.d.species]||PETALS.plum,land=()=>{if(li){flash();pinShow(w);renderBoxes()}const [x,y]=target();
   if(key){FX.burst(x,y,46,1.6,cols);FX.sparkle(x,y,22);FX.ring(x,y,90,"#c8361d",4,.8);FX.ring(x,y,140,"#f7c94a",3,1.1);
    FX.shower($("sheet").getBoundingClientRect(),40,cols);const b=$("boxes").querySelector(`[data-k="${w}"]`);b&&(b.classList.remove("glow"),void b.offsetWidth,b.classList.add("glow"));
@@ -1738,7 +1762,7 @@ function submit(bot){
  toast(msg.join(" · "));
  if(canFinish()&&!before.fin){const g=G,all=d.keys.every(keyFound);setTimeout(()=>{if(G===g&&!G.over&&!G.coloring)toast(all?"Every hidden word is found! Press Finish to unveil the haiku.":"The tree has grown its crown. Keep hunting, or press Finish.")},(ki>=0?1800:700)/(G.demo?demoSpeed:1))}
  // a hidden word lands where its big blooms open; an ordinary word where the tree grows or flowers
- PAN.to(landAt[0]);celebrate(w,ki>=0,()=>sheetPt(...landAt));
+ PAN.to(landAt[1]);celebrate(w,ki>=0,()=>sheetPt(...landAt));
  sel=[];drawSel();renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();
  clearer.forEach(k=>{const el=$("boxes").querySelector(`[data-k="${k}"]`);el&&el.classList.add("ping")});
 }
@@ -1806,30 +1830,23 @@ const fitApp=()=>{const vv=window.visualViewport,h=Math.round(Math.min(innerHeig
 // iPhone browsers (all WebKit) don't size the painting from percentage heights, so it's done here in pixels
 const phoneMQ=matchMedia("(max-width:860px)");
 function fitTree(){const pl=document.querySelector("#play .play"),m=document.querySelector("main");if(!pl||!m)return;
- if(!phoneMQ.matches||document.body.dataset.view!=="play"){pl.style.height="";["--sheetW","--sheetH","--viewW","--leftW","--wheelW","--wlH","--clH"].forEach(v=>pl.style.removeProperty(v));PAN.fit();return}
+ if(!phoneMQ.matches||document.body.dataset.view!=="play"){pl.style.height="";["--sheetW","--viewH"].forEach(v=>pl.style.removeProperty(v));PAN.fit();return}
  // plain arithmetic from measured parts, so it doesn't depend on how the browser reports grid tracks
  const vv=window.visualViewport,appH=Math.min(innerHeight,vv?vv.height:innerHeight),cs=getComputedStyle(m),top=document.querySelector(".top").offsetHeight;
  const h=Math.floor(appH-top-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));pl.style.height=h+"px";
- const hgt=el=>el&&getComputedStyle(el).display!=="none"?el.offsetHeight:0,ps=getComputedStyle(pl),gap=parseFloat(ps.rowGap)||6,cg=parseFloat(ps.columnGap)||8;
- // columns: the right side is just wide enough for a comfortable wheel; the painting gets the rest
- const W0=pl.clientWidth,rightW=Math.round(Math.max(150,Math.min((W0-cg)*.42,210))),leftW=W0-cg*2-rightW;
- pl.style.setProperty("--leftW",leftW+"px");
- const wheelW=Math.floor(Math.min(rightW,220,h*.34));pl.style.setProperty("--wheelW",wheelW+"px");
- // left: the painting window runs from the top to the ink bar; the sheet is zoomed to that height (3:4)
- const prog=Math.max(hgt($("progress")),hgt($("hint")),hgt($("undoC"))),sheetH=Math.max(120,Math.floor(h-prog-gap-17));
- pl.style.setProperty("--sheetH",sheetH+"px");pl.style.setProperty("--sheetW",Math.floor(sheetH*.75)+"px");pl.style.setProperty("--viewW",Math.max(80,leftW-16)+"px");
- // right: Finish/Paint, the hidden-word list, your words (whatever is left), the word being made, the wheel, the icons
- const row1=Math.max(hgt($("brushBtn")),hgt($("nextBtn")),hgt($("doneC"))),cur=hgt($("current"));
- const rest=h-row1-cur-wheelW-prog-5*gap;
- const cl=$("clues"),ch=cl.hidden?0:Math.min(cl.scrollHeight,rest);pl.style.setProperty("--clH",Math.max(0,rest)+"px");
- const wh=Math.floor(rest-ch-(ch?gap:0));pl.style.setProperty("--wlH",Math.max(0,wh)+"px");$("wordList").classList.toggle("tight",wh<44);
+ const hgt=el=>el&&getComputedStyle(el).display!=="none"?el.offsetHeight:0,gap=parseFloat(getComputedStyle(pl).rowGap)||6;
+ // the top row, the ink bar, the word being made and the wheel keep their size; the painting window gets the rest
+ const row1=Math.max(hgt($("brushBtn")),hgt($("nextBtn")),hgt($("doneC")),hgt($("keyPills"))),prog=hgt($("progress")),cur=hgt($("current")),
+  wheel=Math.max(hgt($("wheel")),hgt($("hint")),hgt($("undoC")));
+ const viewH=Math.max(100,Math.floor(h-row1-prog-cur-wheel-4*gap-17));pl.style.setProperty("--viewH",viewH+"px");
+ pl.style.setProperty("--sheetW",Math.floor(pl.clientWidth-16)+"px");
  PAN.fit();dbg()}
 // ?debug in the address shows the sizes the phone layout is working from, plus a red line at the bottom of the window
 const DBG=/[?&]debug\b/.test(location.search);
 function dbg(){if(!DBG)return;let b=$("dbgBox");if(!b){b=document.createElement("div");b.id="dbgBox";b.style.cssText="position:fixed;left:4px;top:4px;z-index:999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre";document.body.appendChild(b);
   const ln=document.createElement("div");ln.style.cssText="position:fixed;left:0;right:0;bottom:0;height:3px;background:red;z-index:999;pointer-events:none";document.body.appendChild(ln)}
  const vv=window.visualViewport,m=document.querySelector("main"),pl=document.querySelector("#play .play"),e=$("shuffle").getBoundingClientRect(),t=document.querySelector(".top"),pv=k=>pl.style.getPropertyValue(k);
- b.textContent=`screen ${screen.width}x${screen.height} dpr ${devicePixelRatio}\ninner ${innerWidth}x${innerHeight} docEl ${document.documentElement.clientHeight}\nvv ${vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" top "+Math.round(vv.offsetTop):"-"}\nappH ${getComputedStyle(document.documentElement).getPropertyValue("--appH")} body ${document.body.offsetHeight} top ${t.offsetHeight}\nmain ${m.clientHeight} play ${pl.offsetHeight} rows ${getComputedStyle(pl).gridTemplateRows}\nprog ${$("progress").offsetHeight} cur ${$("current").offsetHeight} wheel ${$("wheel").offsetHeight} shuf ${$("shuffle").offsetHeight} sheetH ${$("sheet").offsetHeight}\nleftW ${pv("--leftW")} viewW ${pv("--viewW")} sheetW ${pv("--sheetW")} sheetH ${pv("--sheetH")} wheelW ${pv("--wheelW")}\nwlH ${pv("--wlH")} panX ${Math.round(PAN.x)} icons.bottom ${Math.round(e.bottom)} scrollY ${scrollY}`}
+ b.textContent=`screen ${screen.width}x${screen.height} dpr ${devicePixelRatio}\ninner ${innerWidth}x${innerHeight} docEl ${document.documentElement.clientHeight}\nvv ${vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" top "+Math.round(vv.offsetTop):"-"}\nappH ${getComputedStyle(document.documentElement).getPropertyValue("--appH")} body ${document.body.offsetHeight} top ${t.offsetHeight}\nmain ${m.clientHeight} play ${pl.offsetHeight} rows ${getComputedStyle(pl).gridTemplateRows}\nprog ${$("progress").offsetHeight} cur ${$("current").offsetHeight} wheel ${$("wheel").offsetHeight} shuf ${$("shuffle").offsetHeight} sheetH ${$("sheet").offsetHeight}\nviewH ${pv("--viewH")} sheetW ${pv("--sheetW")} sheetH ${$("sheet").offsetHeight} wheel ${$("wheel").offsetWidth} panY ${Math.round(PAN.y)} icons.bottom ${Math.round(e.bottom)} scrollY ${scrollY}`}
 const fitAll=()=>{fitApp();requestAnimationFrame(fitTree)};
 new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe($("clues"));
 new ResizeObserver(()=>requestAnimationFrame(fitTree)).observe(document.querySelector("main"));
@@ -1870,16 +1887,17 @@ $("undoC").onclick=human(()=>undoColor(false));
 $("resetC").onclick=human(()=>undoColor(true));
 // phones: drag the painting sideways to look around; a tap without a drag paints while colouring
 {let d=null;const v=$("sheetView");
- v.addEventListener("pointerdown",e=>{if(!PAN.on()||!G)return;d={id:e.pointerId,x0:e.clientX,px:PAN.x,moved:false}});
- v.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0;if(!d.moved&&Math.abs(dx)<6)return;
-  if(!d.moved){d.moved=true;v.classList.add("dragging");try{v.setPointerCapture(d.id)}catch(_){}}PAN.set(d.px+dx)});
+ v.addEventListener("pointerdown",e=>{if(!PAN.on()||!G)return;d={id:e.pointerId,y0:e.clientY,py:PAN.y,moved:false}});
+ v.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y0;if(!d.moved&&Math.abs(dy)<6)return;
+  if(!d.moved){d.moved=true;v.classList.add("dragging");try{v.setPointerCapture(d.id)}catch(_){}}PAN.set(d.py+dy)});
  const end=e=>{if(!d||e.pointerId!==d.id)return;const t=d;d=null;v.classList.remove("dragging");
-  if(!t.moved&&e.type==="pointerup"&&G&&!G.demo&&G.coloring&&$("play").classList.contains("on"))paintAt(e.clientX,e.clientY)};
+  if(!t.moved&&e.type==="pointerup"&&drawerOpen())drawer("");
+  else if(!t.moved&&e.type==="pointerup"&&G&&!G.demo&&G.coloring&&$("play").classList.contains("on"))paintAt(e.clientX,e.clientY)};
  v.addEventListener("pointerup",end);v.addEventListener("pointercancel",end)}
 $("sheet").addEventListener("pointerdown",e=>{if(!PAN.on()&&G&&!G.demo&&G.coloring&&$("play").classList.contains("on"))paintAt(e.clientX,e.clientY)});
 
 const Wh=$("wheel"),tileAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.classList.contains("tile")?+e.dataset.i:null};
-Wh.addEventListener("pointerdown",e=>{if(!G||G.demo)return;const i=tileAt(e.clientX,e.clientY);if(i===null)return;e.preventDefault();
+Wh.addEventListener("pointerdown",e=>{if(!G||G.demo)return;if(drawerOpen())drawer("");const i=tileAt(e.clientX,e.clientY);if(i===null)return;e.preventDefault();
  if(G.coloring){G.pot=i;renderPots();return}drag=true;gestureAdds=0;
  if(sel.includes(i)){if(sel[sel.length-1]===i){sel.pop();drag=false}}else{sel.push(i);gestureAdds++}drawSel()});
 Wh.addEventListener("pointermove",e=>{if(!drag)return;const i=tileAt(e.clientX,e.clientY);if(i===null)return;
@@ -1956,7 +1974,7 @@ async function runDemo(){
   if(st.key&&!painted&&G.brush>0){painted=true;say("picking up the paint brush");await wait(600);if(!alive())return;startPaint();await wait(1500);
    for(let j=0;j<3;j++){if(!alive())return;G.pot=(R2()*G.pots.length)|0;renderPots();say(`colouring a flower ${G.pots[G.pot].n.toLowerCase()}`);await wait(700);
     const fl=painter.log.filter(o=>COLORABLE[o.k]&&o.t>0&&!o.bud&&(o.s||30)>=12);const o=fl[(R2()*fl.length)|0];
-    if(o){const c=opCenter(o);if(PAN.on()){PAN.to(c[0]);await wait(750);if(!alive())return}const [cx,cy]=sheetPt(...c);paintAt(cx,cy)}await wait(900)}
+    if(o){const c=opCenter(o);if(PAN.on()){PAN.to(c[1]);await wait(750);if(!alive())return}const [cx,cy]=sheetPt(...c);paintAt(cx,cy)}await wait(900)}
    if(!alive())return;say("done colouring");await wait(600);doneColoring();await wait(900)}}
  if(!alive())return;await wait(700);say("pressing Finish");await wait(600);if(!alive())return;finish();await wait(1500);
  say("the haiku is unveiled");
@@ -2389,9 +2407,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
    todo:()=>g.short?`Words need at least 3 letters.`:"",done:()=>g.found.length>=1},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],h:()=>early()?HID[0]:"That’s a great word!",t:()=>early()?HID[1]:`Every word paints a stroke on your tree, in the direction you dragged.`,todo:()=>`Make another word.`,done:()=>g.found.length>=2},
-  {view:"play",at:()=>phoneMQ.matches?["#clues"]:["#boxes .kbox","#boxes .kdef"],aim:()=>phoneMQ.matches?"#clues p":"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();
+  {view:"play",at:()=>phoneMQ.matches?["#keyPills","#clues"]:["#boxes .kbox","#boxes .kdef"],aim:()=>phoneMQ.matches?"#keyPills .kp":"#boxes .kbox",enter:()=>{g.tutBoxes=true;renderBoxes();if(phoneMQ.matches){const b=$("keyPills").querySelector(".kp[data-k]");b&&drawer("keys",b.dataset.k)}
    // count the clues from the first word, so they sharpen at word 5, together with the first Hint
-   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>phoneMQ.matches?`These hide words from the haiku. Each shows its word type. Tap one to see its spot on the tree.`:`These boxes hide words from the haiku. The tag beside each one is its word type.`},
+   g.seen.forEach(k=>{g.seenAt[k]=Math.min(g.seenAt[k],1)});renderBoxes();renderPoem()},h:"Hidden words",t:()=>phoneMQ.matches?`These numbers hide words from the haiku. Tap one to see its clue and its spot on the tree.`:`These boxes hide words from the haiku. The tag beside each one is its word type.`},
   {view:"play",at:()=>early()?keyBox():["#scrollHolder","#wheel","#toast"],enter:mark,h:()=>early()?HID[0]:"Keep going",t:()=>early()?HID[1]:`Nice! More words grow the tree and sharpen the clues.`,
    todo:()=>`${Math.max(0,5-g.found.length)} more to go.`,done:()=>g.found.length>=5},
   {view:"play",at:["#hint"],side:"above",h:"You earned a Hint!",t:()=>`Every 5 words earn a Hint. Your clues just grew clearer, too.`,todo:()=>`Tap the lightbulb to use your Hint.`,done:()=>g.hintsUsed>=1},
