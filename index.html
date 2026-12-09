@@ -840,7 +840,7 @@ const CLUES={
  camellia:{red:["n.","Stop-sign colour."],old:["adj.","Not born yesterday."],held:["v.","Gripped, a moment ago."],low:["adj.","Near the floor."],whole:["adj.","Every piece still there."]},
  palm:{last:["adj.","At the back of the line."],pale:["adj.","Washed out, like a ghost."],palm:["n.","A tropical tree, or the inside of your hand."],past:["prep.","Beyond; gone by."],salt:["n.","Sprinkled on chips, found in the sea."]},
  winter:{white:["n.","The colour of snow."],winter:["n.","When the year turns cold."],wren:["n.","A tiny brown singer."],thin:["adj.","Not much around the middle."],then:["adv.","What comes next in a story."]}};
-const CLUE_AT=[0,4,8];
+const CLUE_AT=[0,4,8],CLUE_AT_TUT=[0,2,4]; // the tutorial sharpens clues twice as fast, so its players can always find every hidden word
 const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then a fully grown tree (later words fill it with colour). Finish needs every hidden word; REVEAL_SHARE only matters for a tutorial finished early
 const TIERS=[{name:"Roots"},{name:"Branches"},{name:"Crown"}];
 const NUMW=["No","One","Two","Three","Four","Five","Six"];
@@ -1471,11 +1471,11 @@ const shownKeys=()=>{if(G.tut&&!G.tutBoxes)return G.d.keys.filter(keyFound);cons
 // Earned ones are used first; G.bankUsed counts the saved ones spent.
 const hintsEarned=()=>Math.floor(G.found.length/5)-(G.hintsUsed-(G.bankUsed|0)),hintsLeft=()=>hintsEarned()+(G.demo?0:bank());
 // how clear a box's clue is: 0 word type, 1 vague clue, 2 definition, counted in words made since the box appeared
-const clueLevel=k=>{const n=G.found.length-(G.seenAt[k]??G.found.length);return n>=CLUE_AT[2]?2:n>=CLUE_AT[1]?1:0};
+const clueLevel=k=>{const n=G.found.length-(G.seenAt[k]??G.found.length),A=G.tut?CLUE_AT_TUT:CLUE_AT;return n>=A[2]?2:n>=A[1]?1:0};
 function clueText(k){const c=(CLUES[G.d.id]||{})[k]||["",""],l=clueLevel(k),txt=l===2?(G.d.defs||{})[k]||c[1]:l===1?c[1]:"";
  return`<em class="pos">${c[0]}</em>${txt?" "+txt:""}`}
-// the scroll is finished by finding every hidden word (the tutorial lends an early Finish)
-const canFinish=()=>G.d.keys.every(keyFound)||!!G.tutFin;
+// the scroll is finished by finding every hidden word (the tutorial too: it teaches the real goal)
+const canFinish=()=>G.d.keys.every(keyFound);
 /* ---- score ----
    Words: 10 for a 3-letter word, +5 for each letter more. Hidden words: 50 each, +500 for finding them all.
    +150 for using no Hints (saved ones count too).
@@ -2715,7 +2715,7 @@ $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]")
 // Steps with `done` wait until the player has done the thing (checked a few times a second, so it never misses an
 // action however it was made: swipe, tap or keyboard); the others have a Next button. The tutorial is an ordinary game
 // on today’s scroll with G.tut set: untimed and kept off the best scores. Most steps are play: they wait for words.
-// The hidden-word boxes stay hidden until the first strokes are down (G.tutBoxes), and Finish comes early (G.tutFin).
+// The hidden-word boxes stay hidden until the first strokes are down (G.tutBoxes). Finish needs every hidden word, as in a real game; a "Stuck? Try X" nudge comes after 3 words without one.
 // The coach shows only on its step's view, and the tutorial ends by itself if another game is started.
 const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-1; // dismissed: the step whose bubble Ok put away
  // words made since the step began (set by `enter`), for the "Stuck?" nudge that only comes after a few tries
@@ -2727,6 +2727,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  const early=()=>keysTotal()>(g.tutK|0),HID=["You found a Hidden Word!","These really help your tree blossom, and they fill in your daily haiku."];
  const touch=()=>matchMedia("(pointer:coarse)").matches;
  const nextKey=()=>(shownKeys().find(k=>!keyFound(k))||"").toUpperCase();
+ // words made since the last hidden word, and the nudge for the last ones (it brings the bubble back once per word)
+ const sinceKey=()=>{let j=-1;g.found.forEach((w,n)=>{if(g.d.keys.includes(w))j=n});return g.found.length-1-j};
+ const stuckK=n=>sinceKey()>=n&&nextKey()?`<span style="font-weight:500;color:var(--mute)">Stuck? Try <b>${nextKey()}</b>.</span>`:"";
  const stuck=n=>since()>=n&&nextKey()?`<span style="font-weight:500;color:var(--mute)">Stuck? Try <b>${nextKey()}</b>.</span>`:"";
  const S=[
   {view:"play",at:["#current","#wheel","#toast"],side:"left",h:"Make a word",t:()=>touch()?`Touch and drag across the letters to make a word.`:`Click and drag across the letters to make a word, or type it on your keyboard.`,
@@ -2742,7 +2745,9 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#brushBtn"],h:"Paint",t:()=>`Each hidden word earns the paint brush.`,todo:()=>`Tap Paint.`,done:()=>g.coloring||g.visits>0},
   {view:"play",at:["#wheel","#scrollHolder"],h:"Colour",t:()=>`Pick a paint pot, then tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
   {view:"play",at:["#playScrollCol","#progress","#wheel"],enter:mark,after:()=>!g.coloring&&since()>=3,h:"Climb the tree",t:()=>`Words fill the ink bar and the tree climbs. Find every hidden word to finish the scroll.`,todo:()=>`Find another hidden word. ${stuck(7)}`,done:()=>keysTotal()>=2},
-  {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Keep playing as long as you like, then finish to reveal the haiku.`,todo:()=>`Tap Finish when you’re ready.`,done:()=>g.over},
+  {view:"play",at:["#progress","#scrollHolder","#wheel"],enter:mark,h:"Find them all",t:()=>{const n=g.d.keys.filter(k=>!g.found.includes(k)).length;return`Find every hidden word to unveil the haiku. <b>${n} to go.</b>`},
+   todo:()=>stuckK(3),nag:()=>sinceKey()>=3&&g.tutNag!==keysTotal()&&(g.tutNag=keysTotal(),true),done:()=>g.d.keys.every(k=>g.found.includes(k))},
+  {view:"play",at:["#nextBtn"],h:"Finish",t:()=>`You found every hidden word! Tap Finish to unveil the haiku.`,done:()=>g.over},
   // the finale plays first; the rewards step waits for the stats card. Finishing the scroll completes the tutorial
   // (hh.tut), so the garden steps after it are a bonus and leaving them early doesn't bring the tutorial back
   {view:"end",at:["#stats"],after:()=>FIN.done,enter:()=>store.set("hh.tut",true),h:"Your rewards",t:()=>`Every word earns <b>XP</b> and <b>coins</b>. XP raises your garden level, and coins buy decorations.`},
@@ -2782,6 +2787,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
  function vis(show){const {ring,box}=els();ring.classList.toggle("gone",!show);box.classList.toggle("gone",!show)}
  function tick(){if(!on)return;if(G!==g)return stop(false);
   const st=S[i],here=document.body.dataset.view===st.view&&$(st.view).classList.contains("on");
+  if(st.nag&&dismissed===i&&here&&st.nag())dismissed=-1; // a put-away bubble comes back when the player seems stuck
   // a step with `after` waits for it before showing, and only counts as done once it has been seen
   if(st.done&&(!st.after||shownAt===i)&&st.done()){go(i+1,st.view==="play"&&!g.over?1100:400);return} // checked on any view: Finish can switch to the end screen before a tick sees play
   const show=here&&performance.now()>=hold&&dismissed!==i&&(!st.after||shownAt===i||st.after());if(show){render();place()}vis(show)}
