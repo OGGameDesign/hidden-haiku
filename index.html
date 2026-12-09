@@ -1828,7 +1828,11 @@ function growWord(w,dir=0){const gw=G.gw,d=G.d,ki=d.keys.indexOf(w),key=ki>=0,L=
  const fill=!key&&G.growth>=CROWN&&gw.mains.some(m=>m.length);
  G.found.push(w);G.dirs.push(dir);let res;
  if(fill)res=fillWord(w);
- else{gw.count[s]++;const fe=key?feat(w):null,bo=baseOps(gw,s),br=key?growToward(gw,fe.tier,fe.box,L):growBranch(gw,s,dir,L,false);
+ else{gw.count[s]++;const fe=key?feat(w):null,bo=baseOps(gw,s);
+  // a palm's fronds come out of its crown: a hidden word found higher up than the palm has grown sends the whole
+  // trunk up and opens the crown first, so its frond (and the dates) stay joined to the tree
+  if(key&&gw.sp==="palm"&&fe.tier>0){bo.push(...baseOps(gw,0,true));if(!gw.based[1])bo.push(...baseOps(gw,1))}
+  const br=key?growToward(gw,fe.tier,fe.box,L):growBranch(gw,s,dir,L,false);
   painter.add([...bo,...br.ops]);let landAt=br.base;
   if(key){const prior=G.blooms.slice(),fresh=cluster(gw,br.tip,br.prev,fe.size);G.anch[w]=br.tip;landAt=br.tip;
    painter.add(fresh);addBlooms(fresh);painter.add(heroBloom({anchor:br.tip},d.species,d.seed+ki*31));bigBlooms(2,prior);growBlooms(12,prior)}
