@@ -184,19 +184,107 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .full .ghost{color:#a49a89;border-bottom:1.5px dotted #a49a89}
 .stats{display:flex;gap:22px;flex-wrap:wrap;margin:8px 0}
 .stats div{font-weight:700;font-size:14px;color:var(--mute)}.stats b{display:block;font:700 28px "Shippori Mincho",serif;color:var(--ink)}
-.stats .score b{color:var(--red2)}
-/* score breakdown: a ledger of rows that ink in one by one */
-.tally{display:grid;gap:1px;margin:4px 0 10px;max-width:420px;font-size:14px}
-.tally .tr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:2px 0;border-bottom:1px dotted var(--line);animation:tallyIn .45s both}
-.tally .tr span{font-weight:700;color:var(--ink2)}
-.tally .tr i{font-style:normal;color:var(--mute);font-size:13px}
-.tally .tr b{font:700 15px "Shippori Mincho",serif;color:var(--ink);text-align:right;min-width:3.5em}
-.tally .tr.zero span,.tally .tr.zero b{color:#a49a89;font-weight:500}
-.tally .tr.time span::before{content:"⏳ "}
-.tally .tr.total{border-bottom:0;border-top:1.5px solid var(--ink2);margin-top:3px;padding-top:4px}
-.tally .tr.total b{font-size:18px;color:var(--red2)}
-@keyframes tallyIn{from{opacity:0;transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){.tally .tr{animation:none}}
+/* the finale: Finish fills the screen with the painting. The tree grows again as a timelapse, the wind picks up and
+   blows petals and pollen across it while the tree sways, the camera climbs it as the haiku fades in line by line,
+   and then the stats card comes in with Share and Continue. */
+.fin{position:fixed;inset:0;z-index:50;display:flex;height:var(--appH,100dvh);
+ background:radial-gradient(80% 70% at 50% 40%,#f3ead6,#d9c9a8 70%,#b9a682);overflow:hidden}
+.finStage{position:relative;flex:1 1 auto;min-width:0;min-height:0;container-type:size;overflow:hidden;cursor:pointer}
+.finCam{position:absolute;inset:0;display:grid;place-items:center;transition:transform 1.8s cubic-bezier(.45,0,.25,1);will-change:transform}
+.fin .scrollHolder{width:min(calc(100cqw - 28px),calc((100cqh - 30px) * .75))!important}
+.fin .scroll{padding:8px 8px 9px}
+.fin .scroll::before,.fin .scroll::after{height:10px;left:-6px;right:-6px}
+.fin .sheetView{display:block}
+.fin .sheet .boxes,.fin .sheet .intro{display:none}
+.fin .sheet .ink{transform-origin:var(--ox,50%) var(--oy,96%);will-change:transform}
+.finPoem{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:min(94%,760px);text-align:center;pointer-events:none;z-index:3;display:grid;gap:.15em;
+ font:400 clamp(22px,3.4vw,40px)/1.35 "Yuji Boku",serif;color:var(--ink)}
+.finPoem .fl{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.97);transition:opacity 1.5s ease,filter 1.7s ease,transform 1.7s ease;
+ text-shadow:0 0 18px #fffaf0,0 0 8px #fffaf0,0 0 3px #fffaf0}
+.finPoem .fl.in{opacity:1;filter:none;transform:none}
+.finPoem .k{color:var(--red2)}
+.finPoem .ghost{color:#8d8371;opacity:.55;filter:blur(1.5px)}
+.finPoem.out{opacity:0;transition:opacity 1.4s ease}
+.finSkip{position:absolute;right:14px;top:12px;z-index:4;min-height:38px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink2);background:#fffaf0cc;box-shadow:inset 0 0 0 1px var(--line)}
+.fin.done .finSkip{display:none}
+.fin.done .finStage{cursor:default}
+.finCard{flex:none;align-self:center;width:400px;max-height:calc(100% - 32px);overflow:auto;margin:16px 20px 16px 0;padding:18px 20px;animation:finIn .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes finIn{from{opacity:0;transform:translateX(30px)}}
+.finCard h2{font-size:clamp(24px,2.6vw,32px);margin:2px 0 10px}
+.finStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.finStats div{background:#fffaf0;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-weight:700;font-size:13px;color:var(--mute);animation:tallyIn .5s both}
+.finStats b{display:block;font:700 26px/1.15 "Shippori Mincho",serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finStats .xp b{color:var(--red2)}
+.finStats .xp small{display:block;font-size:13px;color:#a0721c}
+@keyframes tallyIn{from{opacity:0;transform:translateY(6px)}}
+.finLv{margin:0 0 8px;padding:6px 10px;border-radius:4px;background:#fff3d6;border-left:3px solid #e0a82e;color:var(--ink2);font-weight:700}
+.finBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.finBtns .btn{min-height:52px;font-size:17px}
+#shareHint{margin:10px 0 0}
+#shareHint:empty{display:none}
+body.sharing #shareHint{display:none}
+.fin .sharePanel{margin-top:10px}
+.fin #demoEnd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.fin #demoEnd .btn{padding:0 6px;font-size:14px}
+body.finale #fx{z-index:60}
+/* phones: the painting on top, the card under it */
+@media(max-width:860px){
+ .fin{flex-direction:column}
+ .finCard{width:auto;align-self:stretch;margin:0;border-radius:14px 14px 0 0;max-height:62%;padding:12px 14px calc(12px + env(safe-area-inset-bottom));animation-name:finUp;text-align:center}
+ @keyframes finUp{from{opacity:0;transform:translateY(40px)}}
+ .finCard h2{font-size:22px;margin:0 0 6px}
+ .finStats{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:2px 0 8px}
+ .finStats div{padding:5px 4px;font-size:11px}
+ .finStats b{font-size:17px}
+ .finStats .xp small{font-size:11px}
+ .finBtns .btn{min-height:48px;font-size:16px}
+ .finPoem{top:7%;font-size:clamp(22px,6.6vw,30px)}
+ #sharePanel{padding:8px 10px;gap:5px;text-align:left}
+ #shareNote,#sharePanel label[for=shareLink],#shareLink{display:none}
+ #sharePanel .shareLink{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+ #sharePanel .shareLink .btn{padding:0 4px;font-size:13px;white-space:nowrap}
+ #giftCompare{margin:6px 0 0;padding:6px 8px;text-align:left}#giftCompare img{width:54px}#giftCompare b{font-size:15px;margin:0}#giftCompare .more{display:none}
+ #endMsg{font-size:12px;line-height:1.35;margin:6px 0 0}#endMsg:empty{display:none}
+}
+/* the economy: garden level and coins in the top bar, and the shop */
+.ecoPill{display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-color:var(--line);color:var(--ink);white-space:nowrap}
+.ecoPill .lv{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;
+ background:conic-gradient(var(--red) calc(var(--p,0)*1turn),#e4d9c2 0);position:relative}
+.ecoPill .lv::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+.ecoPill .lv span{position:relative}
+.ecoPill .c{font-weight:700}
+.ecoPill.bump{animation:bump .8s ease-out}
+@keyframes bump{30%{transform:scale(1.15);box-shadow:0 0 0 6px #e0a82e44}}
+.coin::before{content:"🪙 "}
+.shopWrap{z-index:66}
+.setCard.shopCard{width:min(600px,100%);max-width:none;max-height:calc(100dvh - 32px);overflow:auto}
+.shopBar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 4px;font-weight:700}
+.shopBar .coin{font:700 22px "Shippori Mincho",serif}
+.lvTag{font-size:13px;color:var(--mute)}
+.lvBar{height:6px;margin-bottom:8px}.lvBar i{background:var(--red)}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.shopItem .btn span{color:inherit;font-size:15px}
+.shopNote:empty{display:none}
+.shopItem{display:grid;justify-items:center;gap:0;padding:6px 8px 8px;border:1px solid var(--line);border-radius:8px;background:#fffaf0;text-align:center}
+.shopItem img{width:96px;height:60px;object-fit:contain}
+.shopItem b{font:700 16px "Shippori Mincho",serif}
+.shopItem span{font-size:12px;color:var(--mute);font-weight:700}
+.shopItem .btn{min-height:38px;width:100%;margin-top:4px;padding:0 8px}
+.shopItem.locked{opacity:.6}.shopItem.locked img{filter:grayscale(1) opacity(.6)}
+.shopItem.new{box-shadow:0 0 0 2px #e0a82e}
+.gPick .cnt{position:absolute;top:3px;right:5px;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--ink2);background:#fff3d6;border-radius:9px;padding:2px 6px}
+.gPick{position:relative}
+.gPick.wild img{filter:drop-shadow(0 0 6px #f7c94a)}
+.gPick.pulse{animation:earned 1.1s ease-out 3}
+.floatGain{position:fixed;z-index:62;pointer-events:none;font:700 22px/1 "Shippori Mincho",serif;color:var(--red2);text-shadow:0 0 10px #fffaf0,0 0 3px #fffaf0;white-space:nowrap;
+ transform:translate(-50%,-50%);animation:floatUp 1.9s ease-out both}
+.floatGain small{display:block;font-size:16px;color:#a0721c;text-align:center}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-160%)}}
+.gSeedCard .btn{margin-top:8px}
+@media(max-width:600px){
+ .nav #ecoPill{grid-column:4/5;grid-row:1;justify-self:end;padding:0 6px;gap:4px;font-size:14px}
+ .ecoPill .lv{width:24px;height:24px;font-size:11px}
+ .top .logo,body[data-view] .logo{grid-column:1/4!important}
+}
 /* sharing: the send panel on the end screen, the received-scroll view, and the side-by-side on the end screen */
 .sharePanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:#fffaf0;display:grid;gap:8px}
 .sharePanel label{font-weight:700;font-size:13px;color:var(--mute)}
@@ -474,51 +562,6 @@ body.coloring .sheet{cursor:crosshair}
  .turnPhone b{font:700 22px/1.2 "Shippori Mincho",serif}.turnPhone span{color:var(--mute)}
  .turnPhone i{font-style:normal;font-size:44px;line-height:1;display:inline-block;transform:rotate(90deg)}
 }
-/* phones: the end screen fits one screen. The painting takes whatever height is left, so it shrinks when the share panel opens */
-@media(max-width:860px){
- body[data-view=end] .top{flex-wrap:nowrap;padding:8px 12px}
- body[data-view=end] .logo{font-size:20px;gap:7px}
- body[data-view=end] .pill{min-height:34px;padding:0 10px;font-size:14px}
- body[data-view=end] main{padding:0 12px 8px}
- #end .end{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:calc(var(--appH,100dvh) - 66px);text-align:center}
- #end .scroll{margin:0 auto}
- #end .card{display:contents}
- #endSeason{order:1}
- #endTitle{order:2;font-size:clamp(21px,6vw,26px)!important;line-height:1.15;margin:0}
- #full{order:3;font-size:16px;line-height:1.6;margin:0}
- #endScrollCol{order:4;flex:1 1 0;min-height:110px;display:flex;justify-content:center;padding:8px 0 4px}
- #end .scrollHolder{height:100%;width:auto!important}
- #end .scroll{height:100%;width:max-content;padding:8px;box-sizing:border-box}
- #end .scroll::before,#end .scroll::after{height:10px;left:-6px;right:-6px}
- #end .sheetView{display:block;height:100%}
- #end .sheet{height:100%;width:auto}
- #stats{order:5;margin:0;gap:14px;justify-content:center}
- #stats div{font-size:12px}#stats b{display:inline;font-size:16px;margin-right:4px}
- #end .row{order:6;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
- #demoEnd{grid-template-columns:1fr 1fr 1fr}#demoEnd .btn{padding:0 6px;font-size:13px}
- #sharePanel{order:7;margin:0;padding:8px 10px;gap:5px;text-align:left}
- #shareNote{display:none}
- #sharePanel label[for=shareLink]{display:none}
- #shareLink{display:none}
- #sharePanel .shareLink{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
- body.sharing #stats{display:none}
- #tally{order:5;margin:0 auto;width:100%;max-width:360px;font-size:12px;grid-template-columns:1fr 1fr;column-gap:14px;text-align:left}
- #tally .tr{gap:6px;padding:0}#tally .tr i{display:none}#tally .tr b{font-size:13px;min-width:0}
- #tally .tr.total{grid-column:1/-1;margin-top:1px;padding-top:1px}#tally .tr.total i,#tally .tr.time i{display:inline;font-size:11px}
- #stats div:last-child{display:none}
- body.sharing #tally{display:none}
- #giftCompare .more{display:none}
- #endMsg{font-size:12px;line-height:1.35}
- #giftCompare{order:8;margin:0;padding:6px 8px;text-align:left}
- #giftCompare img{width:54px}#giftCompare b{font-size:15px;margin:0}
- #endMsg{order:9;margin:0}#endMsg:empty{display:none}
-}
-/* short phones: the end screen gives the painting more room */
-@media(max-width:860px) and (max-height:620px){
- #full{font-size:14px;line-height:1.45}
- #giftCompare img{display:none}#giftCompare{padding:4px 8px}#giftCompare b{display:inline;margin-right:6px}
- #end .end{gap:4px}
-}
 /* phones: a received scroll fits one screen with the painting in view (title, tree, then the buttons) */
 @media(max-width:860px){
  body[data-view=gift] .top{flex-wrap:nowrap;padding:8px 12px}
@@ -596,7 +639,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
     <button class="btn red" id="demoTake">Play it myself</button>
     <button class="btn ghost" id="demoStop">Stop preview</button>
   </div>
-  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button><button class="pill sndBtn" id="sndBtn" aria-label="Sound" aria-pressed="true">♪ <span>On</span></button><button class="pill gearBtn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
+  <nav class="nav"><button class="pill" data-go="home" aria-current="true">Today</button><button class="pill" data-go="gallery">My scrolls</button><button class="pill" data-go="garden">My garden</button><button class="pill ecoPill" id="ecoPill" aria-label="Garden level and coins: open the shop" title="Garden shop"></button><button class="pill sndBtn" id="sndBtn" aria-label="Sound" aria-pressed="true">♪ <span>On</span></button><button class="pill gearBtn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></nav>
 </header>
 <main>
 <section class="view on" id="menu">
@@ -607,6 +650,7 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
       <p class="tagline">Find the words. Paint the tree. Unveil the poem.</p>
       <div class="menuBtns">
         <button class="btn red big" id="mPlay">Play today’s scroll<small id="mPlaySub"></small></button>
+        <button class="btn ghost big seedBtn" id="mSeed" hidden>Grow a seed<small id="mSeedSub"></small></button>
         <button class="btn ghost big" data-go="home">Choose a scroll<small id="mOpen">4 open</small></button>
       </div>
     </div>
@@ -675,22 +719,26 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
 </section>
 
 <section class="view" id="end">
-  <div class="end">
-    <div class="card">
+  <div class="fin" id="fin">
+    <div class="finStage" id="finStage"><div class="finCam" id="endScrollCol"></div>
+      <div class="finPoem" id="finPoem" aria-live="polite"></div>
+      <button class="finSkip" id="finSkip">Skip <span aria-hidden="true">›</span></button>
+    </div>
+    <div class="card finCard" id="finCard" hidden>
       <div class="muted small" id="endSeason" style="font-weight:700"></div>
-      <h2 style="font-size:clamp(28px,3.6vw,40px)" id="endTitle">The haiku</h2>
-      <div class="full" id="full"></div>
-      <div class="stats" id="stats"></div>
-      <div class="tally" id="tally" aria-label="Score breakdown"></div>
-      <div class="row">
-        <button class="btn red" id="hangBtn">Hang in my scrolls</button>
-        <button class="btn ghost" id="shareBtn">Send to a friend <span aria-hidden="true">🎁</span></button>
+      <h2 id="endTitle">The haiku</h2>
+      <div class="finStats" id="stats"></div>
+      <p class="small finLv" id="finLv" hidden></p>
+      <div class="row finBtns" id="finBtns">
+        <button class="btn red" id="shareBtn">Share <span aria-hidden="true">🎁</span></button>
+        <button class="btn ghost" id="contBtn">Continue <span aria-hidden="true">›</span></button>
       </div>
+      <p class="small shareReward" id="shareHint"></p>
       <div class="sharePanel" id="sharePanel" hidden>
         <label for="shareName">Your name</label>
         <input id="shareName" maxlength="24" placeholder="So they know who sent it" autocomplete="given-name">
         <label for="shareLink">Link to your scroll</label>
-        <div class="shareLink"><input id="shareLink" readonly><button class="btn red" id="nativeShare" hidden>Share</button><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
+        <div class="shareLink"><input id="shareLink" readonly><button class="btn red" id="nativeShare" hidden>Share</button><button class="btn" id="pickFriends" hidden title="Pick up to 5 friends from your contacts">Friends</button><a class="btn" id="groupText" hidden title="Text several friends at once">Group text</a><button class="btn" id="copyLink">Copy</button><a class="btn ghost" id="emailLink">Email</a></div>
         <p class="small shareReward" id="shareReward" style="margin:0"></p>
         <p class="small muted" id="shareNote" style="margin:0">They watch your tree grow, then paint the same haiku themselves. The poem stays hidden until they solve it.</p>
       </div>
@@ -702,7 +750,6 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
       </div>
       <p class="small muted" id="endMsg" aria-live="polite"></p>
     </div>
-    <div class="scrollCol" id="endScrollCol"></div>
   </div>
 </section>
 
@@ -747,6 +794,13 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
   <button class="setRow setLink" id="setPreview"><span>Play preview<small>Watch today’s scroll get solved</small></span><span aria-hidden="true">▶</span></button>
   <button class="setRow setLink" id="setTut"><span>Reset tutorial<small id="setTutSub"></small></span><span aria-hidden="true">↺</span></button>
   <div class="row"><button class="btn red" id="setClose">Done</button></div></div></div>
+<div class="setWrap shopWrap" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopH">
+ <div class="card setCard shopCard"><h3 id="shopH">Garden shop</h3>
+  <div class="shopBar"><span class="coin" id="shopCoins"></span><span class="lvTag" id="shopLv"></span></div>
+  <div class="bar lvBar"><i id="shopLvBar"></i></div>
+  <p class="small muted" id="shopNote"></p>
+  <div class="shopGrid" id="shopGrid"></div>
+  <div class="row"><button class="btn ghost" id="shopClose">Not now</button></div></div></div>
 <div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
 <div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
  <div class="row"><button class="btn ghost" id="coachSkip">Skip tutorial</button><button class="btn red" id="coachNext">Next</button></div></div>
@@ -1546,6 +1600,8 @@ const FX=(()=>{const cv=document.createElement("canvas");cv.id="fx";cv.setAttrib
   burst(x,y,n,power,cols){add(Array.from({length:n},()=>{const a=R(0,6.3),v=R(40,170)*power;return petal(x,y,{cols,p:{vx:Math.cos(a)*v,vy:Math.sin(a)*v-40*power,life:R(.8,1.5)+power*.35,s:R(3.5,6.5)*(power>1?1.25:1)}})}))},
   sparkle(x,y,n){add(Array.from({length:n},()=>{const a=R(0,6.3),v=R(60,260);return{dot:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:60,drag:2.2,rot:0,vr:0,s:R(1.2,2.6),col:pick(["#f7c94a","#ffe7a0","#fff6d8"]),age:0,life:R(.5,1.1),sw:0,swa:0,ph:0}}))},
   ring(x,y,r,col,w,life){add([{ring:1,x,y,r,col,w,age:0,life}])},
+  // petals blown sideways across a screen rectangle by a strong wind, from the left (the finale's gale)
+  gale(rect,n,cols){add(Array.from({length:n},()=>petal(R(rect.left-80,rect.left+rect.width*.45),R(rect.top-20,rect.bottom-20),{cols,p:{vx:R(260,560),vy:R(-40,50),g:14,drag:.12,life:R(2.2,3.8),swa:R(20,50),sw:R(2,4.5),s:R(5,10),vr:R(-9,9)}})))},
   // petals drifting down over a screen rectangle
   shower(rect,n,cols){add(Array.from({length:n},()=>petal(R(rect.left,rect.right),rect.top-R(0,rect.height*.35),{cols,p:{vx:R(-20,20),vy:R(50,110),g:18,drag:.3,life:R(2.4,3.8),swa:R(15,35),s:R(4,7.5)}})))}
  }})();
@@ -1593,17 +1649,17 @@ const SND=(()=>{const TR={menu:{src:"music/MainMenuMusic.m4a",vol:.3,stream:true
  function loadAmb(){if(amb.loading||!web())return;amb.loading=true;
   AMB.srcs.forEach((u,i)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(buf=>{amb.bufs[i]=buf}).catch(()=>{}))}
  function nextAmb(sec){clearTimeout(amb.timer);amb.timer=setTimeout(playAmb,sec*1000)}
- function playAmb(){amb.timer=0;if(!wantAmb()||amb.cur)return;
-  const i=amb.last<0?Math.floor(Math.random()*AMB.srcs.length):(Math.random()<.65?(amb.last+1)%AMB.srcs.length:amb.last);amb.last=i;
+ function playAmb(force){amb.timer=0;if((!force&&!wantAmb())||amb.cur||!on||document.hidden)return;
+  const i=force?0:amb.last<0?Math.floor(Math.random()*AMB.srcs.length):(Math.random()<.65?(amb.last+1)%AMB.srcs.length:amb.last);amb.last=i;
   const done=()=>{if(amb.cur!==cur)return;amb.cur=null;if(wantAmb())nextAmb(R(...AMB.gap))};let cur;
   if(web()&&amb.bufs[i]){const buf=amb.bufs[i],src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=buf.duration,fi=Math.min(2.5,d/4),fo=Math.min(3,d/4);
    src.buffer=buf;src.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(AMB.vol,t+fi);g.gain.setValueAtTime(AMB.vol,t+d-fo);g.gain.linearRampToValueAtTime(0,t+d);
    cur={stop(){const n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.8);try{src.stop(n+.9)}catch(e){}}};
    src.onended=done;src.start(t)}
   else{const a=new Audio(AMB.srcs[i]);a.volume=AMB.vol;cur={stop(){a.pause()}};a.onended=done;a.onerror=done;a.play().catch(done)}
-  amb.cur=cur}
+  cur.forced=!!force;amb.cur=cur}
  function ambUpdate(){if(wantAmb()){loadAmb();if(!amb.cur&&!amb.timer)nextAmb(R(...AMB.first));return}
-  clearTimeout(amb.timer);amb.timer=0;if(amb.cur){const c=amb.cur;amb.cur=null;c.stop()}}
+  clearTimeout(amb.timer);amb.timer=0;if(amb.cur&&(!amb.cur.forced||!on||document.hidden)){const c=amb.cur;amb.cur=null;c.stop()}}
  function update(){if(!started)return;let any=false;
   for(const k in TR){const w=want(k);any=any||w;if(w)load(k);if(st[k].gain||st[k].el)fade(k,w?TR[k].vol:0,w?1.6:k==="menu"?2.2:.8)}
   ambUpdate();any=any||wantAmb();
@@ -1616,7 +1672,9 @@ const SND=(()=>{const TR={menu:{src:"music/MainMenuMusic.m4a",vol:.3,stream:true
  function render(){const b=$("sndBtn");b.setAttribute("aria-pressed",on);b.title=on?"Sound on: tap to mute":"Sound off: tap to play music";b.querySelector("span").textContent=on?"On":"Off"}
  $("sndBtn").onclick=()=>{on=!on;store.set("hh.sound",on);render();start();update()};
  document.addEventListener("visibilitychange",update);render();start();
- return{update}})();
+ // one gust on demand (the finale's big wind)
+ function gust(){if(!on||document.hidden)return;start();if(ac&&ac.state==="suspended")ac.resume().catch(()=>{});loadAmb();playAmb(true)}
+ return{update,gust}})();
 // Weather over the painting while a scroll is played. It lives on its own canvas above the ink, so it never becomes
 // part of the saved painting. Rain: brushed streaks that land in small ripples, and once in a long while a flash of
 // lightning, then thunder that shakes the screen. Snow: drifting flakes, and a drift on the ground that grows the
@@ -1626,7 +1684,17 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
  const c=cv.getContext("2d");let P=[],raf=0,last=0,k=1;
  const size=()=>{const dpr=Math.min(2,devicePixelRatio||1),w=sheet.clientWidth;if(!w)return;cv.width=Math.round(w*dpr);cv.height=Math.round(w*4/3*dpr);k=w*dpr/W};
  new ResizeObserver(size).observe(sheet);size();
- const kind=()=>{try{return G&&!reduced.matches&&!document.hidden&&document.body.dataset.view==="play"&&G.d.weather||""}catch(e){return""}};
+ // the finale: a wind that rises and falls in gusts, petals and pollen whipped along it, and the tree's ink swaying with it
+ let fin=null,sway=0,windT=0;const ink=sheet.querySelector(".ink");
+ const kind=()=>{try{if(fin)return!reduced.matches&&!document.hidden&&document.body.dataset.view==="end"?"finale":"";
+  return G&&!reduced.matches&&!document.hidden&&document.body.dataset.view==="play"&&G.d.weather||""}catch(e){return""}};
+ const windNow=()=>{if(!fin)return 0;const t=windT;return fin.level*(.55+.3*Math.sin(t*.7)+.45*Math.pow(Math.max(0,Math.sin(t*1.3+1)),3))};
+ const petal=fresh=>{const src=(G.blooms||[]).filter(o=>o.t>0),u=Math.random();let x,y;
+  if(src.length&&u<.5){[x,y]=opCenter(src[Math.random()*src.length|0]);x+=R(-14,14);y+=R(-12,12)}else if(fresh||u<.8){x=R(-40,W*.6);y=R(-20,H*.75)}else{x=R(-30,-6);y=R(20,H*.8)}
+  return{pt:1,x,y,vx:R(20,60),vy:R(10,40),rot:R(0,6.3),vr:R(-4,4),s:R(6,11),col:fin.cols[Math.random()*fin.cols.length|0],ph:R(0,6.3),fl:R(3,8),sw:R(1,2.5),swa:R(10,26),age:0,life:R(5,9)}};
+ function drawPetal(p){const a=Math.min(1,p.age/.4,(p.life-p.age)/1.2);c.globalAlpha=a*.95;c.fillStyle=p.col;c.save();c.translate(p.x,p.y);c.rotate(p.rot);
+  c.scale(1,.35+.65*Math.abs(Math.sin(p.age*p.fl+p.ph)));const s=p.s;c.beginPath();c.moveTo(0,-s);c.quadraticCurveTo(s*.95,-s*.25,0,s);c.quadraticCurveTo(-s*.95,-s*.25,0,-s);c.fill();
+  c.globalAlpha*=.35;c.fillStyle="#fff";c.beginPath();c.ellipse(-s*.15,-s*.3,s*.18,s*.4,0,0,7);c.fill();c.restore()}
  const falling=()=>!!(kind()&&!G.coloring&&!G.over);
  const R=(a,b)=>a+Math.random()*(b-a),SL=.2;
  // ---- rain ----
@@ -1676,7 +1744,7 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
   const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*2.6);const gc=(p.col||GOLD).glow;g.addColorStop(0,gc+"8c");g.addColorStop(1,gc+"00");c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.s*2.6,0,7);c.fill();
   c.fillStyle=(p.col||GOLD).core;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();
   if(p.s>3){c.fillStyle=(p.col||GOLD).dot;for(let i=0;i<7;i++){const a2=i*.898+p.ph;c.beginPath();c.arc(p.x+Math.cos(a2)*p.s*1.3,p.y+Math.sin(a2)*p.s*1.3,.45,0,7);c.fill()}}}
- function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),wx=kind(),on=falling();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
+ function loop(now){const dt=Math.min(.05,last?(now-last)/1000:.016),wx=kind(),on=wx==="finale"||falling();last=now;c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,W,H);
   // a different scroll's weather starts clean
   if(wx&&wx!==lastWx){lastWx=wx;P=[];bolt=null;nextBolt=0;thunderAt=0}
   if(wx==="snow"&&snowG!==G){snowG=G;snowT=0;shape=[R(0,6.3),R(0,6.3),G.gw?G.gw.tree.bx+30:300]}
@@ -1684,30 +1752,40 @@ const WX=(()=>{const sheet=$("sheet"),cv=document.createElement("canvas");cv.cla
    if(wx==="rain"){let n=P.filter(p=>!p.ring&&!p.f&&!p.g).length;while(n++<24)P.push(drop(!P.length));
     if(!nextBolt)nextBolt=now+R(18000,40000);else if(now>=nextBolt&&!bolt)strike(now)}
    else if(wx==="snow"){snowT+=dt;let n=P.filter(p=>p.f).length;while(n++<46)P.push(flake(!P.length))}
-   else if(wx==="pollen"){let n=P.filter(p=>p.g).length;if(n<38&&Math.random()<dt*9)P.push(grain(n<8))}}
+   else if(wx==="pollen"){let n=P.filter(p=>p.g).length;if(n<38&&Math.random()<dt*9)P.push(grain(n<8))}
+   else if(wx==="finale"){windT+=dt;const L=fin.level;let n=P.filter(p=>p.pt).length,m=P.filter(p=>p.g).length;
+    const np=8+Math.round(90*L),ng=14+Math.round(36*L);if(n<np&&Math.random()<dt*(10+60*L))P.push(petal(n<4));if(m<ng&&Math.random()<dt*(6+20*L))P.push(grain(m<6))}}
   if(thunderAt&&now>=thunderAt){thunderAt=0;thunder()}
   drawStorm(now);
   const next=[];
   for(const p of P){
    if(p.ring){p.age+=dt;if(p.age<.55)next.push(p);continue}
    if(p.f){p.y+=p.vy*dt;p.x+=(Math.sin(now/1000*p.sw+p.ph)*p.swa*.6+6)*dt;if(p.y<(shape?surf(p.x):H)&&p.x<W+20)next.push(p);continue}
-   if(p.g){p.age+=dt;p.x+=p.vx*dt;p.y+=(p.vy+Math.sin(p.age*p.sw+p.ph)*p.swa)*dt;if(p.age<p.life&&p.x<W+10&&p.y>-10&&p.y<H)next.push(p);continue}
+   if(p.pt){const w=windNow();p.age+=dt;p.vx+=((40+330*w)-p.vx)*dt*1.6;p.vy+=((26-60*w*Math.sin(now/900+p.ph))-p.vy)*dt;
+    p.x+=p.vx*dt;p.y+=(p.vy+Math.sin(p.age*p.sw+p.ph)*p.swa)*dt;p.rot+=p.vr*dt*(1+2*w);if(p.age<p.life&&p.x<W+20&&p.y<H+10&&p.y>-60)next.push(p);continue}
+   if(p.g){p.age+=dt;const f=fin?1+3*windNow():1;p.x+=p.vx*f*dt;p.y+=(p.vy+Math.sin(p.age*p.sw+p.ph)*p.swa)*dt;if(p.age<p.life&&p.x<W+10&&p.y>-10&&p.y<H)next.push(p);continue}
    p.y+=p.v*dt;p.x+=p.v*SL*dt;if(p.y<p.end)next.push(p);else if(Math.random()<.45)next.push({ring:1,x:p.x,y:p.end,age:0,w:p.w})}
   P=next;c.lineCap="round";c.strokeStyle="#4b535b";
   for(const p of P){
    if(p.ring){const u=p.age/.55;c.globalAlpha=.32*(1-u);c.strokeStyle="#4b535b";c.lineWidth=.7;c.beginPath();c.ellipse(p.x,p.y,2+u*9,.8+u*2.6,0,0,7);c.stroke();continue}
    if(p.f){c.globalAlpha=.95;c.fillStyle="#ffffff";c.strokeStyle="rgba(98,112,128,.55)";c.lineWidth=.6;c.beginPath();c.arc(p.x,p.y,p.s,0,7);c.fill();c.stroke();continue}
    if(p.g){drawGrain(p);continue}
+   if(p.pt){drawPetal(p);continue}
    // a fine tail up top, thickening to the weight of the drop below, in three dabs of the brush
    c.strokeStyle="#4b535b";for(let j=0;j<3;j++){const f0=1-j/3,f1=1-(j+1)/3;c.globalAlpha=p.a*(.35+.32*j);c.lineWidth=p.w*(.45+.4*j);
     c.beginPath();c.moveTo(p.x-p.l*SL*f0,p.y-p.l*f0);c.lineTo(p.x-p.l*SL*f1,p.y-p.l*f1);c.stroke()}}
   if(wx==="snow"&&shape)drawDrift();
+  // the sway: the tree bends with the wind from the foot of its trunk, with a little spring back and forth
+  const target=fin&&fin.sway&&wx==="finale"?windNow()*1.5+.45*fin.level*Math.sin(now/1000*2.1):0;sway+=(target-sway)*Math.min(1,dt*3);
+  if(Math.abs(sway)>.005)ink.style.transform=`skewX(${(-sway).toFixed(3)}deg)`;else if(ink.style.transform){ink.style.transform="";sway=0}
   c.globalAlpha=1;if(!on)P=P.filter(p=>p.ring||(!p.f&&!p.g&&p.y>0));
   // the drift stays in view while painting, so the loop keeps running on a snowy scroll's play screen
-  raf=wx||P.length||bolt?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
+  raf=wx||P.length||bolt||Math.abs(sway)>.005?requestAnimationFrame(loop):0;if(!raf){last=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
  const kick=()=>{SND.update();if(!raf&&kind()){last=0;raf=requestAnimationFrame(loop)}};
  document.addEventListener("visibilitychange",kick);
- return{kick}})();
+ // the finale's wind: level 0..1; sway sets the tree swaying (it eases back to still when turned off). null ends it
+ function finale(sp,level,sw){if(sp==null){fin=null;kick();return}fin={cols:PETALS[sp]||PETALS.plum,level,sway:sw==null?!!(fin&&fin.sway):sw};kick()}
+ return{kick,finale}})();
 const flyMs=key=>reduced.matches?0:(key?950:720)/(G&&G.demo?demoSpeed:1);
 const sheetPt=(x,y)=>{if(PAN.on()){const v=$("sheetView").getBoundingClientRect(),s=$("sheet");return[v.left+x/W*s.offsetWidth,v.top+PAN.y+y/H*s.offsetHeight]}
  const r=$("sheet").getBoundingClientRect();return[r.left+x/W*r.width,r.top+y/H*r.height]};
@@ -2017,30 +2095,92 @@ function poemOps(d,found){const n=d.keys.filter(k=>found.includes(k)).length,ok=
  const lines=d.lines.map((line,li)=>({text:line,y:72+li*40,segs:line.split(/(\s+)/).map(t=>{const w=t.toLowerCase().replace(/[^a-z]/g,"");return{t,ghost:!ok&&d.keys.includes(w)&&!found.includes(w)}})}));
  return[{k:"tx",lines,right:572,size:21,dur:4200},{k:"seal",x:548,y:72+3*40+10,s:34,ch:d.kanji,dur:500,seed:d.seed}]}
 async function unveil(){
- G.over=true;clock();renderBoxes();renderTools();const g=G,n=keysTotal(),tot=totalKeys(G.d),ok=n>=revealAt(G.d);
+ G.over=true;clock();renderBoxes();renderTools();const g=G,n=keysTotal(),ok=n>=revealAt(G.d);
  try{await document.fonts.load('22px "Yuji Boku"',G.d.lines.join(" ")+G.d.kanji)}catch(e){}
  if(G!==g)return; // a new scroll was started while the brush font loaded
- painter.add(poemOps(G.d,G.found));
- renderCompare();
+ // the score is paid out as XP (the score itself) and coins
+ const rows=scoreRows(),total=scoreTotal(rows);G.score=total;
+ if(!G.demo&&!G.paid){G.paid=true;G.xp=total;G.coins=Math.round(total/ECO.coinDiv);G.levelUp=award(G.xp,G.coins)}
+ renderCompare();document.querySelectorAll(".flyWord,.flyLetter").forEach(e=>e.remove());
  $("endScrollCol").appendChild($("scrollHolder"));$("progress").hidden=true;
  $("endSeason").textContent=`${G.d.season} · ${NAMES[G.d.species]} ${G.d.kanji}`;
  $("endTitle").textContent=ok?"The haiku, unveiled":"The haiku, half in mist";
- $("full").innerHTML=G.d.lines.map(line=>line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");if(!G.d.keys.includes(w))return tok;
-  return keyFound(w)?`<span class="k">${tok}</span>`:`<span class="ghost" title="Hidden word you didn’t find">${tok}</span>`}).join(" ")).join("<br>");
- const words=G.found.length;
- const rows=scoreRows(),total=scoreTotal(rows);G.score=total;
- $("stats").innerHTML=`<div class="score"><b id="scoreNum">${fmt(total)}</b>score</div><div><b>${n}/${tot}</b>hidden words</div><div><b>${words}</b>brushstrokes</div><div><b>${NAMES[G.d.species]}</b>tree</div>`;
- renderTally(rows,total);
- $("endMsg").textContent=ok?"":`Find ${revealAt(G.d)} or more hidden words to see the whole haiku in ink. The dotted words are the ones still in mist.`;
- $("hangBtn").disabled=false;$("hangBtn").textContent="Hang in my scrolls";$("sharePanel").hidden=true;document.body.classList.remove("sharing");
- $("hangBtn").parentNode.hidden=G.demo;$("demoEnd").hidden=!G.demo;$("demoBar").hidden=true;
+ // the haiku as it fades in up the tree: hidden words you found in red, the ones you didn't left in mist (unless enough were found)
+ $("finPoem").className="finPoem";
+ $("finPoem").innerHTML=G.d.lines.map(line=>`<div class="fl">${line.split(" ").map(tok=>{const w=tok.toLowerCase().replace(/[^a-z]/g,"");if(!G.d.keys.includes(w))return esc(tok);
+  return keyFound(w)?`<span class="k">${esc(tok)}</span>`:ok?esc(tok):`<span class="ghost">${esc(tok)}</span>`}).join(" ")}</div>`).join("");
+ renderFinStats();
+ $("endMsg").textContent=ok?"":`Find ${revealAt(G.d)} or more hidden words to see the whole haiku in ink.`;
+ $("sharePanel").hidden=true;document.body.classList.remove("sharing");$("contBtn").disabled=false;
+ $("finBtns").hidden=G.demo;$("demoEnd").hidden=!G.demo;$("demoBar").hidden=true;renderShareHint();
  if(G.demo)$("endMsg").textContent="That was a preview. Your own scroll is waiting.";
- show("end");
+ $("finCard").hidden=true;$("fin").classList.remove("done");
+ show("end");document.body.classList.add("finale");runFinale(g);
 }
-$("hangBtn").onclick=()=>{if(G.hung)return;$("hangBtn").disabled=true;$("endMsg").textContent="Letting the ink dry…";
- painter.whenIdle(()=>{const entry={id:Date.now(),day:G.d.id,season:G.d.season,kanji:G.d.kanji,species:G.d.species,lines:G.d.lines,found:keysTotal(),total:totalKeys(G.d),score:G.demo||G.tut?0:G.score,date:new Date().toLocaleDateString(),img:painter.snapshot(),moves:{words:[...G.found],dirs:[...G.dirs],rec:G.rec.map(a=>[...a])}};
-  gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved.";$("hangBtn").disabled=false;return}
-  G.hung=true;$("hangBtn").textContent="Hung";$("endMsg").textContent="Hung in My scrolls."})};
+/* ================= the finale ================= */
+// Full screen: the tree grows again from the first word to the last as a timelapse, the wind rises and whips petals
+// and pollen across it while it sways, then the camera climbs the tree and the haiku fades in a line at each tier.
+// The poem is inked onto the scroll, the camera settles, and the stats card comes in. A tap anywhere skips ahead.
+const FIN={run:null,done:false,skip:false,gale:0,galeT:0};
+// the gale: petals across the whole screen, as strong as FIN.gale (0..1); it dies down by itself after the card is in
+function galeOn(g,lvl){FIN.gale=lvl;if(FIN.galeT||reduced.matches||!lvl)return;const cols=PETALS[g.d.species]||PETALS.plum,t0=performance.now();
+ FIN.galeT=setInterval(()=>{if(G!==g||document.body.dataset.view!=="end"||(FIN.done&&performance.now()-t0>40000)){galeOff();return}
+  const n=Math.round(22*FIN.gale*(.6+.4*Math.random()));if(n&&!document.hidden)FX.gale($("fin").getBoundingClientRect(),n,cols)},260)}
+function galeOff(){clearInterval(FIN.galeT);FIN.galeT=0;FIN.gale=0}
+function camTo(z,fy){const cam=$("endScrollCol"),st=$("finStage"),h=$("scroll").offsetHeight,d=(fy-.5)*h,m=Math.max(0,(z*h-st.clientHeight)/2);
+ cam.style.transform=z===1?"":`translateY(${clamp(-z*d,-m,m).toFixed(1)}px) scale(${z})`}
+async function runFinale(g){const tok=FIN.run={},alive=()=>FIN.run===tok&&G===g&&document.body.dataset.view==="end";
+ FIN.done=false;FIN.skip=false;const fast=()=>reduced.matches||FIN.skip,sp=g.d.species;
+ const wait=ms=>fast()?Promise.resolve():new Promise(f=>{const t0=performance.now(),iv=setInterval(()=>{if(FIN.skip||!alive()||performance.now()-t0>=ms){clearInterval(iv);f()}},40)});
+ const idle=()=>new Promise(f=>painter.whenIdle(f));
+ camTo(1,.5);
+ // the sheet's ink sways from the foot of the trunk
+ const tr=g.gw.tree,ink=$("sheet").querySelector(".ink");ink.style.setProperty("--ox",(tr.bx/W*100).toFixed(1)+"%");ink.style.setProperty("--oy",(tr.by/H*100).toFixed(1)+"%");
+ // 1. the timelapse: the player's own moves replayed on a clean sheet (growth is seeded, so it is the same tree)
+ const S=freshState(g.day),steps=giftSteps({words:g.found,dirs:g.dirs,col:g.rec}),per=clamp(9000/Math.max(1,steps.length),60,380);
+ painter.clear();painter.speed=3.2;WX.finale(sp,.12);
+ await wait(450);
+ for(let i=0;i<steps.length;i++){if(!alive())return;const st=steps[i];withG(S,painter,st.run);
+  if(!fast()){WX.finale(sp,.12+.5*i/steps.length);if(i/steps.length>.55)galeOn(g,.25);await wait(st.color?per*.5:per)}}
+ if(!alive())return;if(fast())painter.flush();await idle();if(!alive())return;painter.speed=1;
+ // 2. the wind whips up and the tree sways
+ WX.finale(sp,1,true);if(!fast()){SND.gust();galeOn(g,1)}
+ await wait(2400);
+ // 3. the haiku climbs the tree: roots, branches, crown
+ const lines=[...$("finPoem").children],fys=[.8,.56,.3];
+ for(let li=0;li<lines.length;li++){if(!alive())return;if(!fast())camTo(1.45,fys[li]);FIN.gale=li?.6:.8;await wait(li?1100:1300);lines[li].classList.add("in");await wait(1500)}
+ if(!alive())return;await wait(700);
+ // 4. it settles: the poem goes onto the scroll in ink and the wind eases
+ if(alive())finDone(g)}
+function finDone(g){if(G!==g)return;FIN.done=true;FIN.run=null;painter.speed=1;
+ [...$("finPoem").children].forEach(l=>l.classList.add("in"));$("finPoem").classList.add("out");
+ if(!g.poemInked){g.poemInked=true;painter.add(poemOps(g.d,g.found))}
+ if(reduced.matches||FIN.skip)painter.flush();
+ camTo(1,.5);WX.finale(g.d.species,.4,false);if(FIN.galeT)FIN.gale=.18;
+ $("fin").classList.add("done");$("finCard").hidden=false;countUp($("stats"));
+ if(g.levelUp){const u=g.levelUp;$("finLv").hidden=false;$("finLv").innerHTML=`Garden level ${u.to}!${u.unlocks.length?` New in the shop: ${u.unlocks.map(d=>d[1]).join(", ")}.`:""}`}else $("finLv").hidden=true;
+ if(!g.demo)hangScroll();
+ TUT.sync()}
+$("finStage").addEventListener("click",()=>{if(!FIN.done&&FIN.run)FIN.skip=true});
+// the four stats: words, the longest word, time spent and the XP (and coins) earned
+function renderFinStats(){const g=G,longest=g.found.reduce((a,w)=>w.length>a.length?w:a,""),secs=g.demo||g.tut?null:playSecs();
+ $("stats").innerHTML=`<div style="animation-delay:.05s"><b data-to="${g.found.length}">${g.found.length}</b>words</div>`
+  +`<div style="animation-delay:.18s"><b title="${esc(longest)}">${esc(longest.toUpperCase())||"—"}</b>longest word</div>`
+  +`<div style="animation-delay:.31s"><b>${secs==null?"—":mmss(secs)}</b>time</div>`
+  +(g.demo?`<div class="xp" style="animation-delay:.44s"><b>—</b>preview</div>`
+   :`<div class="xp" style="animation-delay:.44s"><b data-to="${g.xp}" data-pre="+">+${fmt(g.xp)}</b>XP<small class="coin">+${fmt(g.coins)}</small></div>`)}
+function countUp(box){if(reduced.matches)return;box.querySelectorAll("[data-to]").forEach((el,i)=>{const to=+el.dataset.to,pre=el.dataset.pre||"",t0=performance.now()+i*130,dur=1100;
+ const tick=now=>{if(!el.isConnected)return;const p=clamp((now-t0)/dur);el.textContent=pre+fmt(Math.round(to*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};el.textContent=pre+"0";requestAnimationFrame(tick)})}
+// the finished scroll goes into My scrolls by itself once the ink is dry (Continue waits for it)
+function hangScroll(cb){const g=G;if(!g||g.demo){cb&&cb(null);return}
+ if(g.entry||g.hangFailed){cb&&cb(g.entry||null);return}
+ (g.hangCbs=g.hangCbs||[]).push(cb);if(g.hanging)return;g.hanging=true;
+ painter.whenIdle(()=>{if(G===g){const entry={id:Date.now(),day:g.d.id,season:g.d.season,kanji:g.d.kanji,species:g.d.species,lines:g.d.lines,found:keysTotal(),total:totalKeys(g.d),score:g.score||0,xp:g.xp||0,date:new Date().toLocaleDateString(),img:painter.snapshot(),moves:{words:[...g.found],dirs:[...g.dirs],rec:g.rec.map(a=>[...a])},bonus:!g.seedCell};
+   gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();g.hangFailed=true;$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved."}else{g.entry=entry;g.hung=true}}
+  g.hanging=false;const cbs=g.hangCbs;g.hangCbs=[];cbs.forEach(f=>f&&f(g.entry||null))})}
+// Continue: no share means a regular seed; then the garden, to plant the tree that just grew
+$("contBtn").onclick=()=>{const g=G;if(!g||g.demo)return;if(!g.shared)grantSeed("reg");$("contBtn").disabled=true;
+ hangScroll(entry=>{$("contBtn").disabled=false;if(G===g)goPlant(g,entry)})};
 /* ================= share a scroll by link ================= */
 // A share link carries no picture, only the moves: which scroll, the words in the order they were found (as
 // positions in the scroll's word list, ×8 + the swipe's direction) and each flower recoloured, as [words found
@@ -2075,31 +2215,51 @@ function updateShare(){
 $("shareBtn").onclick=()=>{const p=$("sharePanel");p.hidden=!p.hidden;document.body.classList.toggle("sharing",!p.hidden);if(p.hidden)return;
  $("shareReward").innerHTML=rewardText();$("shareReward").classList.toggle("got",!!G.shared);
  $("nativeShare").hidden=!(navigator.share&&matchMedia("(pointer:coarse)").matches);
+ $("pickFriends").hidden=!canPick;
+ $("groupText").hidden=!isIOS;
  if(!$("shareName").value)$("shareName").value=store.get("hh.name","");updateShare();$("shareName").focus()};
 $("shareName").oninput=updateShare;
 // phones: the system share sheet (Messages, WhatsApp, Mail...)
 $("nativeShare").onclick=async()=>{updateShare();const nm=myName();
  try{await navigator.share({title:"Hidden Haiku",text:`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own:`,url:$("shareLink").value});shareReward()}catch(e){}};
 $("emailLink").addEventListener("click",()=>shareReward());
-// the thank-you for sharing a finished scroll: +1 Hint saved for the next scroll, and (the first time) the bonus scroll
-function rewardText(){const b=DAYS.find(d=>d.bonus);
- if(G&&G.shared)return`Thank you for sharing! +1 Hint is saved for your next scroll${G.unlockedNow&&b?`, and the bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`;
+// iPhone: open Messages with the scroll already typed and an empty To: field,
+// so the player adds as many friends as they like from their own contacts.
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+$("groupText").onclick=()=>{updateShare();const nm=myName();
+ $("groupText").href=`sms:&body=${encodeURIComponent(`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own: ${$("shareLink").value}`)}`;
+ shareReward()};
+// Android Chrome only: the Contact Picker. The player ticks friends in the system list;
+// we get only those, use them for one group text (or email), and keep nothing.
+const MAX_FRIENDS=5,canPick=!!(navigator.contacts&&navigator.contacts.select&&window.ContactsManager);
+$("pickFriends").onclick=async()=>{updateShare();let got;
+ try{got=await navigator.contacts.select(["name","tel","email"],{multiple:true})}catch(e){return}
+ if(!got||!got.length)return;
+ const list=got.slice(0,MAX_FRIENDS),nm=myName(),link=$("shareLink").value;
+ const msg=`${nm||"A friend"} painted you a Hidden Haiku scroll. Watch it grow, then paint your own: ${link}`;
+ const tels=list.map(c=>(c.tel||[])[0]).filter(Boolean).map(t=>t.replace(/[^\d+]/g,""));
+ const mails=list.map(c=>(c.email||[])[0]).filter(Boolean);
+ if(got.length>MAX_FRIENDS)toast(`Sending to the first ${MAX_FRIENDS} friends`);
+ if(tels.length)location.href=`sms:${tels.join(",")}?body=${encodeURIComponent(msg)}`;
+ else if(mails.length)location.href=`mailto:${mails.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent((nm||"A friend")+" painted you a Hidden Haiku")}&body=${encodeURIComponent(msg)}`;
+ else{toast("Those contacts have no phone or email",true);return}
+ shareReward()};
+// the thank-you for sharing a finished scroll: a Wild Seed (from today's scroll, once a day), +1 Hint saved for the next
+// scroll, and (the first time) the bonus scroll
+function rewardText(){const b=DAYS.find(d=>d.bonus),wild=G&&G.seedGot&&G.seedGot.kind==="wild";
+ if(G&&G.shared)return`Thank you for sharing! ${wild?`A <b>Wild Seed</b> is waiting in your garden, and +1 Hint`:"+1 Hint"} is saved for your next scroll${G.unlockedNow&&b?`. The bonus scroll <b>${b.season} ${b.kanji}</b> is now open`:""}.`;
+ if(seedEligible())return`Share to earn a <b>Wild Seed</b>. It grows new kinds of plants and trees. You also get +1 Hint.`;
  return`Share your scroll to earn <b>+1 Hint</b> for your next one${b&&!bonusOpen()?` and unlock a <b>bonus scroll</b>`:""}.`}
+function renderShareHint(){const h=$("shareHint");if(!G||G.demo){h.innerHTML="";return}h.innerHTML=rewardText();h.classList.toggle("got",!!G.shared)}
 function shareReward(){if(!G||G.demo||G.shared)return;G.shared=true;store.set("hh.bankDef",bank()+1);
  if(!bonusOpen()){store.set("hh.bonus",true);G.unlockedNow=true}
- $("shareReward").innerHTML=rewardText();$("shareReward").classList.add("got");FX.burst(...centerOf($("shareReward")),18,.8,PETALS[G.d.species]||PETALS.plum)}
+ const seed=grantSeed("wild");
+ $("shareReward").innerHTML=rewardText();$("shareReward").classList.add("got");renderShareHint();
+ const [x,y]=centerOf($("shareReward"));FX.burst(x,y,seed?30:18,seed?1.1:.8,PETALS[G.d.species]||PETALS.plum);
+ if(seed){FX.sparkle(x,y,14);floatGain(x,y-10,"🌱 Wild Seed!")}}
 const centerOf=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 $("copyLink").onclick=async()=>{updateShare();try{await navigator.clipboard.writeText($("shareLink").value);$("copyLink").textContent="Copied";shareReward()}catch(err){$("shareLink").select();$("copyLink").textContent="Press ⌘C";shareReward()}
  setTimeout(()=>$("copyLink").textContent="Copy",2200)};
-
-/* ---- the score tally on the end screen: rows ink in one by one, the time last, and the total counts up ---- */
-function renderTally(rows,total){const best=store.get("hh.best",{}),prev=best[G.d.id]||0,isBest=!G.demo&&!G.tut&&total>prev;
- if(isBest){best[G.d.id]=total;store.set("hh.best",best)}
- const step=reduced.matches?0:.22;
- $("tally").innerHTML=rows.map((r,i)=>`<div class="tr${r[2]?"":" zero"}${r[3]?" "+r[3]:""}" style="animation-delay:${(i*step).toFixed(2)}s"><span>${r[0]}</span><i>${r[1]}</i><b>${r[2]?"+"+fmt(r[2]):"0"}</b></div>`).join("")
-  +`<div class="tr total" style="animation-delay:${(rows.length*step).toFixed(2)}s"><span>Total</span><i>${G.demo?"preview, untimed":G.tut?"practice, untimed":isBest&&prev?`new best! (was ${fmt(prev)})`:isBest?"your first on this scroll":`best ${fmt(prev)}`}</i><b>${fmt(total)}</b></div>`;
- const el=$("scoreNum"),dur=reduced.matches?0:rows.length*step*1000+400,t0=performance.now(),g=G;
- if(!dur)return;const tick=now=>{if(G!==g||!el.isConnected)return;const p=clamp((now-t0)/dur);el.textContent=fmt(Math.round(total*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 
 /* ---- receiving a scroll ---- */
 let gift=null,giftRun=null;const giftP=new Painter($("giftSheet"));giftP.speed=2.4;
@@ -2165,7 +2325,59 @@ const cellAtXY=(x,y)=>{const u=(x-OX)/TW,v=(y-OY)/TH,c=Math.floor((v+u)/2),r=Mat
 const gKey=(r,c)=>r+","+c,hk=(r,c,s=0)=>Math.imul(r*131+c*17+s*7919+1,2654435761)>>>0;
 let garden=store.get("hh.garden",null);if(!garden||garden.v!==1)garden={v:1,cells:{},colors:{}};
 const saveGarden=()=>store.set("hh.garden",garden);
-const DECOR=[["pond","Pond"],["path","Stone path"],["bridge","Bridge"],["lantern","Lantern"],["rock","Rock"]];
+// decorations: [type, name, garden level that opens it in the shop, price in coins, how many come in one purchase]
+const DECOR=[["path","Stone path",1,10,3],["rock","Rock",1,15,1],["lantern","Lantern",2,40,1],["pond","Pond",3,50,2],["bridge","Bridge",4,80,1]];
+const decorOf=t=>DECOR.find(d=>d[0]===t);
+
+/* ================= the economy: XP, coins, seeds ================= */
+// The loop: play the daily scroll → its finale → Share (a Wild Seed) or Continue (a regular seed) → plant the tree
+// in the garden (a planting bonus, then the shop) → plant the seed → decorate → and again tomorrow.
+// XP adds up into a garden level, which decides what the shop offers. Coins buy it. A scroll's score is paid out as
+// XP (the score itself) and coins (score / coinDiv). Saved as hh.eco {xp, coins}, the decor owned as hh.inv
+// {type: count}, the seeds not yet planted as hh.seeds [{id, kind, day}].
+// A seed is a puzzle: planted, it's a sprout; tapping the sprout plays a scroll of its kind, and finishing that
+// scroll grows its tree right there. Only the first finish of the daily scroll each day gives a seed (hh.seedDate).
+const ECO={coinDiv:25,plantXp:150,plantCoins:20,LV:[0,800,2000,3600,5600,8000,11000,14500,18500,23000,28000,34000,41000,49000,58000]};
+// Wild seeds come from the rarer kinds of tree (and the bonus scrolls). New wild species join this list as their scrolls are written.
+const WILD_SP=["camellia","palm","persimmon"];
+let eco=store.get("hh.eco",null);
+// players from before the economy keep their garden, and get some coins to start with
+if(!eco){eco={xp:0,coins:Math.min(200,40+25*gallery.length)};store.set("hh.eco",eco)}
+let inv=store.get("hh.inv",{}),seeds=store.get("hh.seeds",[]);
+const saveEco=()=>store.set("hh.eco",eco),saveInv=()=>store.set("hh.inv",inv),saveSeeds=()=>store.set("hh.seeds",seeds);
+const lvOf=xp=>{let l=0;while(l+1<ECO.LV.length&&xp>=ECO.LV[l+1])l++;return l+1};
+const lvProgress=()=>{const l=lvOf(eco.xp),a=ECO.LV[l-1],b=ECO.LV[l];return b==null?1:(eco.xp-a)/(b-a)};
+function award(xp,coins){const l0=lvOf(eco.xp);eco.xp+=xp;eco.coins+=coins;saveEco();renderEco(true);const l1=lvOf(eco.xp);
+ return l1>l0?{from:l0,to:l1,unlocks:DECOR.filter(d=>d[2]>l0&&d[2]<=l1)}:null}
+function renderEco(bump){const b=$("ecoPill");b.innerHTML=`<i class="lv" style="--p:${lvProgress().toFixed(3)}"><span>${lvOf(eco.xp)}</span></i><span class="c coin">${fmt(eco.coins)}</span>`;
+ b.title=`Garden level ${lvOf(eco.xp)} · ${fmt(eco.xp)} XP · ${fmt(eco.coins)} coins. Open the shop`;
+ if(bump&&!reduced.matches){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}}
+// a number floating up from a spot on the screen: "+150 XP", with the coins under it
+function floatGain(x,y,main,sub){if(reduced.matches)return;const el=document.createElement("div");el.className="floatGain";el.innerHTML=main+(sub?`<small>${sub}</small>`:"");
+ el.style.left=x+"px";el.style.top=y+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
+// seeds
+const todayKey=()=>new Date().toDateString();
+const seedEligible=()=>!!G&&!G.demo&&!G.seedCell&&G.day===todayIdx&&store.get("hh.seedDate","")!==todayKey();
+const sprouts=()=>Object.entries(garden.cells).filter(([,c])=>c.t==="sprout");
+function pickSeedDay(kind){const done=new Set(gallery.map(g=>g.day)),waiting=new Set([...seeds.map(s=>s.day),...sprouts().map(([,c])=>c.day)]);
+ const pool=DAYS.map((d,i)=>i).filter(i=>i!==todayIdx&&(kind==="wild"?DAYS[i].bonus||WILD_SP.includes(DAYS[i].species):!DAYS[i].bonus));
+ const tiers=[pool.filter(i=>!done.has(DAYS[i].id)&&!waiting.has(DAYS[i].id)),pool.filter(i=>!waiting.has(DAYS[i].id)),pool];
+ const p=tiers.find(t=>t.length);return p[Math.random()*p.length|0]}
+function grantSeed(kind){if(!seedEligible())return null;const s={id:Date.now(),kind,day:DAYS[pickSeedDay(kind)].id};
+ seeds.push(s);saveSeeds();store.set("hh.seedDate",todayKey());G.seedGot=s;return s}
+const seedName=s=>{const d=DAYS.find(x=>x.id===s.day);return s.kind==="wild"?"Wild seed":d?`${NAMES[d.species]} seed`:"Seed"};
+// a seedling in the garden: a small mound of earth and two leaves; a wild one glows gold
+function gSprout(c,x,y,kind){const r=rng(Math.round(x*7+y)),gr=mix(sceneCol("ground"),"#4a3a26",.45);
+ if(kind==="wild"){const g=c.createRadialGradient(x,y-14,0,x,y-14,30);g.addColorStop(0,"rgba(247,201,74,.55)");g.addColorStop(1,"rgba(247,201,74,0)");c.fillStyle=g;c.beginPath();c.arc(x,y-14,30,0,7);c.fill()}
+ c.fillStyle=gr;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y,17,6,0,Math.PI,0);c.fill();c.globalAlpha=1;
+ strokeAll(c,[mkS(r,[[x,y-1],[x+1,y-10],[x,y-20]],2.4,.5,{dry:.2,wash:0,ink:["#3f5a2a"]})]);
+ const leaf=(dx,rot)=>{c.save();c.translate(x+dx*.3,y-19);c.rotate(rot);c.fillStyle=kind==="wild"?"#8fbf4a":"#6c9a3c";c.beginPath();c.ellipse(dx*.5,0,9,4.2,0,0,7);c.fill();
+  c.strokeStyle="#3f5a2a";c.lineWidth=.9;c.beginPath();c.moveTo(0,0);c.lineTo(dx*.9,0);c.stroke();c.restore()};
+ leaf(-14,.45);leaf(14,-.45);
+ if(kind==="wild"){c.fillStyle="#f7c94a";[[-12,-30],[11,-34],[2,-40]].forEach(([dx,dy])=>{c.beginPath();c.arc(x+dx,y+dy,1.7,0,7);c.fill()})}}
+const seedIcon=(()=>{const cache={};return k=>{if(cache[k])return cache[k];const cv=document.createElement("canvas");cv.width=160;cv.height=100;const c=cv.getContext("2d");
+ c.translate(80,78);c.scale(1.7,1.7);gSprout(c,0,0,k);return cache[k]=cv.toDataURL()}})();
+
 const SCENE={sky:null,hills:"#8b8f8a",ground:"#b5b48e",water:"#8ea5aa",stone:"#8c877d"};
 const PART_N={sky:"sky",hills:"hills",ground:"ground",water:"water",stone:"stones"};
 function sceneCol(part){const p=PAINTS[garden.colors[part]];if(!p)return SCENE[part];
@@ -2303,6 +2515,7 @@ function gScene(c){gSky(c);gHills(c);gTerrace(c);gPonds(c);
   else if(it.t==="lantern")gLantern(c,x,y+6);
   else if(it.t==="rock")gRock(c,x,y+6,hk(r,k,2));
   else if(it.t==="bridge")gBridge(c,r,k);
+  else if(it.t==="sprout")gSprout(c,x,y+6,it.kind);
   c.globalAlpha=1})}
 
 /* ---- view state, drawing and taps ---- */
@@ -2328,40 +2541,68 @@ function treeAt(x,y){for(let i=GV.trees.length-1;i>=0;i--){const t=GV.trees[i],R
   for(const [dx,dy] of[[0,0],[-4,0],[4,0],[0,-4],[0,4]]){const a=t.b.cv.getContext("2d",{willReadFrequently:true}).getImageData(clamp(px+dx,0,t.b.cv.width-1),clamp(py+dy,0,t.b.cv.height-1),1,1).data[3];if(a>20)return t}}
  return null}
 function gPart(x,y){const t=treeAt(x,y);if(t)return"tree";const cl=cellAtXY(x,y);
- if(cl){const it=cellAt(...cl);return!it?"ground":it.t==="pond"||it.t==="bridge"?"water":it.t==="tree"?"ground":"stone"}
+ if(cl){const it=cellAt(...cl);return!it?"ground":it.t==="pond"||it.t==="bridge"?"water":it.t==="tree"||it.t==="sprout"?"ground":"stone"}
  if(x>GL[0]&&x<GR[0]&&y>=frontY(x)-2&&y<=frontY(x)+GDY)return"ground";
  if(y<ridgeY(x))return"sky";return y<440?"hills":null}
 let gMsgT;function gMsg(m){$("gMsg").textContent=m;clearTimeout(gMsgT);if(m)gMsgT=setTimeout(()=>gHint(),3200)}
 function gHint(){const n=plantedIds().size,left=gallery.filter(g=>!plantedIds().has(g.id)).length;
  $("gMsg").textContent=GV.mode==="paint"?"Pick a colour, then tap the sky, hills, ground, water or stones.":
-  GV.mode==="arrange"?(GV.held?"Tap a plot to move it there. Esc or Cancel puts it back.":GV.tool?(GV.tool.t==="tree"?"Tap an open plot to plant this tree.":GV.tool.t==="bridge"?"Tap a pond plot to set the bridge across it.":`Tap open plots to place the ${DECOR.find(d=>d[0]===GV.tool.t)[1].toLowerCase()}.`):"Pick a tree or a decoration below, or tap something in the garden to move or remove it."):
-  !gallery.length?"Hang a finished scroll to plant your first tree.":n?"Tap a tree to see the scroll it grew from.":left?"Open Arrange to plant your trees.":""}
+  GV.mode==="arrange"?(GV.held?"Tap a plot to move it there. Esc or Cancel puts it back.":GV.tool?(GV.tool.t==="tree"?"Tap an open plot to plant this tree.":GV.tool.t==="seed"?"Tap an open plot to plant your seed.":GV.tool.t==="sprout"?"Tap an open plot to move the sprout there.":GV.tool.t==="bridge"?"Tap a pond plot to set the bridge across it.":`Tap open plots to place the ${decorOf(GV.tool.t)[1].toLowerCase()}.`):"Pick a tree, a seed or a decoration below, or tap something in the garden to move or remove it."):
+  sprouts().length?"Tap a sprout to grow it: each one is a new scroll to solve.":seeds.length?"You have a seed to plant. Open Arrange, then Seeds.":!gallery.length?"Finish a scroll to plant your first tree.":n?"Tap a tree to see the scroll it grew from.":left?"Open Arrange to plant your trees.":""}
 function gBurst(x,y,cols,n=14){if(!reduced.matches)FX.burst(...gClient(x,y),n,.7,cols)}
 function gPlace(r,k){const tool=GV.tool;if(!canPlace(tool,r,k)){gMsg(tool.t==="bridge"?"A bridge goes on a pond plot.":"That plot is taken. Tap an open one.");return}
- garden.cells[gKey(r,k)]=tool.t==="tree"?{t:"tree",id:tool.id}:{t:tool.t};saveGarden();
- const [x,y]=cellXY(r,k);
- if(tool.t==="tree"){const e=entryById(tool.id);gBurst(x,y-40,PETALS[e&&e.species]||PETALS.plum,22);GV.tool=null;GV.held=null;GV.dirty=true;gDraw();renderTray();return gMsg("Planted. Tap it in Stroll to see its scroll.")}
- else if(GV.held){GV.tool=null;GV.held=null;gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8)}
- else gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8);
+ const [x,y]=cellXY(r,k),held=GV.held;
+ // a seed becomes a sprout; anything picked up with Move goes down as it was
+ if(held)garden.cells[gKey(r,k)]=held.item;
+ else if(tool.t==="seed"){const sd=seeds.find(q=>q.id===tool.sid);if(!sd){GV.tool=null;renderTray();return}
+  seeds=seeds.filter(q=>q!==sd);saveSeeds();garden.cells[gKey(r,k)]={t:"sprout",kind:sd.kind,day:sd.day,sid:sd.id}}
+ else garden.cells[gKey(r,k)]=tool.t==="tree"?{t:"tree",id:tool.id}:{t:tool.t};
+ saveGarden();
+ if(tool.t==="tree"){const e=entryById(tool.id);gBurst(x,y-40,PETALS[e&&e.species]||PETALS.plum,22);GV.tool=null;GV.held=null;GV.dirty=true;gDraw();renderTray();
+  // a tree grown from a scroll pays a planting bonus the first time it goes into the ground, then the shop opens
+  if(e&&e.bonus&&!held){e.bonus=false;store.set("hh.gallery",gallery);return plantBonus(x,y)}
+  return gMsg("Planted. Tap it in Stroll to see its scroll.")}
+ if(tool.t==="seed"||tool.t==="sprout"){GV.tool=null;GV.held=null;gBurst(x,y-10,tool.t==="seed"?["#8fbf4a","#cfe59a","#f7c94a","#6c9a3c"]:["#8fbf4a","#cfe59a"],16);GV.dirty=true;gDraw();renderTray();
+  return gMsg(tool.t==="seed"?"Planted! Tap the sprout in Stroll to grow it: it’s a new scroll to solve.":"")}
+ if(held){GV.tool=null;GV.held=null}
+ else{inv[tool.t]=Math.max(0,(inv[tool.t]|0)-1);saveInv();if(!inv[tool.t])GV.tool=null}
+ gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8);
  GV.dirty=true;gDraw();renderTray()}
+// the bonus for putting a new tree in the ground: XP and coins float up from it, then the shop
+function plantBonus(x,y){const up=award(ECO.plantXp,ECO.plantCoins),[cx,cy]=gClient(x,y-60);
+ floatGain(cx,cy,`+${ECO.plantXp} XP`,`🪙 +${ECO.plantCoins}`);gBurst(x,y-50,["#f7c94a","#ffe7a0","#fff6d8"],14);
+ gMsg(`Planted! +${ECO.plantXp} XP and ${ECO.plantCoins} coins for a new tree.`);
+ setTimeout(()=>openShop(up?`Garden level ${up.to}!${up.unlocks.length?` New: ${up.unlocks.map(d=>d[1]).join(", ")}.`:""}`:`Your new tree earned +${ECO.plantXp} XP and ${ECO.plantCoins} coins. Treat your garden to something new?`),reduced.matches?0:1300)}
 function gCancel(){if(GV.held){garden.cells[GV.held.from]=GV.held.item;saveGarden();GV.dirty=true}GV.held=null;GV.tool=null;hidePop();gDraw();renderTray();gHint()}
 function hidePop(){$("gPop").hidden=true;GV.pop=null}
 function showPop(r,k){const [x,y]=cellXY(r,k),it=cellAt(r,k),p=$("gPop"),tr=it.t==="tree"&&GV.trees.find(t=>t.r===r&&t.k===k);
  const top=tr?tr.R.y+6:y-(it.t==="lantern"?66:it.t==="bridge"?40:it.t==="rock"?30:14);
- p.style.left=(x/GW*100)+"%";p.style.top=(Math.max(46,top)/GH*100)+"%";$("gRemove").textContent=it.t==="bridge"?"Remove bridge":it.t==="tree"?"Unplant":"Remove";p.hidden=false;GV.pop=[r,k]}
+ p.style.left=(x/GW*100)+"%";p.style.top=(Math.max(46,top)/GH*100)+"%";$("gRemove").textContent=it.t==="bridge"?"Remove bridge":it.t==="tree"||it.t==="sprout"?"Unplant":"Remove";p.hidden=false;GV.pop=[r,k]}
 $("gMove").onclick=()=>{if(!GV.pop)return;const key=gKey(...GV.pop),it=garden.cells[key];hidePop();if(!it)return;
  // a bridge leaves its pond behind
- GV.held={item:it,from:key};if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];GV.tool=it.t==="tree"?{t:"tree",id:it.id}:{t:it.t};
+ GV.held={item:it,from:key};if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];GV.tool=it.t==="tree"?{t:"tree",id:it.id}:{t:it.t};if(it.t==="sprout")GV.tab="seeds";
  if(it.t==="bridge")GV.held.item={t:"bridge"};GV.dirty=true;gDraw();renderTray();gHint()};
 $("gRemove").onclick=()=>{if(!GV.pop)return;const key=gKey(...GV.pop),it=garden.cells[key];hidePop();if(!it)return;
- if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];saveGarden();GV.dirty=true;gDraw();renderTray();
- gMsg(it.t==="tree"?"The tree is back in your tray, ready to plant again.":"")};
+ if(it.t==="bridge")garden.cells[key]={t:"pond"};else delete garden.cells[key];
+ if(it.t==="sprout"){seeds.push({id:it.sid||Date.now(),kind:it.kind,day:it.day});saveSeeds()}else if(it.t!=="tree"){inv[it.t]=(inv[it.t]|0)+1;saveInv()}
+ saveGarden();GV.dirty=true;gDraw();renderTray();
+ gMsg(it.t==="tree"?"The tree is back in your tray, ready to plant again.":it.t==="sprout"?"The seed is back in your tray.":"Back in your tray.")};
+// a sprout's card: which scroll grows it, and a button to play it
+function gSeedCard(key,it){const di=DAYS.findIndex(d=>d.id===it.day),d=DAYS[di],card=$("gCard");if(!d)return;
+ card.innerHTML=`<button class="gClose" aria-label="Close">×</button><div class="gSeedCard"><img src="${seedIcon(it.kind)}" alt="" style="width:140px;aspect-ratio:auto"><h3>${it.kind==="wild"?"A wild seed":"A seed"}</h3>
+  <p class="muted">It grows into a <b>${NAMES[d.species]}</b> tree. Solve its scroll, <b>${esc(d.season)} ${esc(d.kanji)}</b>, and it grows right here.</p>
+  <button class="btn red" id="gGrow">Grow it</button></div>`;
+ card.hidden=false;card.querySelector(".gClose").onclick=()=>{card.hidden=true};
+ $("gGrow").onclick=()=>{if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!confirm("Grow this seed? The scroll you’re painting will be set aside."))return;
+  card.hidden=true;pickDay=di;newGame(di);G.seedCell=key}}
 function gShowCard(e){const card=$("gCard");
  card.innerHTML=`<button class="gClose" aria-label="Close">×</button><img src="${e.img}" alt="${esc(e.season)} ${esc(NAMES[e.species]||"")} painting"><h3>${esc(e.season)} ${esc(e.kanji)}</h3>
   <p class="muted">${esc(NAMES[e.species]||"")} · ${e.found}/${e.total||6} hidden words${e.score?" · "+fmt(e.score)+" pts":""}<br>${esc(e.date)}</p><p class="gPoem">${e.lines.map(esc).join("<br>")}</p>`;
  card.hidden=false;card.querySelector(".gClose").onclick=()=>{card.hidden=true}}
 gCv.addEventListener("click",ev=>{const [x,y]=gPt(ev);
- if(GV.mode==="view"){const t=treeAt(x,y);if(t){gShowCard(t.e);gBurst(x,y,PETALS[t.e.species]||PETALS.plum,8)}else $("gCard").hidden=true;return}
+ if(GV.mode==="view"){const t=treeAt(x,y);if(t){gShowCard(t.e);gBurst(x,y,PETALS[t.e.species]||PETALS.plum,8);return}
+  const cl=cellAtXY(x,y),it=cl&&cellAt(...cl);if(it&&it.t==="sprout"){gSeedCard(gKey(...cl),it);gBurst(x,y,["#8fbf4a","#cfe59a"],8);return}
+  $("gCard").hidden=true;return}
  if(GV.mode==="paint"){const part=gPart(x,y);
   if(part==="tree")return gMsg("A tree keeps the colours it was painted with on its scroll.");
   if(!part)return gMsg("Tap the sky, hills, ground, water or stones.");
@@ -2389,16 +2630,21 @@ function renderTray(){const tr=$("gTray");GV.hover=null;
  const cancel=GV.tool||GV.held?`<button class="btn ghost" id="gCancel">Cancel</button>`:"";
  if(GV.mode==="view"){tr.innerHTML=!gallery.length?`<button class="btn red" data-go="home">Choose a scroll</button>`:"";}
  else if(GV.mode==="paint"){tr.innerHTML=PAINTS.map((p,i)=>`<button class="gPot" data-pot="${i}" style="--pc:${p.base};--pd:${p.deep}" aria-pressed="${i===GV.pot}" aria-label="${p.n}" title="${p.n}"></button>`).join("")+`<button class="btn ghost" id="gReset">Reset colours</button>`}
- else{const planted=plantedIds(),free=gallery.filter(g=>!planted.has(g.id)&&!(GV.held&&GV.held.item.id===g.id)),tabs=`<div class="gTabs" role="tablist"><button class="pill" data-gtab="trees" aria-current="${GV.tab==="trees"}">Trees${free.length?" · "+free.length:""}</button><button class="pill" data-gtab="decor" aria-current="${GV.tab==="decor"}">Decor</button></div>`;
+ else{const planted=plantedIds(),free=gallery.filter(g=>!planted.has(g.id)&&!(GV.held&&GV.held.item.id===g.id)),tabs=`<div class="gTabs" role="tablist"><button class="pill" data-gtab="trees" aria-current="${GV.tab==="trees"}">Trees${free.length?" · "+free.length:""}</button><button class="pill" data-gtab="seeds" aria-current="${GV.tab==="seeds"}">Seeds${seeds.length?" · "+seeds.length:""}</button><button class="pill" data-gtab="decor" aria-current="${GV.tab==="decor"}">Decor</button></div>`;
   let items;
   if(GV.tab==="trees")items=free.length?free.map(g=>{const src=treeThumb(g);if(!src)return"";return`<button class="gPick" data-tree="${g.id}" aria-pressed="${!!(GV.tool&&GV.tool.id===g.id)}" title="${esc(g.lines.join(" / "))}"><img src="${src}" alt="">${esc(g.season)}</button>`}).join("")
-   :`<span class="small muted">${gallery.length?"Every tree is planted. Finish another scroll to grow a new one.":"Hang a finished scroll and its tree will wait here."}</span>`;
-  else items=DECOR.map(([t,n])=>`<button class="gPick" data-decor="${t}" aria-pressed="${!!(GV.tool&&GV.tool.t===t&&!GV.held)}"><img src="${decorIcon(t)}" alt="">${n}</button>`).join("");
+   :`<span class="small muted">${gallery.length?"Every tree is planted. Finish another scroll to grow a new one.":"Finish a scroll and its tree will wait here."}</span>`;
+  else if(GV.tab==="seeds")items=seeds.length?seeds.map(q=>`<button class="gPick${q.kind==="wild"?" wild":""}${GV.fresh===q.id?" pulse":""}" data-seed="${q.id}" aria-pressed="${!!(GV.tool&&GV.tool.sid===q.id)}"><img src="${seedIcon(q.kind)}" alt="">${seedName(q)}</button>`).join("")
+   :`<span class="small muted">Finish today’s scroll for a seed. Share it for a Wild Seed.</span>`;
+  else{const own=DECOR.filter(d=>inv[d[0]]>0);items=own.map(([t,n])=>`<button class="gPick" data-decor="${t}" aria-pressed="${!!(GV.tool&&GV.tool.t===t&&!GV.held)}"><img src="${decorIcon(t)}" alt="">${n}<i class="cnt">×${inv[t]}</i></button>`).join("")
+   +(own.length?"":`<span class="small muted">Buy decorations in the shop.</span>`)+`<button class="btn ghost" id="gShopBtn"><span class="coin">${fmt(eco.coins)}</span>&nbsp;Shop</button>`}
   tr.innerHTML=(GV.held?"":tabs+items)+cancel}
- const sub=plantedIds().size;$("gaSub").textContent=gallery.length?`${sub} of ${gallery.length} tree${gallery.length>1?"s":""} planted`:"";
+ const sub=plantedIds().size,sp=sprouts().length;$("gaSub").textContent=(gallery.length?`${sub} of ${gallery.length} tree${gallery.length>1?"s":""} planted`:"")+(sp?` · ${sp} sprout${sp>1?"s":""} to grow`:"");
  gHint()}
 $("gTray").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="gCancel")return gCancel();
+ if(b.id==="gShopBtn")return openShop();
+ if(b.dataset.seed){const sid=+b.dataset.seed;GV.tool=GV.tool&&GV.tool.sid===sid?null:{t:"seed",sid};GV.fresh=null;hidePop();renderTray();return}
  if(b.id==="gReset"){garden.colors={};saveGarden();GV.dirty=true;gDraw();return gMsg("Back to ink.")}
  if(b.dataset.pot){GV.pot=+b.dataset.pot;renderTray();return}
  if(b.dataset.gtab){GV.tab=b.dataset.gtab;GV.tool=null;renderTray();return}
@@ -2408,6 +2654,35 @@ document.querySelectorAll("[data-gmode]").forEach(b=>b.onclick=()=>gMode(b.datas
 function gMode(m){if(GV.held)gCancel();GV.mode=m;GV.tool=null;hidePop();$("gCard").hidden=true;renderTray();gDraw()}
 function renderGarden(){GV.dirty=true;$("gCard").hidden=true;hidePop();renderTray();requestAnimationFrame(gDraw)}
 function gLeave(){if(GV.held)gCancel();GV.tool=null;hidePop()}
+/* ---- the shop: decorations open as the garden levels up, and are bought with coins ---- */
+function openShop(note){$("shopNote").textContent=note||"Decorations open up as your garden grows. Every scroll earns XP and coins.";renderShop();$("shop").hidden=false;
+ const b=$("shopGrid").querySelector("button:not([disabled])")||$("shopClose");b.focus()}
+function closeShop(){if($("shop").hidden)return;$("shop").hidden=true;
+ // after the shop, a seed waiting to be planted is next
+ if(document.body.dataset.view==="garden"&&seeds.length&&!GV.tool){GV.mode="arrange";GV.tab="seeds";GV.fresh=seeds[seeds.length-1].id;renderTray();gDraw();gMsg("Now plant your seed: tap it, then an open plot.")}}
+function renderShop(){const L=lvOf(eco.xp),nx=ECO.LV[L];
+ $("shopCoins").textContent=fmt(eco.coins);$("shopLv").textContent=`Garden level ${L}`+(nx!=null?` · ${fmt(nx-eco.xp)} XP to level ${L+1}`:"");
+ $("shopLvBar").style.width=(lvProgress()*100).toFixed(1)+"%";
+ $("shopGrid").innerHTML=DECOR.map(([t,n,lv,price,qty])=>{const lock=L<lv,poor=eco.coins<price;
+  return`<div class="shopItem${lock?" locked":""}"><img src="${decorIcon(t)}" alt=""><b>${n}${qty>1?` ×${qty}`:""}</b><span>${inv[t]?`You have ${inv[t]}`:"&nbsp;"}</span>
+   <button class="btn ${lock||poor?"ghost":"red"}" data-buy="${t}" ${lock||poor?"disabled":""}>${lock?`Level ${lv}`:`<span class="coin">${price}</span>`}</button></div>`}).join("")}
+$("shopGrid").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;const [t,n,lv,price,qty]=decorOf(b.dataset.buy);
+ if(lvOf(eco.xp)<lv||eco.coins<price)return;eco.coins-=price;saveEco();inv[t]=(inv[t]|0)+qty;saveInv();renderEco(true);
+ const r=b.getBoundingClientRect();FX.burst(r.left+r.width/2,r.top,12,.6,["#f7c94a","#ffe7a0","#c9c2b2"]);
+ // straight to placing it
+ $("shop").hidden=true;if(document.body.dataset.view!=="garden")show("garden");
+ GV.mode="arrange";GV.tab="decor";GV.tool={t};hidePop();renderTray();gDraw();gMsg(`Tap an open plot to place your new ${n.toLowerCase()}.`)});
+$("shopClose").onclick=closeShop;
+$("shop").addEventListener("click",e=>{if(e.target.id==="shop")closeShop()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shop").hidden)closeShop()});
+$("ecoPill").onclick=()=>openShop();
+// Continue from the finale: a seed's scroll grows its tree on the sprout's plot; any other scroll's tree waits to be planted
+function goPlant(g,entry){show("garden");if(!entry)return;
+ const cell=g.seedCell&&garden.cells[g.seedCell];
+ if(cell&&cell.t==="sprout"){garden.cells[g.seedCell]={t:"tree",id:entry.id};entry.bonus=false;store.set("hh.gallery",gallery);saveGarden();g.seedCell=null;
+  GV.mode="view";renderGarden();const [r,k]=Object.keys(garden.cells).find(q=>garden.cells[q].id===entry.id).split(",").map(Number),[x,y]=cellXY(r,k);
+  setTimeout(()=>{gBurst(x,y-40,PETALS[entry.species]||PETALS.plum,26);plantBonus(x,y)},reduced.matches?0:450);return}
+ GV.mode="arrange";GV.tab="trees";GV.tool={t:"tree",id:entry.id};GV.held=null;renderTray();gDraw();gMsg("Tap an open plot to plant the tree you just grew.")}
 function plantFromGallery(id){show("garden");GV.mode="arrange";GV.tab="trees";GV.tool={t:"tree",id};renderTray();gDraw()}
 
 $("gList").addEventListener("click",e=>{const b=e.target.closest("[data-plant]");if(b)plantFromGallery(+b.dataset.plant)});
@@ -2444,8 +2719,16 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#wheel","#scrollHolder"],h:"Colour",t:()=>`Pick a paint pot, then tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
   {view:"play",at:["#playScrollCol","#progress","#wheel"],enter:mark,after:()=>!g.coloring&&since()>=3,h:"Climb the tree",t:()=>`Words fill the ink bar, and the tree climbs: roots, branches, crown.`,todo:()=>`Find another hidden word. ${stuck(7)}`,done:()=>keysTotal()>=2},
   {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Keep playing as long as you like, then finish to reveal the haiku.`,todo:()=>`Tap Finish when you’re ready.`,done:()=>g.over},
-  {view:"end",at:["#full","#tally"],h:"Your haiku",t:()=>`Find more hidden words to unveil the whole poem and score higher.`},
-  {view:"end",at:["#hangBtn","#shareBtn"],h:"Keep it",t:()=>`Hang it, plant it in your garden, or send it to a friend.`,last:1}];
+  // the finale plays first; the rewards step waits for the stats card. Finishing the scroll completes the tutorial
+  // (hh.tut), so the garden steps after it are a bonus and leaving them early doesn't bring the tutorial back
+  {view:"end",at:["#stats"],after:()=>FIN.done,enter:()=>store.set("hh.tut",true),h:"Your rewards",t:()=>`Every word earns <b>XP</b> and <b>coins</b>. XP raises your garden level, and coins buy decorations.`},
+  {view:"end",at:["#shareBtn","#shareHint"],h:"Share and earn",t:()=>seedEligible()||g.seedGot?`Share your scroll to earn a <b>Wild Seed</b>. It grows new kinds of plants and trees.`:`Share your scroll with a friend.`,
+   todo:()=>`Share it, or tap Continue.`,done:()=>document.body.dataset.view==="garden"},
+  {view:"garden",at:["#gWrap"],h:"Plant your tree",t:()=>`The tree you just grew is ready. Tap an open plot to plant it.`,done:()=>!!(g.entry&&plantedIds().has(g.entry.id))},
+  {view:"garden",at:["#shop .shopCard"],after:()=>!$("shop").hidden,h:"The shop",t:()=>`Planting a new tree earns a bonus. Spend coins on decorations. More open up as your garden levels up.`,todo:()=>`Buy something, or tap Not now.`,done:()=>$("shop").hidden},
+  {view:"garden",at:()=>GV.tab==="seeds"&&GV.mode==="arrange"?["#gTray"]:['[data-gtab="seeds"]',"#gTray"],h:"Plant your seed",t:()=>`A seed is a new scroll to solve. Tap your seed, then an open plot.`,
+   todo:()=>GV.mode==="arrange"&&GV.tab==="seeds"?"":`Open the Seeds tab.`,done:()=>!seeds.length},
+  {view:"garden",at:["#gWrap"],h:"Grow it",t:()=>`Tap a sprout in Stroll to play its scroll. Finish it, and the sprout grows into a tree. Come back tomorrow for a new daily scroll!`,last:1}];
  const els=()=>({ring:$("coachRing"),box:$("coachBox")});
  function rectOf(sels){const rs=(sels||[]).flatMap(s=>[...document.querySelectorAll(s)]).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
@@ -2481,7 +2764,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   const show=here&&performance.now()>=hold&&dismissed!==i&&(!st.after||shownAt===i||st.after());if(show){render();place()}vis(show)}
  function go(n,delay=0){if(n>=S.length)return stop(true);i=n;hold=performance.now()+delay;shownAt=-1;vis(false);const st=S[i];st.enter&&st.enter();
   setTimeout(()=>{if(!on||i!==n)return;tick();const r=(atOf(st)||[]).map(s=>document.querySelector(s)).find(Boolean);if(r&&$(st.view).classList.contains("on"))r.scrollIntoView({block:"nearest",behavior:reduced.matches?"auto":"smooth"})},delay+20)}
- function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done){store.set("hh.tut",true);if(document.body.dataset.view==="end")$("endMsg").textContent="Tutorial complete. Hang this one if you like."}}
+ function stop(done){on=false;clearInterval(timer);timer=null;vis(false);if(done)store.set("hh.tut",true)}
  function start(day=todayIdx){if(G&&G.demo)stopDemo();pickDay=day;newGame(day,false,true);g=G;on=true;clearInterval(timer);timer=setInterval(tick,200);go(0,reduced.matches?300:2900)}
  // Ok on a step the player still has to do puts the bubble (and the dimming) away; the next step comes when it's done
  $("coachNext").onclick=()=>{if(!on)return;if(S[i].done){dismissed=i;vis(false)}else go(i+1)};
@@ -2495,7 +2778,11 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
 function renderMenu(){const ip=inProgress(G?G.day:-1);$("mPlay").firstChild.textContent=ip?"Continue painting":"Play today’s scroll";
  $("mPlaySub").textContent=ip?`${G.d.season} · the ${TIERS[G.stage].name.toLowerCase()}`:`${DAYS[todayIdx].season} ${DAYS[todayIdx].kanji}`;
  $("mOpen").textContent=bonusOpen()?`${DAYS.length} open`:`${REG} open · 1 to unlock`;
+ const sp=sprouts().length,sd=seeds.length;$("mSeed").hidden=!(sp||sd);
+ $("mSeedSub").textContent=sp?`${sp} sprout${sp>1?"s":""} ready to grow`:`${sd} seed${sd>1?"s":""} to plant`;
  if(!menuP.log.length){const d=DAYS[todayIdx];menuP.add(allOps(d).map(o=>({...o,_p:undefined})))}}
+// Grow a seed: to the garden, with a seed ready to plant or the sprouts in view
+$("mSeed").onclick=()=>{show("garden");if(seeds.length){GV.mode="arrange";GV.tab="seeds";renderTray();gDraw()}};
 // Play today's scroll runs the tutorial on it until the tutorial has been finished or skipped (hh.tut)
 $("mPlay").onclick=()=>{if(inProgress(G?G.day:-1))return show("play");if(!store.get("hh.tut",false))return TUT.start(todayIdx);pickDay=todayIdx;newGame(todayIdx)};
 /* settings: a small panel from the gear in the top bar. Sound mirrors the ♪ button in the top bar. */
@@ -2511,7 +2798,9 @@ $("setPreview").onclick=()=>{if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!co
 $("settings").addEventListener("click",e=>{if(e.target.id==="settings")setOpen(false)});
 $("setSound").onclick=()=>{$("sndBtn").click();renderSettings()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("settings").hidden)setOpen(false)});
-function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();document.body.dataset.view=v;requestAnimationFrame(fitTree);
+function show(v){if(G&&G.demo&&v!=="play"&&v!=="end")stopDemo();
+ if(v!=="end"&&document.body.classList.contains("finale")){FIN.run=null;galeOff();WX.finale(null);document.body.classList.remove("finale");$("endScrollCol").style.transform=""}
+ document.body.dataset.view=v;requestAnimationFrame(fitTree);
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
  document.querySelectorAll(".nav .pill").forEach(p=>p.setAttribute("aria-current",p.dataset.go===v||((v==="play"||v==="end")&&p.dataset.go==="home")));
  if(v!=="gift")giftRun=null;if(v==="gift")renderGift();
@@ -2520,6 +2809,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!
  show(v)});
 // first visit (nothing played, tutorial never finished or skipped): the tutorial is the first thing they see
 const firstVisit=()=>!store.get("hh.tut",false)&&!gallery.length&&!Object.keys(store.get("hh.best",{})).length;
+renderEco();
 if(!openGift()){if(firstVisit())TUT.start();else show("menu")}
 addEventListener("hashchange",openGift);
 }
