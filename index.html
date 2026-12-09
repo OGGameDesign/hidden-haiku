@@ -198,12 +198,12 @@ main{max-width:1180px;margin:auto;padding:0 max(4vw,14px) 48px}
 .fin .sheet .boxes,.fin .sheet .intro{display:none}
 .fin .sheet .ink{transform-origin:var(--ox,50%) var(--oy,96%);will-change:transform}
 .finPoem{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:min(94%,760px);text-align:center;pointer-events:none;z-index:3;display:grid;gap:.15em;
- font:400 clamp(22px,3.4vw,40px)/1.35 "Yuji Boku",serif;color:var(--ink)}
-.finPoem .fl{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.97);transition:opacity 1.5s ease,filter 1.7s ease,transform 1.7s ease;
- text-shadow:0 0 18px #fffaf0,0 0 8px #fffaf0,0 0 3px #fffaf0}
+ font:400 clamp(25px,3.8vw,46px)/1.35 "Yuji Boku",serif;color:#111}
+.finPoem .fl{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.92);transition:opacity 1.4s ease,filter 1.6s ease,transform 1.6s cubic-bezier(.2,1.5,.4,1);
+ -webkit-text-stroke:.24em #fbf6ea;paint-order:stroke fill;text-shadow:0 3px 14px #2a20154d,0 0 26px #fffaf0}
 .finPoem .fl.in{opacity:1;filter:none;transform:none}
 .finPoem .k{color:var(--red2)}
-.finPoem .ghost{color:#8d8371;opacity:.55;filter:blur(1.5px)}
+.finPoem .ghost{color:#8d8371;opacity:.6}
 .finPoem.out{opacity:0;transition:opacity 1.4s ease}
 .finSkip{position:absolute;right:14px;top:12px;z-index:4;min-height:38px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink2);background:#fffaf0cc;box-shadow:inset 0 0 0 1px var(--line)}
 .fin.done .finSkip{display:none}
@@ -256,6 +256,11 @@ body.finale #fx{z-index:60}
 @keyframes bump{30%{transform:scale(1.15);box-shadow:0 0 0 6px #e0a82e44}}
 .coin::before{content:"🪙 "}
 .shopWrap{z-index:66}
+.seedWrap{z-index:66}
+.seedCard{text-align:center;justify-items:center;width:min(360px,100%)}
+.seedCard img{width:150px;height:94px;object-fit:contain;margin-bottom:-6px}
+.seedCard h3{font-size:24px}.seedCard p{margin:0;color:var(--ink2)}
+.seedCard .row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%;margin-top:4px}
 .setCard.shopCard{width:min(600px,100%);max-width:none;max-height:calc(100dvh - 32px);overflow:auto}
 .shopBar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 4px;font-weight:700}
 .shopBar .coin{font:700 22px "Shippori Mincho",serif}
@@ -801,6 +806,10 @@ body .nav .sndBtn{font-size:18px;min-width:72px;min-height:42px;padding:0 14px;b
   <p class="small muted" id="shopNote"></p>
   <div class="shopGrid" id="shopGrid"></div>
   <div class="row"><button class="btn ghost" id="shopClose">Not now</button></div></div></div>
+<div class="setWrap seedWrap" id="seedPop" hidden role="dialog" aria-modal="true" aria-labelledby="seedPopH">
+ <div class="card setCard seedCard"><img id="seedPopImg" alt=""><h3 id="seedPopH">Your seed is planted!</h3>
+  <p id="seedPopT"></p>
+  <div class="row"><button class="btn ghost" id="seedLater">Later</button><button class="btn red" id="seedGrow">Grow it now</button></div></div></div>
 <div class="coachRing gone" id="coachRing" aria-hidden="true"></div>
 <div class="coachBox gone" id="coachBox" role="dialog" aria-live="polite" aria-labelledby="coachH"><h3><span id="coachH"></span><small id="coachN"></small></h3><p id="coachT"></p><p class="todo" id="coachDo" hidden></p>
  <div class="row"><button class="btn ghost" id="coachSkip">Skip tutorial</button><button class="btn red" id="coachNext">Next</button></div></div>
@@ -832,7 +841,7 @@ const CLUES={
  palm:{last:["adj.","At the back of the line."],pale:["adj.","Washed out, like a ghost."],palm:["n.","A tropical tree, or the inside of your hand."],past:["prep.","Beyond; gone by."],salt:["n.","Sprinkled on chips, found in the sea."]},
  winter:{white:["n.","The colour of snow."],winter:["n.","When the year turns cold."],wren:["n.","A tiny brown singer."],thin:["adj.","Not much around the middle."],then:["adv.","What comes next in a story."]}};
 const CLUE_AT=[0,4,8];
-const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then the Finish button; the full haiku is unveiled once two thirds of the hidden words are found
+const STAGES=[0,6,13],CROWN=20,REVEAL_SHARE=2/3; // growth that opens the branches, then the crown, then a fully grown tree (later words fill it with colour). Finish needs every hidden word; REVEAL_SHARE only matters for a tutorial finished early
 const TIERS=[{name:"Roots"},{name:"Branches"},{name:"Crown"}];
 const NUMW=["No","One","Two","Three","Four","Five","Six"];
 const totalKeys=d=>d.keys.length;
@@ -1465,7 +1474,8 @@ const hintsEarned=()=>Math.floor(G.found.length/5)-(G.hintsUsed-(G.bankUsed|0)),
 const clueLevel=k=>{const n=G.found.length-(G.seenAt[k]??G.found.length);return n>=CLUE_AT[2]?2:n>=CLUE_AT[1]?1:0};
 function clueText(k){const c=(CLUES[G.d.id]||{})[k]||["",""],l=clueLevel(k),txt=l===2?(G.d.defs||{})[k]||c[1]:l===1?c[1]:"";
  return`<em class="pos">${c[0]}</em>${txt?" "+txt:""}`}
-const canFinish=()=>G.d.keys.every(keyFound)||G.growth>=CROWN||!!G.tutFin;
+// the scroll is finished by finding every hidden word (the tutorial lends an early Finish)
+const canFinish=()=>G.d.keys.every(keyFound)||!!G.tutFin;
 /* ---- score ----
    Words: 10 for a 3-letter word, +5 for each letter more. Hidden words: 50 each, +500 for finding them all.
    +150 for using no Hints (saved ones count too).
@@ -1546,8 +1556,9 @@ function fitDefs(){const all=[...$("boxes").querySelectorAll(".kbox")],sh=$("she
   if(best[0]>0)search:for(const mw of["","40cqw"])for(const v of[up,!up])for(const hz of["","l","r"]){d.style.maxWidth=mw;d.className="kdef"+(v?" up":"")+(hz?" "+hz:"");const c=cost();if(c<best[0])best=[c,d.className,mw];if(!c)break search}
   d.className=best[1];d.style.maxWidth=best[2]||"";placed.push(d.getBoundingClientRect());d.style.animation=""}}
 function renderProgress(){const g=G.growth,s=G.stage,lo=STAGES[s],hi=s<2?STAGES[s+1]:CROWN,p=clamp((g-lo)/(hi-lo));
- $("barFill").style.width=p*100+"%";$("barPct").textContent=g>=CROWN?"grown":`${Math.min(g,hi)-lo}/${hi-lo}`;
- $("barLabel").innerHTML=g>=CROWN?`<b>The tree is grown</b>`:TIERS[s].name;
+ $("barFill").style.width=p*100+"%";const left=G.d.keys.filter(k=>!keyFound(k)).length;
+ $("barPct").textContent=g>=CROWN?(left?`${left} to go`:"all found"):`${Math.min(g,hi)-lo}/${hi-lo}`;
+ $("barLabel").innerHTML=g>=CROWN?(left?`Find the hidden words`:`<b>Every hidden word found</b>`):TIERS[s].name;
  renderWords();
  $("progress").classList.toggle("moving",canFinish());$("progress").classList.toggle("near",!canFinish()&&p>=.7);
 }
@@ -1851,13 +1862,13 @@ function submit(bot){
  lastWord=w;const lv=Object.fromEntries(shownKeys().map(k=>[k,clueLevel(k)])),before={h:hintsLeft(),fin:canFinish()},dir=swipeDir(sel,G.order.length),{ki,landAt,filled,stageUp}=growWord(w,dir),msg=[];
  if(ki>=0){G.fresh=w;G.brush++;msg.push(`Hidden word! “${w.toUpperCase()}” blooms`,"the paint brush is yours");pulse("brushBtn")}
  else if(G.found.length===1&&!G.demo)msg.push(dir>=3&&dir<=5?"A root spreads: swipe down for roots, up or sideways for branches":`A branch grows ${DIRN[dir]}, the way you swiped ${ARROWS[dir]}`);
- else if(filled&&!G.fillTold){G.fillTold=true;msg.push("The tree is grown: more words fill its branches with colour")}
+ else if(filled&&!G.fillTold){G.fillTold=true;msg.push("More words fill its branches with colour")}
  else if(!stageUp)msg.push(["A new stroke","The ink flows","Lovely","A quiet stroke","Well found"][G.found.length%5]);
- if(stageUp){msg.unshift(`The tree climbs: the ${TIERS[stageUp].name.toLowerCase()}`);const g=G;setTimeout(()=>{if(G===g&&!G.over)bannerOut(TIERS[stageUp].name)},(ki>=0?1300:600)/(G.demo?demoSpeed:1))}
+ if(stageUp===1){msg.unshift(`The tree climbs: the ${TIERS[stageUp].name.toLowerCase()}`);const g=G;setTimeout(()=>{if(G===g&&!G.over)bannerOut(TIERS[stageUp].name)},(ki>=0?1300:600)/(G.demo?demoSpeed:1))}
  if(hintsLeft()>before.h){msg.push("you earned a Hint");pulse("hint")}
  const clearer=Object.keys(lv).filter(k=>!keyFound(k)&&clueLevel(k)>lv[k]);if(clearer.length)msg.push("a clue grows clearer");
  toast(msg.join(" · "));
- if(canFinish()&&!before.fin){const g=G,all=d.keys.every(keyFound);setTimeout(()=>{if(G===g&&!G.over&&!G.coloring)toast(all?"Every hidden word is found! Press Finish to unveil the haiku.":"The tree has grown its crown. Keep hunting, or press Finish.")},(ki>=0?1800:700)/(G.demo?demoSpeed:1))}
+ if(canFinish()&&!before.fin){const g=G,all=d.keys.every(keyFound);setTimeout(()=>{if(G===g&&!G.over&&!G.coloring)toast(all?"Every hidden word is found! Press Finish to unveil the haiku.":"Press Finish when you’re ready.")},(ki>=0?1800:700)/(G.demo?demoSpeed:1))}
  // a hidden word lands where its big blooms open; an ordinary word where the tree grows or flowers
  PAN.to(landAt[1]);celebrate(w,ki>=0,()=>sheetPt(...landAt));
  sel=[];drawSel();renderHead();renderPoem();renderBoxes();renderProgress();renderNext();renderTools();
@@ -2179,7 +2190,7 @@ function hangScroll(cb){const g=G;if(!g||g.demo){cb&&cb(null);return}
    gallery.unshift(entry);if(!store.set("hh.gallery",gallery)){gallery.shift();g.hangFailed=true;$("endMsg").textContent="Your browser storage is full, so this scroll couldn’t be saved."}else{g.entry=entry;g.hung=true}}
   g.hanging=false;const cbs=g.hangCbs;g.hangCbs=[];cbs.forEach(f=>f&&f(g.entry||null))})}
 // Continue: no share means a regular seed; then the garden, to plant the tree that just grew
-$("contBtn").onclick=()=>{const g=G;if(!g||g.demo)return;if(!g.shared)grantSeed("reg");$("contBtn").disabled=true;
+$("contBtn").onclick=()=>{const g=G;if(!g||g.demo||!g.over)return;if(!g.shared)grantSeed("reg");$("contBtn").disabled=true;
  hangScroll(entry=>{$("contBtn").disabled=false;if(G===g)goPlant(g,entry)})};
 /* ================= share a scroll by link ================= */
 // A share link carries no picture, only the moves: which scroll, the words in the order they were found (as
@@ -2563,7 +2574,7 @@ function gPlace(r,k){const tool=GV.tool;if(!canPlace(tool,r,k)){gMsg(tool.t==="b
   if(e&&e.bonus&&!held){e.bonus=false;store.set("hh.gallery",gallery);return plantBonus(x,y)}
   return gMsg("Planted. Tap it in Stroll to see its scroll.")}
  if(tool.t==="seed"||tool.t==="sprout"){GV.tool=null;GV.held=null;gBurst(x,y-10,tool.t==="seed"?["#8fbf4a","#cfe59a","#f7c94a","#6c9a3c"]:["#8fbf4a","#cfe59a"],16);GV.dirty=true;gDraw();renderTray();
-  return gMsg(tool.t==="seed"?"Planted! Tap the sprout in Stroll to grow it: it’s a new scroll to solve.":"")}
+  if(tool.t==="seed")setTimeout(()=>seedPop(gKey(r,k)),reduced.matches?0:700);return}
  if(held){GV.tool=null;GV.held=null}
  else{inv[tool.t]=Math.max(0,(inv[tool.t]|0)-1);saveInv();if(!inv[tool.t])GV.tool=null}
  gBurst(x,y,["#c9c2b2","#8c877d","#efe6d3"],8);
@@ -2593,8 +2604,21 @@ function gSeedCard(key,it){const di=DAYS.findIndex(d=>d.id===it.day),d=DAYS[di],
   <p class="muted">It grows into a <b>${NAMES[d.species]}</b> tree. Solve its scroll, <b>${esc(d.season)} ${esc(d.kanji)}</b>, and it grows right here.</p>
   <button class="btn red" id="gGrow">Grow it</button></div>`;
  card.hidden=false;card.querySelector(".gClose").onclick=()=>{card.hidden=true};
- $("gGrow").onclick=()=>{if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!confirm("Grow this seed? The scroll you’re painting will be set aside."))return;
-  card.hidden=true;pickDay=di;newGame(di);G.seedCell=key}}
+ $("gGrow").onclick=()=>{card.hidden=true;growSeed(key)}}
+// play a sprout's scroll; finishing it grows the tree on the sprout's plot
+function growSeed(key){const it=garden.cells[key],di=it?DAYS.findIndex(d=>d.id===it.day):-1;if(di<0)return;
+ if(G&&!G.demo&&!G.over&&!G.tut&&G.found.length&&!confirm("Grow this seed? The scroll you’re painting will be set aside."))return;
+ if(TUT.on)TUT.skipQuiet();pickDay=di;newGame(di);G.seedCell=key}
+// right after a seed is planted: what it grows into, and the choice to play its scroll now
+function seedPop(key){const it=garden.cells[key],d=it&&DAYS.find(x=>x.id===it.day);if(!d)return;
+ $("seedPopImg").src=seedIcon(it.kind);$("seedPopH").textContent=it.kind==="wild"?"Your wild seed is planted!":"Your seed is planted!";
+ $("seedPopT").innerHTML=`Solve its scroll, <b>${esc(d.season)} ${esc(d.kanji)}</b>, and it grows into a <b>${NAMES[d.species]}</b> tree right here. You can also grow it later: tap the sprout.`;
+ $("seedPop").hidden=false;$("seedPop").dataset.key=key;$("seedGrow").focus()}
+const seedPopClose=()=>{if($("seedPop").hidden)return;$("seedPop").hidden=true;gMsg("Tap the sprout in Stroll whenever you’re ready to grow it.")};
+$("seedGrow").onclick=()=>{$("seedPop").hidden=true;growSeed($("seedPop").dataset.key)};
+$("seedLater").onclick=seedPopClose;
+$("seedPop").addEventListener("click",e=>{if(e.target.id==="seedPop")seedPopClose()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("seedPop").hidden)seedPopClose()});
 function gShowCard(e){const card=$("gCard");
  card.innerHTML=`<button class="gClose" aria-label="Close">×</button><img src="${e.img}" alt="${esc(e.season)} ${esc(NAMES[e.species]||"")} painting"><h3>${esc(e.season)} ${esc(e.kanji)}</h3>
   <p class="muted">${esc(NAMES[e.species]||"")} · ${e.found}/${e.total||6} hidden words${e.score?" · "+fmt(e.score)+" pts":""}<br>${esc(e.date)}</p><p class="gPoem">${e.lines.map(esc).join("<br>")}</p>`;
@@ -2717,7 +2741,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"play",at:["#scrollHolder","#wheel","#toast"],enter:mark,h:"Find a hidden word",t:()=>`Use the clues to spell a word from a box.`,todo:()=>stuck(3),done:()=>keysTotal()>=1},
   {view:"play",at:["#brushBtn"],h:"Paint",t:()=>`Each hidden word earns the paint brush.`,todo:()=>`Tap Paint.`,done:()=>g.coloring||g.visits>0},
   {view:"play",at:["#wheel","#scrollHolder"],h:"Colour",t:()=>`Pick a paint pot, then tap a flower.`,done:()=>g.rec.length>0||!g.coloring},
-  {view:"play",at:["#playScrollCol","#progress","#wheel"],enter:mark,after:()=>!g.coloring&&since()>=3,h:"Climb the tree",t:()=>`Words fill the ink bar, and the tree climbs: roots, branches, crown.`,todo:()=>`Find another hidden word. ${stuck(7)}`,done:()=>keysTotal()>=2},
+  {view:"play",at:["#playScrollCol","#progress","#wheel"],enter:mark,after:()=>!g.coloring&&since()>=3,h:"Climb the tree",t:()=>`Words fill the ink bar and the tree climbs. Find every hidden word to finish the scroll.`,todo:()=>`Find another hidden word. ${stuck(7)}`,done:()=>keysTotal()>=2},
   {view:"play",at:["#nextBtn"],enter:()=>{g.tutFin=true;renderNext()},h:"Finish",t:()=>`Keep playing as long as you like, then finish to reveal the haiku.`,todo:()=>`Tap Finish when you’re ready.`,done:()=>g.over},
   // the finale plays first; the rewards step waits for the stats card. Finishing the scroll completes the tutorial
   // (hh.tut), so the garden steps after it are a bonus and leaving them early doesn't bring the tutorial back
@@ -2727,8 +2751,7 @@ const TUT=(()=>{let on=false,i=0,g=null,timer=null,hold=0,shownAt=-1,dismissed=-
   {view:"garden",at:["#gWrap"],h:"Plant your tree",t:()=>`The tree you just grew is ready. Tap an open plot to plant it.`,done:()=>!!(g.entry&&plantedIds().has(g.entry.id))},
   {view:"garden",at:["#shop .shopCard"],after:()=>!$("shop").hidden,h:"The shop",t:()=>`Planting a new tree earns a bonus. Spend coins on decorations. More open up as your garden levels up.`,todo:()=>`Buy something, or tap Not now.`,done:()=>$("shop").hidden},
   {view:"garden",at:()=>GV.tab==="seeds"&&GV.mode==="arrange"?["#gTray"]:['[data-gtab="seeds"]',"#gTray"],h:"Plant your seed",t:()=>`A seed is a new scroll to solve. Tap your seed, then an open plot.`,
-   todo:()=>GV.mode==="arrange"&&GV.tab==="seeds"?"":`Open the Seeds tab.`,done:()=>!seeds.length},
-  {view:"garden",at:["#gWrap"],h:"Grow it",t:()=>`Tap a sprout in Stroll to play its scroll. Finish it, and the sprout grows into a tree. Come back tomorrow for a new daily scroll!`,last:1}];
+   todo:()=>GV.mode==="arrange"&&GV.tab==="seeds"?"":`Open the Seeds tab.`,done:()=>!seeds.length}];
  const els=()=>({ring:$("coachRing"),box:$("coachBox")});
  function rectOf(sels){const rs=(sels||[]).flatMap(s=>[...document.querySelectorAll(s)]).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
   if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),B=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:R,bottom:B,width:R-l,height:B-t}}
