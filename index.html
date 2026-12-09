@@ -1303,9 +1303,13 @@ function growToward(gw,ri,box,letters,frac=1){
 // a palm's hidden word: on the first line a young palm springs up under its box; higher up, a long frond
 // arches out of the crown and falls to the box (its fruit then hangs there)
 function palmToward(gw,ri,box,letters,frac){const r=gw.r,J=n=>(r()-.5)*2*n,T=gw.tree,key=frac>=1;
- if(ri===0){const s=[clamp(box[0]+J(24),40,560),778];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
-  const m=along(s,e,.5),trunk=mkS(r,[s,[m[0]+J(12),m[1]],e],13,.6,{dry:.42,dur:700});regStroke(gw,trunk,0,false);
-  const ops=[trunk];for(let t=.2;t<.9;t+=.22){const q=along(s,e,t);ops.push(mkS(r,[[q[0]-5,q[1]],[q[0],q[1]+2.5],[q[0]+5,q[1]]],2,.7,{dry:.4,ink:INK_L,dur:90,wash:0}))}
+ if(ri===0){
+  // a young palm: its trunk stops just under the box, so its crown opens out around the box (not hidden behind it),
+  // and it stands clear of the big palm's trunk
+  let x=clamp(box[0]+J(16),40,560);if(Math.abs(x-T.bx)<56)x=clamp(T.bx+(x<T.bx?-56:56),40,560);
+  const s=[x,778];let e=[clamp(box[0]+J(10),40,560),Math.min(752,box[1]+40)];if(!key)e=along(s,e,frac);
+  const m=along(s,e,.5),trunk=mkS(r,[s,[m[0]+J(10),m[1]],e],10,.65,{dry:.42,dur:700});regStroke(gw,trunk,0,false);
+  const ops=[trunk];for(let t=.12;t<.95;t+=.11){const q=along(s,e,t),hw=5-2*t;ops.push(mkS(r,[[q[0]-hw,q[1]],[q[0],q[1]+2.5],[q[0]+hw,q[1]]],1.8,.7,{dry:.4,ink:INK_L,dur:70,wash:0}))}
   return{ops,tip:e,prev:along(s,e,.62),base:s,main:trunk}}
  const s=[T.crown[0]+J(4),T.crown[1]+J(3)];let e=boxEdge(box,letters,s);if(!key)e=along(s,e,frac);
  const dist=Math.hypot(e[0]-s[0],e[1]-s[1]),mid=[(s[0]+e[0])/2,(s[1]+e[1])/2-Math.min(110,dist*.38)];
@@ -1342,8 +1346,10 @@ function cluster(gw,anchor,prev,[n,rad,big]){
  else if(sp==="camellia")spots.forEach((q,i)=>{const bud=i>=n?r()<.5:r()<.2;ops.push({k:"bl",sp,x:q[0],y:q[1],s:bud?7+J(1.2):(big?16:13)+J(2.5),rot:r()*6.3,sq:.8+r()*.2,bud,dur:bud?260:800,seed:sd()});if(i%2)ops.push(leafOp(q[0],q[1],LEAF_D,11,r,sd()))});
  else if(sp==="palm"){
   // a young palm (low down) gets its own crown of fronds; higher up the fruit hangs at the frond's end
-  if(anchor[1]>540)for(let i=0;i<5;i++)ops.push(frondOp(r,anchor,-Math.PI+.35+i*.6+J(.12),(big?62:50)+J(8),.4,{fs:.8,w:2.6}));
-  for(let i=0;i<n;i++)ops.push({k:"fu",sp:"date",x:anchor[0]+J(rad*.55),y:anchor[1]+10+r()*rad*.6,s:5.5+r()*1.5,sq:1.25,dur:300,seed:sd()});
+  // its fronds spread wide to both sides and arch over, so they show around the box above them; the dates hang under the crown
+  const young=anchor[1]>540;
+  if(young)[-Math.PI-.12,-Math.PI+.45,-Math.PI+.95,-.95,-.45,.12].forEach((a,i)=>ops.push(frondOp(r,anchor,a+J(.1),(big?108:92)+J(10)-(i===2||i===3?20:0),.42,{fs:.85,w:2.8})));
+  for(let i=0;i<n;i++)ops.push({k:"fu",sp:"date",x:anchor[0]+J(rad*.55),y:anchor[1]+(young?8:10)+r()*rad*.6,s:5.5+r()*1.5,sq:1.25,dur:300,seed:sd()});
  }else spots.forEach((q,i)=>ops.push({k:"mp",x:q[0],y:q[1],s:(i>=n?13:big?21:17)+J(3),rot:J(.9),cols:PAL.maple.cols,dur:700,seed:sd()}));
  return ops}
 const bare=(gw,anchor)=>[mkDots(gw.r,Array.from({length:3},()=>[anchor[0]+(gw.r()-.5)*20,anchor[1]+(gw.r()-.5)*10,1.8+gw.r()*1.2]),"#2a2420")];
